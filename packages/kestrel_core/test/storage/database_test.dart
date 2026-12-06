@@ -42,9 +42,10 @@ void main() {
         'campaign_results',
         'exchange_rates',
         'imported_files',
+        'search_queries',
       ]),
     );
-    expect(db.schemaVersion, 5);
+    expect(db.schemaVersion, 6);
   });
 
   test('foreign keys are enforced', () async {

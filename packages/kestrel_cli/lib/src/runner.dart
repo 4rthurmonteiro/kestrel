@@ -13,6 +13,7 @@ import 'commands/keywords_command.dart';
 import 'commands/metadata_command.dart';
 import 'commands/report_command.dart';
 import 'commands/sync_command.dart';
+import 'commands/website_command.dart';
 import 'context.dart';
 
 /// Exit codes, following sysexits where one fits.
@@ -35,6 +36,7 @@ class KestrelRunner extends CommandRunner<int> {
     addCommand(SyncCommand());
     addCommand(ReportCommand());
     addCommand(CampaignCommand());
+    addCommand(WebsiteCommand());
     addCommand(AuthCommand());
   }
 

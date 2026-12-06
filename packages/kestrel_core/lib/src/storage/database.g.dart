@@ -7394,6 +7394,441 @@ class CampaignResultsCompanion extends UpdateCompanion<CampaignResultRow> {
   }
 }
 
+class $SearchQueriesTable extends SearchQueries with TableInfo<$SearchQueriesTable, SearchQueryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SearchQueriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _propertyMeta = const VerificationMeta('property');
+  @override
+  late final GeneratedColumn<String> property = GeneratedColumn<String>(
+    'property',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _queryMeta = const VerificationMeta('query');
+  @override
+  late final GeneratedColumn<String> query = GeneratedColumn<String>(
+    'query',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<String> page = GeneratedColumn<String>(
+    'page',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _impressionsMeta = const VerificationMeta('impressions');
+  @override
+  late final GeneratedColumn<int> impressions = GeneratedColumn<int>(
+    'impressions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clicksMeta = const VerificationMeta('clicks');
+  @override
+  late final GeneratedColumn<int> clicks = GeneratedColumn<int>(
+    'clicks',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<double> position = GeneratedColumn<double>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, property, query, page, country, impressions, clicks, position];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'search_queries';
+  @override
+  VerificationContext validateIntegrity(Insertable<SearchQueryRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('property')) {
+      context.handle(_propertyMeta, property.isAcceptableOrUnknown(data['property']!, _propertyMeta));
+    } else if (isInserting) {
+      context.missing(_propertyMeta);
+    }
+    if (data.containsKey('query')) {
+      context.handle(_queryMeta, query.isAcceptableOrUnknown(data['query']!, _queryMeta));
+    } else if (isInserting) {
+      context.missing(_queryMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(_pageMeta, page.isAcceptableOrUnknown(data['page']!, _pageMeta));
+    } else if (isInserting) {
+      context.missing(_pageMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('impressions')) {
+      context.handle(_impressionsMeta, impressions.isAcceptableOrUnknown(data['impressions']!, _impressionsMeta));
+    } else if (isInserting) {
+      context.missing(_impressionsMeta);
+    }
+    if (data.containsKey('clicks')) {
+      context.handle(_clicksMeta, clicks.isAcceptableOrUnknown(data['clicks']!, _clicksMeta));
+    } else if (isInserting) {
+      context.missing(_clicksMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {property, day, query, page, country};
+  @override
+  SearchQueryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SearchQueryRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      property: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}property'])!,
+      query: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}query'])!,
+      page: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}page'])!,
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      impressions: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}impressions'])!,
+      clicks: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}clicks'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}position'])!,
+    );
+  }
+
+  @override
+  $SearchQueriesTable createAlias(String alias) {
+    return $SearchQueriesTable(attachedDatabase, alias);
+  }
+}
+
+class SearchQueryRow extends DataClass implements Insertable<SearchQueryRow> {
+  final String day;
+
+  /// The Search Console property, like `sc-domain:example.com`.
+  final String property;
+  final String query;
+  final String page;
+
+  /// Two letters, lowercase. Empty when Search Console does not know it.
+  final String country;
+  final int impressions;
+  final int clicks;
+
+  /// Average position of the page for the query, 1 is the top.
+  final double position;
+  const SearchQueryRow({
+    required this.day,
+    required this.property,
+    required this.query,
+    required this.page,
+    required this.country,
+    required this.impressions,
+    required this.clicks,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['property'] = Variable<String>(property);
+    map['query'] = Variable<String>(query);
+    map['page'] = Variable<String>(page);
+    map['country'] = Variable<String>(country);
+    map['impressions'] = Variable<int>(impressions);
+    map['clicks'] = Variable<int>(clicks);
+    map['position'] = Variable<double>(position);
+    return map;
+  }
+
+  SearchQueriesCompanion toCompanion(bool nullToAbsent) {
+    return SearchQueriesCompanion(
+      day: Value(day),
+      property: Value(property),
+      query: Value(query),
+      page: Value(page),
+      country: Value(country),
+      impressions: Value(impressions),
+      clicks: Value(clicks),
+      position: Value(position),
+    );
+  }
+
+  factory SearchQueryRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SearchQueryRow(
+      day: serializer.fromJson<String>(json['day']),
+      property: serializer.fromJson<String>(json['property']),
+      query: serializer.fromJson<String>(json['query']),
+      page: serializer.fromJson<String>(json['page']),
+      country: serializer.fromJson<String>(json['country']),
+      impressions: serializer.fromJson<int>(json['impressions']),
+      clicks: serializer.fromJson<int>(json['clicks']),
+      position: serializer.fromJson<double>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'property': serializer.toJson<String>(property),
+      'query': serializer.toJson<String>(query),
+      'page': serializer.toJson<String>(page),
+      'country': serializer.toJson<String>(country),
+      'impressions': serializer.toJson<int>(impressions),
+      'clicks': serializer.toJson<int>(clicks),
+      'position': serializer.toJson<double>(position),
+    };
+  }
+
+  SearchQueryRow copyWith({
+    String? day,
+    String? property,
+    String? query,
+    String? page,
+    String? country,
+    int? impressions,
+    int? clicks,
+    double? position,
+  }) => SearchQueryRow(
+    day: day ?? this.day,
+    property: property ?? this.property,
+    query: query ?? this.query,
+    page: page ?? this.page,
+    country: country ?? this.country,
+    impressions: impressions ?? this.impressions,
+    clicks: clicks ?? this.clicks,
+    position: position ?? this.position,
+  );
+  SearchQueryRow copyWithCompanion(SearchQueriesCompanion data) {
+    return SearchQueryRow(
+      day: data.day.present ? data.day.value : this.day,
+      property: data.property.present ? data.property.value : this.property,
+      query: data.query.present ? data.query.value : this.query,
+      page: data.page.present ? data.page.value : this.page,
+      country: data.country.present ? data.country.value : this.country,
+      impressions: data.impressions.present ? data.impressions.value : this.impressions,
+      clicks: data.clicks.present ? data.clicks.value : this.clicks,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SearchQueryRow(')
+          ..write('day: $day, ')
+          ..write('property: $property, ')
+          ..write('query: $query, ')
+          ..write('page: $page, ')
+          ..write('country: $country, ')
+          ..write('impressions: $impressions, ')
+          ..write('clicks: $clicks, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, property, query, page, country, impressions, clicks, position);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SearchQueryRow &&
+          other.day == this.day &&
+          other.property == this.property &&
+          other.query == this.query &&
+          other.page == this.page &&
+          other.country == this.country &&
+          other.impressions == this.impressions &&
+          other.clicks == this.clicks &&
+          other.position == this.position);
+}
+
+class SearchQueriesCompanion extends UpdateCompanion<SearchQueryRow> {
+  final Value<String> day;
+  final Value<String> property;
+  final Value<String> query;
+  final Value<String> page;
+  final Value<String> country;
+  final Value<int> impressions;
+  final Value<int> clicks;
+  final Value<double> position;
+  final Value<int> rowid;
+  const SearchQueriesCompanion({
+    this.day = const Value.absent(),
+    this.property = const Value.absent(),
+    this.query = const Value.absent(),
+    this.page = const Value.absent(),
+    this.country = const Value.absent(),
+    this.impressions = const Value.absent(),
+    this.clicks = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SearchQueriesCompanion.insert({
+    required String day,
+    required String property,
+    required String query,
+    required String page,
+    required String country,
+    required int impressions,
+    required int clicks,
+    required double position,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       property = Value(property),
+       query = Value(query),
+       page = Value(page),
+       country = Value(country),
+       impressions = Value(impressions),
+       clicks = Value(clicks),
+       position = Value(position);
+  static Insertable<SearchQueryRow> custom({
+    Expression<String>? day,
+    Expression<String>? property,
+    Expression<String>? query,
+    Expression<String>? page,
+    Expression<String>? country,
+    Expression<int>? impressions,
+    Expression<int>? clicks,
+    Expression<double>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (property != null) 'property': property,
+      if (query != null) 'query': query,
+      if (page != null) 'page': page,
+      if (country != null) 'country': country,
+      if (impressions != null) 'impressions': impressions,
+      if (clicks != null) 'clicks': clicks,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SearchQueriesCompanion copyWith({
+    Value<String>? day,
+    Value<String>? property,
+    Value<String>? query,
+    Value<String>? page,
+    Value<String>? country,
+    Value<int>? impressions,
+    Value<int>? clicks,
+    Value<double>? position,
+    Value<int>? rowid,
+  }) {
+    return SearchQueriesCompanion(
+      day: day ?? this.day,
+      property: property ?? this.property,
+      query: query ?? this.query,
+      page: page ?? this.page,
+      country: country ?? this.country,
+      impressions: impressions ?? this.impressions,
+      clicks: clicks ?? this.clicks,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (property.present) {
+      map['property'] = Variable<String>(property.value);
+    }
+    if (query.present) {
+      map['query'] = Variable<String>(query.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<String>(page.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (impressions.present) {
+      map['impressions'] = Variable<int>(impressions.value);
+    }
+    if (clicks.present) {
+      map['clicks'] = Variable<int>(clicks.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<double>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SearchQueriesCompanion(')
+          ..write('day: $day, ')
+          ..write('property: $property, ')
+          ..write('query: $query, ')
+          ..write('page: $page, ')
+          ..write('country: $country, ')
+          ..write('impressions: $impressions, ')
+          ..write('clicks: $clicks, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -7416,6 +7851,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $ImportedFilesTable importedFiles = $ImportedFilesTable(this);
   late final $CampaignsTable campaigns = $CampaignsTable(this);
   late final $CampaignResultsTable campaignResults = $CampaignResultsTable(this);
+  late final $SearchQueriesTable searchQueries = $SearchQueriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -7439,6 +7875,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     importedFiles,
     campaigns,
     campaignResults,
+    searchQueries,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -13452,6 +13889,212 @@ typedef $$CampaignResultsTableProcessedTableManager =
       CampaignResultRow,
       PrefetchHooks Function({bool appId})
     >;
+typedef $$SearchQueriesTableCreateCompanionBuilder = SearchQueriesCompanion Function({
+  required String day,
+  required String property,
+  required String query,
+  required String page,
+  required String country,
+  required int impressions,
+  required int clicks,
+  required double position,
+  Value<int> rowid,
+});
+typedef $$SearchQueriesTableUpdateCompanionBuilder = SearchQueriesCompanion Function({
+  Value<String> day,
+  Value<String> property,
+  Value<String> query,
+  Value<String> page,
+  Value<String> country,
+  Value<int> impressions,
+  Value<int> clicks,
+  Value<double> position,
+  Value<int> rowid,
+});
+
+class $$SearchQueriesTableFilterComposer extends Composer<_$KestrelDatabase, $SearchQueriesTable> {
+  $$SearchQueriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get query =>
+      $composableBuilder(column: $table.query, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get page => $composableBuilder(column: $table.page, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get clicks =>
+      $composableBuilder(column: $table.clicks, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+}
+
+class $$SearchQueriesTableOrderingComposer extends Composer<_$KestrelDatabase, $SearchQueriesTable> {
+  $$SearchQueriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get query =>
+      $composableBuilder(column: $table.query, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get clicks =>
+      $composableBuilder(column: $table.clicks, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SearchQueriesTableAnnotationComposer extends Composer<_$KestrelDatabase, $SearchQueriesTable> {
+  $$SearchQueriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get property => $composableBuilder(column: $table.property, builder: (column) => column);
+
+  GeneratedColumn<String> get query => $composableBuilder(column: $table.query, builder: (column) => column);
+
+  GeneratedColumn<String> get page => $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<int> get impressions => $composableBuilder(column: $table.impressions, builder: (column) => column);
+
+  GeneratedColumn<int> get clicks => $composableBuilder(column: $table.clicks, builder: (column) => column);
+
+  GeneratedColumn<double> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+}
+
+class $$SearchQueriesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $SearchQueriesTable,
+          SearchQueryRow,
+          $$SearchQueriesTableFilterComposer,
+          $$SearchQueriesTableOrderingComposer,
+          $$SearchQueriesTableAnnotationComposer,
+          $$SearchQueriesTableCreateCompanionBuilder,
+          $$SearchQueriesTableUpdateCompanionBuilder,
+          (SearchQueryRow, BaseReferences<_$KestrelDatabase, $SearchQueriesTable, SearchQueryRow>),
+          SearchQueryRow,
+          PrefetchHooks Function()
+        > {
+  $$SearchQueriesTableTableManager(_$KestrelDatabase db, $SearchQueriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SearchQueriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SearchQueriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SearchQueriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> property = const Value.absent(),
+                Value<String> query = const Value.absent(),
+                Value<String> page = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<int> impressions = const Value.absent(),
+                Value<int> clicks = const Value.absent(),
+                Value<double> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SearchQueriesCompanion(
+                day: day,
+                property: property,
+                query: query,
+                page: page,
+                country: country,
+                impressions: impressions,
+                clicks: clicks,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String property,
+                required String query,
+                required String page,
+                required String country,
+                required int impressions,
+                required int clicks,
+                required double position,
+                Value<int> rowid = const Value.absent(),
+              }) => SearchQueriesCompanion.insert(
+                day: day,
+                property: property,
+                query: query,
+                page: page,
+                country: country,
+                impressions: impressions,
+                clicks: clicks,
+                position: position,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SearchQueriesTable, SearchQueryRow>(table),
+                  BaseReferences<_$KestrelDatabase, $SearchQueriesTable, SearchQueryRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SearchQueriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $SearchQueriesTable,
+      SearchQueryRow,
+      $$SearchQueriesTableFilterComposer,
+      $$SearchQueriesTableOrderingComposer,
+      $$SearchQueriesTableAnnotationComposer,
+      $$SearchQueriesTableCreateCompanionBuilder,
+      $$SearchQueriesTableUpdateCompanionBuilder,
+      (SearchQueryRow, BaseReferences<_$KestrelDatabase, $SearchQueriesTable, SearchQueryRow>),
+      SearchQueryRow,
+      PrefetchHooks Function()
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -13480,4 +14123,5 @@ class $KestrelDatabaseManager {
   $$CampaignsTableTableManager get campaigns => $$CampaignsTableTableManager(_db, _db.campaigns);
   $$CampaignResultsTableTableManager get campaignResults =>
       $$CampaignResultsTableTableManager(_db, _db.campaignResults);
+  $$SearchQueriesTableTableManager get searchQueries => $$SearchQueriesTableTableManager(_db, _db.searchQueries);
 }

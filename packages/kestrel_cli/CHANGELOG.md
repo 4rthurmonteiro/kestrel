@@ -1,3 +1,9 @@
+## 0.6.0
+
+- `kestrel website report`, with `--opportunities`.
+- `kestrel sync` downloads Search Console data for the website in kestrel.yaml (not with `--app`).
+- `kestrel keywords research` on Google adds the website's Search Console queries and figures.
+
 ## 0.5.0
 
 - `kestrel campaign link`, `list`, `delete` and `report`.

@@ -320,3 +320,25 @@ class CampaignResults extends Table with _Daily {
   @override
   Set<Column> get primaryKey => {appId, campaign, channel, day};
 }
+
+/// Google Search Console results for the website, per query, page, country
+/// and day. Search Console leaves out anonymized queries, so totals here
+/// are lower than the property's own totals.
+@DataClassName('SearchQueryRow')
+class SearchQueries extends Table with _Daily {
+  /// The Search Console property, like `sc-domain:example.com`.
+  TextColumn get property => text()();
+  TextColumn get query => text()();
+  TextColumn get page => text()();
+
+  /// Two letters, lowercase. Empty when Search Console does not know it.
+  TextColumn get country => text()();
+  IntColumn get impressions => integer()();
+  IntColumn get clicks => integer()();
+
+  /// Average position of the page for the query, 1 is the top.
+  RealColumn get position => real()();
+
+  @override
+  Set<Column> get primaryKey => {property, day, query, page, country};
+}

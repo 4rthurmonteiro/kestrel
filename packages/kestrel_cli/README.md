@@ -27,6 +27,10 @@ kestrel campaign link my-app black-friday --source instagram --medium social
 kestrel campaign list
 kestrel campaign report my-app --days 60
 kestrel campaign delete my-app black-friday
+
+kestrel website report                     # last 28 days of Search Console data
+kestrel website report --opportunities --country br
+kestrel keywords research "card game" --channel google --country br
 ```
 
 `campaign link` prints an App Store link (`pt` and `ct`) and a Google Play
@@ -34,6 +38,11 @@ link (UTM parameters in `referrer`) and saves the campaign. App Store links
 need `app_store_provider_token` in kestrel.yaml. After `kestrel sync`,
 `campaign report` shows page views, downloads, conversion and revenue per
 campaign; App Store revenue per campaign is an estimate, labeled so.
+
+`website report` shows the website's Search Console queries with impressions,
+clicks, CTR and position, and marks content opportunities: queries with many
+impressions and few clicks. Keyword research on the Google channel adds the
+website's Search Console queries that contain a seed, with the same figures.
 
 `sync` is meant for a daily cron job too. Each service runs on its own: one
 that is not configured is listed as skipped with the missing credential keys,

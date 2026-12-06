@@ -1,7 +1,7 @@
 name: kestrel_app
 description: Kestrel desktop app for macOS, Linux and Windows.
 publish_to: none
-version: 0.5.0+1
+version: 0.6.0+1
 resolution: workspace
 
 environment:
@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
-  kestrel_core: ^0.5.0
+  kestrel_core: ^0.6.0
 
 dev_dependencies:
   drift: ^2.35.4

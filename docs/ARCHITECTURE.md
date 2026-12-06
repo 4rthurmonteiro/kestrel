@@ -44,6 +44,8 @@ lib/src/
 ├── currency/       ECB exchange rates and conversion
 ├── metrics/        formulas from docs/METRICS.md
 ├── performance/    performance syncs, the sync job, the performance report
+├── campaigns/      campaign links, results and the campaign report
+├── website/        the Search Console report and content opportunities
 └── reports/        report models, plus HTML, CSV and JSON renderers
 ```
 
@@ -65,6 +67,7 @@ kestrel report <app>             performance for a period, from synced data
 kestrel auth admob               sign in to AdMob in a browser
 kestrel campaign link <app> <n>  generate and save tracked store links
 kestrel campaign report <app>    page views, downloads and revenue per campaign
+kestrel website report           website queries, clicks and content opportunities
 kestrel doctor                   check config, credentials and connectivity
 ```
 
@@ -82,7 +85,7 @@ kestrel doctor                   check config, credentials and connectivity
 
 ### kestrel_app
 
-Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, and performance dashboards per app with date range and country filters. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
+Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app with date range and country filters, and the website's Search Console queries with content opportunities. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
 
 ## Storage
 
@@ -113,6 +116,7 @@ Main tables:
 | `imported_files` | report files already imported, with their version |
 | `campaigns` | campaign name per app, UTM source and medium, the links made for it |
 | `campaign_results` | page views, downloads and revenue per campaign, store and day, original and converted |
+| `search_queries` | Search Console impressions, clicks and position per property, query, page, country and day |
 
 ## Configuration
 
@@ -161,6 +165,7 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | Google Play Console | `google_play.service_account_path` (JSON key with read access to the bucket), `reports_bucket` (`pubsite_prod_rev_...`, with or without `gs://`) |
 | AdMob | `admob.oauth_client_id`, `oauth_client_secret` (a "Desktop app" OAuth client), `publisher_id`, and `refresh_token`, stored by `kestrel auth admob` |
 | Google Analytics | `google_analytics.service_account_path`, a service account added to the GA4 property as a Viewer |
+| Google Search Console | `search_console.service_account_path`, a service account added as a user of the Search Console property |
 
 ## Integrations
 
@@ -177,7 +182,7 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | AdMob API | ad revenue, impressions, eCPM | OAuth, installed-app flow on a loopback address | built, tested with fixtures written from Google's documentation |
 | Google Analytics Data API | active users, retention, acquisition source (Firebase Analytics is a GA4 property) | service account | built, tested with fixtures written from Google's documentation |
 | European Central Bank | exchange rates | public data API | built, tested with a recorded response |
-| Google Search Console API | website queries, clicks, positions | service account | to build |
+| Google Search Console API | website queries, clicks, positions | service account | built, tested with fixtures written from Google's documentation |
 
 "To validate" means the access path still has to be confirmed in practice before it goes into a phase plan.
 

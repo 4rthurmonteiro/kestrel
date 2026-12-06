@@ -167,7 +167,34 @@ Apple does not report revenue per campaign, hence the estimate. Apple also leave
 
 ## 6. Website (Search Console)
 
-Per query and page, per day: impressions, clicks, CTR (clicks / impressions) and average position. Type: Official.
+`kestrel sync` stores, per query, page, country and day: impressions, clicks and average position, from the Search Console API (`searchAnalytics.query`, search type web, dimensions date, query, page and country). Type: Official. Days in the sync window are replaced, since Search Console revises recent days, and its data comes 2 to 3 days late. Search Console leaves anonymized queries out of query rows, so totals read lower than in Search Console itself.
+
+| Metric | Formula | Type |
+|---|---|---|
+| Impressions, clicks | sum over the period, pages and countries | Official |
+| CTR | clicks / impressions | Derived |
+| Position | average of the stored positions, weighted by impressions | Derived |
+| Top page | the page with the most clicks, then impressions, for the query | Derived |
+
+### Content opportunity
+
+A query people see your site for but rarely click: a page worth writing or rewriting.
+
+```
+site CTR            = clicks / impressions over every query in the period (and country)
+content opportunity = impressions ≥ 50 and (clicks = 0 or CTR < site CTR / 2)
+```
+
+`kestrel website report --opportunities` lists them (`--min-impressions` changes the 50).
+
+### Keyword research for website content
+
+Research on the Google channel uses Google autocomplete for popularity (section 1) and, when `kestrel.yaml` has a website, the last 28 days of stored Search Console data (ending on the last stored day) in the same country:
+
+- Search Console queries that contain every word of a seed join the keywords, up to `--limit` of them, most impressions first.
+- Every Google keyword shows the website's impressions, CTR and position for that exact query, with the content opportunity mark.
+
+Keyword Planner volumes (section 1) are not used yet: that access path is still to validate.
 
 ## Open questions
 
