@@ -72,6 +72,15 @@ void main() {
     expect(config.apps.single.id, 'my-paid-app');
   });
 
+  test('reads tracked keywords, normalized', () {
+    final config = parser.parse(
+      _withApp('  - {id: a, name: A, model: paid, app_store_id: 1, track: ["Card  Game", roguelike]}'),
+    );
+    expect(config.apps.single.track, ['card game', 'roguelike']);
+    final issues = _issues(_withApp('  - {id: a, name: A, model: paid, app_store_id: 1, track: [x, X]}'));
+    expect(issues.single.path, 'apps[0].track[1]');
+  });
+
   test('accepts unquoted numeric store ids', () {
     final config = parser.parse(_withApp('  - {id: a, name: A, model: paid, app_store_id: 123}'));
     expect(config.apps.single.appStoreId, '123');

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
 import 'commands/keywords_command.dart';
+import 'commands/metadata_command.dart';
 import 'context.dart';
 
 /// Exit codes, following sysexits where one fits.
@@ -26,6 +27,7 @@ class KestrelRunner extends CommandRunner<int> {
     addCommand(InitCommand());
     addCommand(DoctorCommand());
     addCommand(KeywordsCommand());
+    addCommand(MetadataCommand());
   }
 
   final CliContext context;

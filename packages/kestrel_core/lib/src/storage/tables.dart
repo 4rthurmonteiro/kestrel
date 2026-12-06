@@ -49,12 +49,17 @@ class KeywordSnapshots extends Table with _Daily {
   Set<Column> get primaryKey => {keywordId, day};
 }
 
-/// Position of an app for a keyword per day. A null position means not ranked.
+/// Position of an app for a keyword per day. A null position means not
+/// ranked within the first [searchedDepth] results.
 @DataClassName('RankingRow')
 class Rankings extends Table with _Daily {
   TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
   IntColumn get keywordId => integer().references(Keywords, #id, onDelete: KeyAction.cascade)();
   IntColumn get position => integer().nullable()();
+
+  /// How many results were checked. Google Play search shows fewer than the
+  /// App Store, so "not ranked" means "not in the first N". Added in v3.
+  IntColumn get searchedDepth => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {appId, keywordId, day};
@@ -102,4 +107,22 @@ class KeywordRelevances extends Table {
 
   @override
   Set<Column> get primaryKey => {appId, keyword};
+}
+
+/// A change to an app's store listing (title, subtitle, keywords...), to
+/// compare rankings before and after it. Added in v3.
+@DataClassName('MetadataChangeRow')
+class MetadataChanges extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+
+  /// The store where the change went live.
+  TextColumn get channel => textEnum<Channel>()();
+
+  /// The day the change went live, `YYYY-MM-DD`.
+  TextColumn get day => text().withLength(min: 10, max: 10)();
+
+  /// What changed, in the user's words.
+  TextColumn get note => text()();
+  DateTimeColumn get createdAt => dateTime()();
 }

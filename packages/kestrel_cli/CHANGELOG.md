@@ -1,3 +1,8 @@
+## 0.3.0
+
+- `kestrel keywords track`, safe for cron.
+- `kestrel metadata record`, `list`, `delete` and `compare`.
+
 ## 0.2.0
 
 - `kestrel keywords research` and `kestrel keywords relevance`.

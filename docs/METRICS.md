@@ -69,6 +69,14 @@ On Google, where there is no difficulty yet, opportunity equals popularity. Keyw
 
 Position of your app in the store search results for a keyword, 1 to 200, or "not ranked". Type: Official (observed from public search results).
 
+- **App Store:** the order of the iTunes Search API, which returns up to 200 results. It is close to, but not always the same as, the order in the App Store app.
+- **Google Play:** the order of the store search page, which shows about 30 to 50 apps. "Not ranked" there means "not in the first results shown", so each ranking stores how deep it searched (`searched_depth`).
+- Recorded once per day per app, keyword, country and store. A second run on the same day replaces that day's value.
+
+### Ranking change around a metadata change
+
+For a recorded change on day D and a window of N days: the average position over the N days before D, against the average over the N days from D on (a store update can go live on the day it is approved). Averages count only the days the app was ranked; the report also shows how many days it was ranked out of the days with data. Positive change means the app moved up.
+
 ## 2. Store performance
 
 Per app, per country, per day, per traffic source where the store provides it (search, browse, web referrer, app referrer, campaign).

@@ -51,7 +51,7 @@ class ConfigParser {
   static const _topKeys = {'report_currency', 'countries', 'apps', 'website', 'storage'};
   static const _appKeys = {
     'id', 'name', 'model', 'monetization', 'app_store_id', 'play_package', //
-    'admob_app_ids', 'ga4_property', 'seeds',
+    'admob_app_ids', 'ga4_property', 'seeds', 'track',
   };
   static const _websiteKeys = {'search_console_property'};
   static const _storageKeys = {'database', 'raw_response_retention_days'};
@@ -263,6 +263,17 @@ class ConfigParser {
       }
     }
 
+    final track = ctx.stringList(node, 'track', '$path.track') ?? [];
+    final trackSeen = <String>{};
+    for (var i = 0; i < track.length; i++) {
+      final k = track[i].toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
+      if (k.isEmpty) {
+        ctx.add('$path.track[$i]', 'is empty', (node.nodes['track'] as YamlList).nodes[i]);
+      } else if (!trackSeen.add(k)) {
+        ctx.add('$path.track[$i]', 'lists "$k" more than once', (node.nodes['track'] as YamlList).nodes[i]);
+      }
+    }
+
     if (ctx.issues.length != before) return null;
     return AppConfig(
       id: id!,
@@ -274,6 +285,7 @@ class ConfigParser {
       admobAppIds: List.unmodifiable(admob),
       ga4Property: ga4,
       seeds: List.unmodifiable(seeds.map((s) => s.trim())),
+      track: List.unmodifiable(trackSeen),
     );
   }
 

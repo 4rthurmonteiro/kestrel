@@ -14,7 +14,7 @@ import '../source.dart';
 /// - Search results come from the iTunes Search API, a public API.
 ///
 /// See docs/ARCHITECTURE.md, section Integrations.
-class AppStoreSource implements AutocompleteSource, StoreSearchSource {
+class AppStoreSource implements AutocompleteSource, StoreSearchSource, RankingSource {
   AppStoreSource(this.client, {this.cacheFor = const Duration(days: 1)}) {
     client
       ..setRateLimit(hintsHost, const Duration(milliseconds: 500))
@@ -137,6 +137,16 @@ class AppStoreSource implements AutocompleteSource, StoreSearchSource {
     _check(response);
     return parseSearch(utf8.decode(response.bodyBytes)).take(limit).toList();
   }
+
+  /// The iTunes Search API returns at most 200 results. Its order is close
+  /// to, but not always the same as, the App Store app's own search.
+  @override
+  int get rankingDepth => 200;
+
+  @override
+  Future<List<String>> rankedIds(String keyword, String country) async => [
+    for (final app in await search(keyword, country, limit: rankingDepth)) app.id,
+  ];
 
   static List<StoreApp> parseSearch(String body) {
     final Object? json;

@@ -42,6 +42,17 @@ abstract interface class StoreSearchSource {
   Future<List<StoreApp>> search(String keyword, String country, {int limit = 10});
 }
 
+/// Where apps rank in store search results.
+abstract interface class RankingSource {
+  Channel get channel;
+
+  /// How many results [rankedIds] can return at most.
+  int get rankingDepth;
+
+  /// Store ids of the results for [keyword] in [country], best first.
+  Future<List<String>> rankedIds(String keyword, String country);
+}
+
 /// One app in store search results.
 @immutable
 class StoreApp {

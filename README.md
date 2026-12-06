@@ -50,9 +50,10 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [x] Reports in the terminal, HTML, CSV and JSON
 
 ### Phase 2: History and rankings
-- [ ] Save every analysis
-- [ ] Track where your apps rank for chosen keywords
-- [ ] Compare rankings before and after a metadata change
+- [x] Save every analysis
+- [x] Track where your apps rank for chosen keywords
+- [x] Compare rankings before and after a metadata change
+- [x] Keyword table and ranking history chart in the desktop app
 
 ### Phase 3: App performance
 - [ ] App Store Connect API: impressions, page views, downloads, sales, subscriptions

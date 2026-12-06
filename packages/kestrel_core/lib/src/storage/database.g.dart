@@ -1061,8 +1061,17 @@ class $RankingsTable extends Rankings with TableInfo<$RankingsTable, RankingRow>
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _searchedDepthMeta = const VerificationMeta('searchedDepth');
   @override
-  List<GeneratedColumn> get $columns => [day, appId, keywordId, position];
+  late final GeneratedColumn<int> searchedDepth = GeneratedColumn<int>(
+    'searched_depth',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, appId, keywordId, position, searchedDepth];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1090,6 +1099,12 @@ class $RankingsTable extends Rankings with TableInfo<$RankingsTable, RankingRow>
     if (data.containsKey('position')) {
       context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
     }
+    if (data.containsKey('searched_depth')) {
+      context.handle(
+        _searchedDepthMeta,
+        searchedDepth.isAcceptableOrUnknown(data['searched_depth']!, _searchedDepthMeta),
+      );
+    }
     return context;
   }
 
@@ -1103,6 +1118,7 @@ class $RankingsTable extends Rankings with TableInfo<$RankingsTable, RankingRow>
       appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
       keywordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}keyword_id'])!,
       position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position']),
+      searchedDepth: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}searched_depth']),
     );
   }
 
@@ -1117,7 +1133,17 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
   final String appId;
   final int keywordId;
   final int? position;
-  const RankingRow({required this.day, required this.appId, required this.keywordId, this.position});
+
+  /// How many results were checked. Google Play search shows fewer than the
+  /// App Store, so "not ranked" means "not in the first N". Added in v3.
+  final int? searchedDepth;
+  const RankingRow({
+    required this.day,
+    required this.appId,
+    required this.keywordId,
+    this.position,
+    this.searchedDepth,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1126,6 +1152,9 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
     map['keyword_id'] = Variable<int>(keywordId);
     if (!nullToAbsent || position != null) {
       map['position'] = Variable<int>(position);
+    }
+    if (!nullToAbsent || searchedDepth != null) {
+      map['searched_depth'] = Variable<int>(searchedDepth);
     }
     return map;
   }
@@ -1136,6 +1165,7 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
       appId: Value(appId),
       keywordId: Value(keywordId),
       position: position == null && nullToAbsent ? const Value.absent() : Value(position),
+      searchedDepth: searchedDepth == null && nullToAbsent ? const Value.absent() : Value(searchedDepth),
     );
   }
 
@@ -1146,6 +1176,7 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
       appId: serializer.fromJson<String>(json['appId']),
       keywordId: serializer.fromJson<int>(json['keywordId']),
       position: serializer.fromJson<int?>(json['position']),
+      searchedDepth: serializer.fromJson<int?>(json['searchedDepth']),
     );
   }
   @override
@@ -1156,22 +1187,30 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
       'appId': serializer.toJson<String>(appId),
       'keywordId': serializer.toJson<int>(keywordId),
       'position': serializer.toJson<int?>(position),
+      'searchedDepth': serializer.toJson<int?>(searchedDepth),
     };
   }
 
-  RankingRow copyWith({String? day, String? appId, int? keywordId, Value<int?> position = const Value.absent()}) =>
-      RankingRow(
-        day: day ?? this.day,
-        appId: appId ?? this.appId,
-        keywordId: keywordId ?? this.keywordId,
-        position: position.present ? position.value : this.position,
-      );
+  RankingRow copyWith({
+    String? day,
+    String? appId,
+    int? keywordId,
+    Value<int?> position = const Value.absent(),
+    Value<int?> searchedDepth = const Value.absent(),
+  }) => RankingRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    keywordId: keywordId ?? this.keywordId,
+    position: position.present ? position.value : this.position,
+    searchedDepth: searchedDepth.present ? searchedDepth.value : this.searchedDepth,
+  );
   RankingRow copyWithCompanion(RankingsCompanion data) {
     return RankingRow(
       day: data.day.present ? data.day.value : this.day,
       appId: data.appId.present ? data.appId.value : this.appId,
       keywordId: data.keywordId.present ? data.keywordId.value : this.keywordId,
       position: data.position.present ? data.position.value : this.position,
+      searchedDepth: data.searchedDepth.present ? data.searchedDepth.value : this.searchedDepth,
     );
   }
 
@@ -1181,13 +1220,14 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
           ..write('day: $day, ')
           ..write('appId: $appId, ')
           ..write('keywordId: $keywordId, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('searchedDepth: $searchedDepth')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(day, appId, keywordId, position);
+  int get hashCode => Object.hash(day, appId, keywordId, position, searchedDepth);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1195,7 +1235,8 @@ class RankingRow extends DataClass implements Insertable<RankingRow> {
           other.day == this.day &&
           other.appId == this.appId &&
           other.keywordId == this.keywordId &&
-          other.position == this.position);
+          other.position == this.position &&
+          other.searchedDepth == this.searchedDepth);
 }
 
 class RankingsCompanion extends UpdateCompanion<RankingRow> {
@@ -1203,12 +1244,14 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
   final Value<String> appId;
   final Value<int> keywordId;
   final Value<int?> position;
+  final Value<int?> searchedDepth;
   final Value<int> rowid;
   const RankingsCompanion({
     this.day = const Value.absent(),
     this.appId = const Value.absent(),
     this.keywordId = const Value.absent(),
     this.position = const Value.absent(),
+    this.searchedDepth = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RankingsCompanion.insert({
@@ -1216,6 +1259,7 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
     required String appId,
     required int keywordId,
     this.position = const Value.absent(),
+    this.searchedDepth = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : day = Value(day),
        appId = Value(appId),
@@ -1225,6 +1269,7 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
     Expression<String>? appId,
     Expression<int>? keywordId,
     Expression<int>? position,
+    Expression<int>? searchedDepth,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1232,6 +1277,7 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
       if (appId != null) 'app_id': appId,
       if (keywordId != null) 'keyword_id': keywordId,
       if (position != null) 'position': position,
+      if (searchedDepth != null) 'searched_depth': searchedDepth,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1241,6 +1287,7 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
     Value<String>? appId,
     Value<int>? keywordId,
     Value<int?>? position,
+    Value<int?>? searchedDepth,
     Value<int>? rowid,
   }) {
     return RankingsCompanion(
@@ -1248,6 +1295,7 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
       appId: appId ?? this.appId,
       keywordId: keywordId ?? this.keywordId,
       position: position ?? this.position,
+      searchedDepth: searchedDepth ?? this.searchedDepth,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1267,6 +1315,9 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (searchedDepth.present) {
+      map['searched_depth'] = Variable<int>(searchedDepth.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1280,6 +1331,7 @@ class RankingsCompanion extends UpdateCompanion<RankingRow> {
           ..write('appId: $appId, ')
           ..write('keywordId: $keywordId, ')
           ..write('position: $position, ')
+          ..write('searchedDepth: $searchedDepth, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2328,6 +2380,356 @@ class KeywordRelevancesCompanion extends UpdateCompanion<KeywordRelevanceRow> {
   }
 }
 
+class $MetadataChangesTable extends MetadataChanges with TableInfo<$MetadataChangesTable, MetadataChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MetadataChangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Channel, String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Channel>($MetadataChangesTable.$converterchannel);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, appId, channel, day, note, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'metadata_changes';
+  @override
+  VerificationContext validateIntegrity(Insertable<MetadataChangeRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    } else if (isInserting) {
+      context.missing(_noteMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MetadataChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MetadataChangeRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      channel: $MetadataChangesTable.$converterchannel.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel'])!,
+      ),
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $MetadataChangesTable createAlias(String alias) {
+    return $MetadataChangesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Channel, String, String> $converterchannel = const EnumNameConverter<Channel>(
+    Channel.values,
+  );
+}
+
+class MetadataChangeRow extends DataClass implements Insertable<MetadataChangeRow> {
+  final int id;
+  final String appId;
+
+  /// The store where the change went live.
+  final Channel channel;
+
+  /// The day the change went live, `YYYY-MM-DD`.
+  final String day;
+
+  /// What changed, in the user's words.
+  final String note;
+  final DateTime createdAt;
+  const MetadataChangeRow({
+    required this.id,
+    required this.appId,
+    required this.channel,
+    required this.day,
+    required this.note,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['app_id'] = Variable<String>(appId);
+    {
+      map['channel'] = Variable<String>($MetadataChangesTable.$converterchannel.toSql(channel));
+    }
+    map['day'] = Variable<String>(day);
+    map['note'] = Variable<String>(note);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  MetadataChangesCompanion toCompanion(bool nullToAbsent) {
+    return MetadataChangesCompanion(
+      id: Value(id),
+      appId: Value(appId),
+      channel: Value(channel),
+      day: Value(day),
+      note: Value(note),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory MetadataChangeRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MetadataChangeRow(
+      id: serializer.fromJson<int>(json['id']),
+      appId: serializer.fromJson<String>(json['appId']),
+      channel: $MetadataChangesTable.$converterchannel.fromJson(serializer.fromJson<String>(json['channel'])),
+      day: serializer.fromJson<String>(json['day']),
+      note: serializer.fromJson<String>(json['note']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'appId': serializer.toJson<String>(appId),
+      'channel': serializer.toJson<String>($MetadataChangesTable.$converterchannel.toJson(channel)),
+      'day': serializer.toJson<String>(day),
+      'note': serializer.toJson<String>(note),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  MetadataChangeRow copyWith({
+    int? id,
+    String? appId,
+    Channel? channel,
+    String? day,
+    String? note,
+    DateTime? createdAt,
+  }) => MetadataChangeRow(
+    id: id ?? this.id,
+    appId: appId ?? this.appId,
+    channel: channel ?? this.channel,
+    day: day ?? this.day,
+    note: note ?? this.note,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  MetadataChangeRow copyWithCompanion(MetadataChangesCompanion data) {
+    return MetadataChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      day: data.day.present ? data.day.value : this.day,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetadataChangeRow(')
+          ..write('id: $id, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('day: $day, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, appId, channel, day, note, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MetadataChangeRow &&
+          other.id == this.id &&
+          other.appId == this.appId &&
+          other.channel == this.channel &&
+          other.day == this.day &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt);
+}
+
+class MetadataChangesCompanion extends UpdateCompanion<MetadataChangeRow> {
+  final Value<int> id;
+  final Value<String> appId;
+  final Value<Channel> channel;
+  final Value<String> day;
+  final Value<String> note;
+  final Value<DateTime> createdAt;
+  const MetadataChangesCompanion({
+    this.id = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.day = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  MetadataChangesCompanion.insert({
+    this.id = const Value.absent(),
+    required String appId,
+    required Channel channel,
+    required String day,
+    required String note,
+    required DateTime createdAt,
+  }) : appId = Value(appId),
+       channel = Value(channel),
+       day = Value(day),
+       note = Value(note),
+       createdAt = Value(createdAt);
+  static Insertable<MetadataChangeRow> custom({
+    Expression<int>? id,
+    Expression<String>? appId,
+    Expression<String>? channel,
+    Expression<String>? day,
+    Expression<String>? note,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (appId != null) 'app_id': appId,
+      if (channel != null) 'channel': channel,
+      if (day != null) 'day': day,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  MetadataChangesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? appId,
+    Value<Channel>? channel,
+    Value<String>? day,
+    Value<String>? note,
+    Value<DateTime>? createdAt,
+  }) {
+    return MetadataChangesCompanion(
+      id: id ?? this.id,
+      appId: appId ?? this.appId,
+      channel: channel ?? this.channel,
+      day: day ?? this.day,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>($MetadataChangesTable.$converterchannel.toSql(channel.value));
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MetadataChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('day: $day, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -2338,6 +2740,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $CompetitorsTable competitors = $CompetitorsTable(this);
   late final $RawResponsesTable rawResponses = $RawResponsesTable(this);
   late final $KeywordRelevancesTable keywordRelevances = $KeywordRelevancesTable(this);
+  late final $MetadataChangesTable metadataChanges = $MetadataChangesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -2349,6 +2752,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     competitors,
     rawResponses,
     keywordRelevances,
+    metadataChanges,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2371,6 +2775,10 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('keyword_relevances', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('metadata_changes', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -2423,6 +2831,20 @@ final class $$AppsTableReferences extends BaseReferences<_$KestrelDatabase, $App
     ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_keywordRelevancesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$MetadataChangesTable, List<MetadataChangeRow>> _metadataChangesRefsTable(
+    _$KestrelDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.metadataChanges, aliasName: 'apps__id__metadata_changes__app_id');
+
+  $$MetadataChangesTableProcessedTableManager get metadataChangesRefs {
+    final manager = $$MetadataChangesTableTableManager(
+      $_db,
+      $_db.metadataChanges,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_metadataChangesRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
@@ -2479,6 +2901,24 @@ class $$AppsTableFilterComposer extends Composer<_$KestrelDatabase, $AppsTable> 
           $$KeywordRelevancesTableFilterComposer(
             $db: $db,
             $table: $db.keywordRelevances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> metadataChangesRefs(Expression<bool> Function($$MetadataChangesTableFilterComposer f) f) {
+    final $$MetadataChangesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.metadataChanges,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MetadataChangesTableFilterComposer(
+            $db: $db,
+            $table: $db.metadataChanges,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -2572,6 +3012,26 @@ class $$AppsTableAnnotationComposer extends Composer<_$KestrelDatabase, $AppsTab
     );
     return f(composer);
   }
+
+  Expression<T> metadataChangesRefs<T extends Object>(
+    Expression<T> Function($$MetadataChangesTableAnnotationComposer a) f,
+  ) {
+    final $$MetadataChangesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.metadataChanges,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MetadataChangesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.metadataChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AppsTableTableManager
@@ -2587,7 +3047,7 @@ class $$AppsTableTableManager
           $$AppsTableUpdateCompanionBuilder,
           (AppRow, $$AppsTableReferences),
           AppRow,
-          PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs})
+          PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs, bool metadataChangesRefs})
         > {
   $$AppsTableTableManager(_$KestrelDatabase db, $AppsTable table)
     : super(
@@ -2635,10 +3095,14 @@ class $$AppsTableTableManager
               ),
           withReferenceMapper: (p0) =>
               p0.map((e) => (e.readTable<$AppsTable, AppRow>(table), $$AppsTableReferences(db, table, e))).toList(),
-          prefetchHooksCallback: ({rankingsRefs = false, keywordRelevancesRefs = false}) {
+          prefetchHooksCallback: ({rankingsRefs = false, keywordRelevancesRefs = false, metadataChangesRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (rankingsRefs) db.rankings, if (keywordRelevancesRefs) db.keywordRelevances],
+              explicitlyWatchedTables: [
+                if (rankingsRefs) db.rankings,
+                if (keywordRelevancesRefs) db.keywordRelevances,
+                if (metadataChangesRefs) db.metadataChanges,
+              ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -2665,6 +3129,15 @@ class $$AppsTableTableManager
                       referencedColumn: 'app_id',
                       typedResults: items,
                     ),
+                  if (metadataChangesRefs)
+                    await $_getPrefetchedDataByColumns<AppRow, $AppsTable, MetadataChangeRow, $MetadataChangesTable>(
+                      currentTable: table,
+                      referencedTable: $$AppsTableReferences._metadataChangesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).metadataChangesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'app_id',
+                      typedResults: items,
+                    ),
                 ];
               },
             );
@@ -2685,7 +3158,7 @@ typedef $$AppsTableProcessedTableManager =
       $$AppsTableUpdateCompanionBuilder,
       (AppRow, $$AppsTableReferences),
       AppRow,
-      PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs})
+      PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs, bool metadataChangesRefs})
     >;
 typedef $$KeywordsTableCreateCompanionBuilder = KeywordsCompanion Function({
   Value<int> id,
@@ -3317,6 +3790,7 @@ typedef $$RankingsTableCreateCompanionBuilder = RankingsCompanion Function({
   required String appId,
   required int keywordId,
   Value<int?> position,
+  Value<int?> searchedDepth,
   Value<int> rowid,
 });
 typedef $$RankingsTableUpdateCompanionBuilder = RankingsCompanion Function({
@@ -3324,6 +3798,7 @@ typedef $$RankingsTableUpdateCompanionBuilder = RankingsCompanion Function({
   Value<String> appId,
   Value<int> keywordId,
   Value<int?> position,
+  Value<int?> searchedDepth,
   Value<int> rowid,
 });
 
@@ -3366,6 +3841,9 @@ class $$RankingsTableFilterComposer extends Composer<_$KestrelDatabase, $Ranking
 
   ColumnFilters<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get searchedDepth =>
+      $composableBuilder(column: $table.searchedDepth, builder: (column) => ColumnFilters(column));
 
   $$AppsTableFilterComposer get appId {
     final $$AppsTableFilterComposer composer = $composerBuilder(
@@ -3418,6 +3896,9 @@ class $$RankingsTableOrderingComposer extends Composer<_$KestrelDatabase, $Ranki
   ColumnOrderings<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get searchedDepth =>
+      $composableBuilder(column: $table.searchedDepth, builder: (column) => ColumnOrderings(column));
+
   $$AppsTableOrderingComposer get appId {
     final $$AppsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3466,6 +3947,9 @@ class $$RankingsTableAnnotationComposer extends Composer<_$KestrelDatabase, $Ran
   GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
 
   GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get searchedDepth =>
+      $composableBuilder(column: $table.searchedDepth, builder: (column) => column);
 
   $$AppsTableAnnotationComposer get appId {
     final $$AppsTableAnnotationComposer composer = $composerBuilder(
@@ -3527,25 +4011,36 @@ class $$RankingsTableTableManager
           createFilteringComposer: () => $$RankingsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () => $$RankingsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () => $$RankingsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> day = const Value.absent(),
-            Value<String> appId = const Value.absent(),
-            Value<int> keywordId = const Value.absent(),
-            Value<int?> position = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => RankingsCompanion(day: day, appId: appId, keywordId: keywordId, position: position, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<int> keywordId = const Value.absent(),
+                Value<int?> position = const Value.absent(),
+                Value<int?> searchedDepth = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RankingsCompanion(
+                day: day,
+                appId: appId,
+                keywordId: keywordId,
+                position: position,
+                searchedDepth: searchedDepth,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String day,
                 required String appId,
                 required int keywordId,
                 Value<int?> position = const Value.absent(),
+                Value<int?> searchedDepth = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RankingsCompanion.insert(
                 day: day,
                 appId: appId,
                 keywordId: keywordId,
                 position: position,
+                searchedDepth: searchedDepth,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4335,6 +4830,274 @@ typedef $$KeywordRelevancesTableProcessedTableManager =
       KeywordRelevanceRow,
       PrefetchHooks Function({bool appId})
     >;
+typedef $$MetadataChangesTableCreateCompanionBuilder = MetadataChangesCompanion Function({
+  Value<int> id,
+  required String appId,
+  required Channel channel,
+  required String day,
+  required String note,
+  required DateTime createdAt,
+});
+typedef $$MetadataChangesTableUpdateCompanionBuilder = MetadataChangesCompanion Function({
+  Value<int> id,
+  Value<String> appId,
+  Value<Channel> channel,
+  Value<String> day,
+  Value<String> note,
+  Value<DateTime> createdAt,
+});
+
+final class $$MetadataChangesTableReferences
+    extends BaseReferences<_$KestrelDatabase, $MetadataChangesTable, MetadataChangeRow> {
+  $$MetadataChangesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('metadata_changes__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$MetadataChangesTableFilterComposer extends Composer<_$KestrelDatabase, $MetadataChangesTable> {
+  $$MetadataChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Channel, Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MetadataChangesTableOrderingComposer extends Composer<_$KestrelDatabase, $MetadataChangesTable> {
+  $$MetadataChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MetadataChangesTableAnnotationComposer extends Composer<_$KestrelDatabase, $MetadataChangesTable> {
+  $$MetadataChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MetadataChangesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $MetadataChangesTable,
+          MetadataChangeRow,
+          $$MetadataChangesTableFilterComposer,
+          $$MetadataChangesTableOrderingComposer,
+          $$MetadataChangesTableAnnotationComposer,
+          $$MetadataChangesTableCreateCompanionBuilder,
+          $$MetadataChangesTableUpdateCompanionBuilder,
+          (MetadataChangeRow, $$MetadataChangesTableReferences),
+          MetadataChangeRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$MetadataChangesTableTableManager(_$KestrelDatabase db, $MetadataChangesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$MetadataChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$MetadataChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$MetadataChangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<Channel> channel = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => MetadataChangesCompanion(
+                id: id,
+                appId: appId,
+                channel: channel,
+                day: day,
+                note: note,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String appId,
+                required Channel channel,
+                required String day,
+                required String note,
+                required DateTime createdAt,
+              }) => MetadataChangesCompanion.insert(
+                id: id,
+                appId: appId,
+                channel: channel,
+                day: day,
+                note: note,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MetadataChangesTable, MetadataChangeRow>(table),
+                  $$MetadataChangesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$MetadataChangesTableReferences._appIdTable(db),
+                        referencedColumn: $$MetadataChangesTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MetadataChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $MetadataChangesTable,
+      MetadataChangeRow,
+      $$MetadataChangesTableFilterComposer,
+      $$MetadataChangesTableOrderingComposer,
+      $$MetadataChangesTableAnnotationComposer,
+      $$MetadataChangesTableCreateCompanionBuilder,
+      $$MetadataChangesTableUpdateCompanionBuilder,
+      (MetadataChangeRow, $$MetadataChangesTableReferences),
+      MetadataChangeRow,
+      PrefetchHooks Function({bool appId})
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -4348,4 +5111,6 @@ class $KestrelDatabaseManager {
   $$RawResponsesTableTableManager get rawResponses => $$RawResponsesTableTableManager(_db, _db.rawResponses);
   $$KeywordRelevancesTableTableManager get keywordRelevances =>
       $$KeywordRelevancesTableTableManager(_db, _db.keywordRelevances);
+  $$MetadataChangesTableTableManager get metadataChanges =>
+      $$MetadataChangesTableTableManager(_db, _db.metadataChanges);
 }
