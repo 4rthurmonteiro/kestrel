@@ -12,7 +12,7 @@
 
 ---
 
-> **Status:** Phase 0 (foundations) is in place. Code lands phase by phase.
+> **Status:** Phase 0 (foundations) and keyword research from Phase 1 are in place. Code lands phase by phase.
 > Read [Architecture](docs/ARCHITECTURE.md) and [Metrics](docs/METRICS.md) for the details.
 
 ## Why
@@ -43,11 +43,11 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [x] Configuration for apps, countries and credentials
 
 ### Phase 1: Keyword research
-- [ ] Autocomplete expansion on the App Store, Google Play and Google
-- [ ] Difficulty from the top results of each store
-- [ ] Estimated popularity, then official App Store popularity through Apple Search Ads
+- [x] Autocomplete expansion on the App Store, Google Play and Google
+- [x] Difficulty from the top results of each store
+- [ ] Estimated popularity (done), then official App Store popularity through Apple Search Ads
 - [ ] Google Keyword Planner integration
-- [ ] Reports in the terminal, HTML, CSV and JSON
+- [x] Reports in the terminal, HTML, CSV and JSON
 
 ### Phase 2: History and rankings
 - [ ] Save every analysis
@@ -79,6 +79,14 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - **Your data stays with you.** Kestrel runs on your machine or your own server.
 - **Honest numbers.** Estimates are labeled as estimates, and every metric says where it came from.
 - **Dart all the way.** One core library shared by the CLI and the Flutter desktop app.
+
+## Try it
+
+```sh
+dart run packages/kestrel_cli/bin/kestrel.dart keywords research "card game" --country br
+```
+
+Popularity and difficulty are Kestrel's estimates and are labeled as such. Add `--format html -o report.html` for a sortable report, or `--app <id>` to use an app's seeds and relevance from `kestrel.yaml`.
 
 ## Development
 

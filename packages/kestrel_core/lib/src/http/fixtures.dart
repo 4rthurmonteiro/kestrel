@@ -18,6 +18,14 @@ const _sensitiveHeaders = {
 /// Query parameters that may carry credentials. Their values are replaced.
 const _sensitiveParams = {'key', 'api_key', 'apikey', 'access_token', 'token', 'client_secret', 'refresh_token'};
 
+/// Request headers that never change the answer, so they are left out of
+/// fixture names and cache keys.
+const _neutralHeaders = {'user-agent', 'content-length', 'accept-encoding', 'connection'};
+
+/// Bodies larger than this are stored gzipped in fixtures, to keep the
+/// repository small. Google Play pages are over 1 MB.
+const _gzipThreshold = 64 * 1024;
+
 /// A real response saved for offline tests.
 ///
 /// See docs/ARCHITECTURE.md, section Testing.
@@ -35,7 +43,9 @@ class Fixture {
     url: Uri.parse(json['url'] as String),
     statusCode: json['status'] as int,
     headers: (json['headers'] as Map).cast<String, String>(),
-    body: json['body'] as String,
+    body: json['body_gzip'] != null
+        ? utf8.decode(gzip.decode(base64Decode(json['body_gzip'] as String)))
+        : json['body'] as String,
   );
 
   final String method;
@@ -49,21 +59,36 @@ class Fixture {
     'url': url.toString(),
     'status': statusCode,
     'headers': headers,
-    'body': body,
+    if (body.length > _gzipThreshold) 'body_gzip': base64Encode(gzip.encode(utf8.encode(body))) else 'body': body,
   };
 
   /// The file name for a request, stable across runs.
   ///
-  /// Readable host and path, plus a short hash of the full URL so requests
-  /// that differ only in the query get different files.
-  static String fileNameFor(String method, Uri url) {
-    final clean = redactUrl(url);
-    final readable = '${method.toLowerCase()}_${clean.host}${clean.path}'
+  /// Readable host and path, plus a short hash of the method, URL, headers
+  /// that change the answer and body, so requests that differ only in those
+  /// get different files.
+  static String fileNameFor(http.BaseRequest request) {
+    final clean = redactUrl(request.url);
+    final readable = '${request.method.toLowerCase()}_${clean.host}${clean.path}'
         .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_')
         .replaceAll(RegExp(r'_+$'), '');
-    final hash = sha256.convert(utf8.encode('$method $clean')).toString().substring(0, 10);
+    final headers = varyHeaders(request.headers).entries.map((e) => '${e.key}=${e.value}').join('&');
+    final body = request is http.Request ? request.body : '';
+    final hash = sha256.convert(utf8.encode('${request.method} $clean $headers $body')).toString().substring(0, 10);
     final short = readable.length > 80 ? readable.substring(0, 80) : readable;
     return '${short}_$hash.json';
+  }
+
+  /// Request headers that may change the answer, without credentials, sorted.
+  static Map<String, String> varyHeaders(Map<String, String> headers) {
+    final keys =
+        headers.keys
+            .map((k) => k.toLowerCase())
+            .where((k) => !_neutralHeaders.contains(k) && !_sensitiveHeaders.contains(k))
+            .toList()
+          ..sort();
+    final lower = {for (final e in headers.entries) e.key.toLowerCase(): e.value};
+    return {for (final k in keys) k: lower[k]!};
   }
 
   static Uri redactUrl(Uri url) {
@@ -98,7 +123,7 @@ class FixtureRecorder {
       headers: Fixture.redactHeaders(headers),
       body: utf8.decode(body, allowMalformed: true),
     );
-    final file = File(p.join(directory, Fixture.fileNameFor(request.method, request.url)));
+    final file = File(p.join(directory, Fixture.fileNameFor(request)));
     await file.parent.create(recursive: true);
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(fixture.toJson()));
     return file;
@@ -125,7 +150,7 @@ class FixtureClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final file = File(p.join(directory, Fixture.fileNameFor(request.method, request.url)));
+    final file = File(p.join(directory, Fixture.fileNameFor(request)));
     if (!await file.exists()) {
       throw MissingFixtureException('${request.method} ${Fixture.redactUrl(request.url)}', file.path);
     }

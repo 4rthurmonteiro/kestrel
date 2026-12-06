@@ -5,7 +5,17 @@ enum Channel {
   google;
 
   bool get isStore => this != google;
+
+  /// The name people know, like `App Store`.
+  String get label => switch (this) {
+    appStore => 'App Store',
+    googlePlay => 'Google Play',
+    google => 'Google',
+  };
 }
+
+/// How a keyword relates to an app. Set by the user. See docs/METRICS.md.
+enum Relevance { core, related, irrelevant }
 
 /// Where a number comes from. See docs/METRICS.md.
 enum MetricType {

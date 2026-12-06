@@ -89,3 +89,17 @@ class RawResponses extends Table {
   TextColumn get body => text()();
   DateTimeColumn get fetchedAt => dateTime()();
 }
+
+/// How a keyword relates to an app, as decided by the user. Applies in every
+/// country and channel. Keywords marked irrelevant are hidden from
+/// opportunity lists.
+@DataClassName('KeywordRelevanceRow')
+class KeywordRelevances extends Table {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get keyword => text()();
+  TextColumn get relevance => textEnum<Relevance>()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {appId, keyword};
+}

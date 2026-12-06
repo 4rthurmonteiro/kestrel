@@ -20,8 +20,19 @@ void main() {
   test('the first migration creates every table', () async {
     final rows = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'table'").get();
     final tables = rows.map((r) => r.read<String>('name')).toSet();
-    expect(tables, containsAll(['apps', 'keywords', 'keyword_snapshots', 'rankings', 'competitors', 'raw_responses']));
-    expect(db.schemaVersion, 1);
+    expect(
+      tables,
+      containsAll([
+        'apps',
+        'keywords',
+        'keyword_snapshots',
+        'rankings',
+        'competitors',
+        'raw_responses',
+        'keyword_relevances',
+      ]),
+    );
+    expect(db.schemaVersion, 2);
   });
 
   test('foreign keys are enforced', () async {

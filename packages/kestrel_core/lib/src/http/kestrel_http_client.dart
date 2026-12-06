@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
 import '../version.dart';
@@ -105,28 +106,46 @@ class KestrelHttpClient extends http.BaseClient {
   /// A GET that uses the cache when [cacheFor] is given.
   ///
   /// Only successful responses are cached.
-  Future<http.Response> getCached(Uri url, {Map<String, String>? headers, Duration? cacheFor}) async {
+  Future<http.Response> getCached(Uri url, {Map<String, String>? headers, Duration? cacheFor}) {
+    final request = http.Request('GET', url);
+    if (headers != null) request.headers.addAll(headers);
+    return fetch(request, cacheFor: cacheFor);
+  }
+
+  /// Sends [request] and reads the whole response, using the cache when
+  /// [cacheFor] is given. Works for any method: the cache key covers the
+  /// method, URL, headers and body. Only successful responses are cached.
+  Future<http.Response> fetch(http.Request request, {Duration? cacheFor}) async {
     final c = cache;
-    final key = 'GET $url';
-    if (c != null && cacheFor != null) {
+    final key = cacheFor == null ? null : requestKey(request);
+    if (c != null && key != null) {
       final hit = await c.get(key);
       if (hit != null && hit.isFresh(_clock())) {
-        return http.Response.bytes(hit.body, hit.statusCode, headers: hit.headers, request: http.Request('GET', url));
+        return http.Response.bytes(hit.body, hit.statusCode, headers: hit.headers, request: request);
       }
     }
-    final response = await get(url, headers: headers);
-    if (c != null && cacheFor != null && response.statusCode >= 200 && response.statusCode < 300) {
+    final response = await http.Response.fromStream(await send(request));
+    if (c != null && key != null && response.statusCode >= 200 && response.statusCode < 300) {
       await c.put(
         key,
         CachedResponse(
           statusCode: response.statusCode,
           headers: response.headers,
           body: response.bodyBytes,
-          expiresAt: _clock().add(cacheFor),
+          expiresAt: _clock().add(cacheFor!),
         ),
       );
     }
     return response;
+  }
+
+  /// A stable key for a request: method, URL, headers that change the
+  /// answer, and a hash of the body.
+  static String requestKey(http.BaseRequest request) {
+    final headers = Fixture.varyHeaders(request.headers);
+    final body = request is http.Request ? request.bodyBytes : const <int>[];
+    return '${request.method} ${request.url} ${headers.entries.map((e) => '${e.key}=${e.value}').join('&')} '
+        '${body.isEmpty ? '' : sha256.convert(body)}';
   }
 
   @override

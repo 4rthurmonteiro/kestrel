@@ -1,0 +1,28 @@
+{
+  "method": "POST",
+  "url": "https://play.google.com/_/PlayStoreUi/data/batchexecute?rpcids=IJ4APc&hl=pt-BR&gl=BR",
+  "status": 200,
+  "headers": {
+    "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+    "transfer-encoding": "chunked",
+    "date": "Sun, 06 Dec 2026 16:49:57 GMT",
+    "content-encoding": "gzip",
+    "permissions-policy": "ch-ua-arch=*, ch-ua-bitness=*, ch-ua-full-version=*, ch-ua-full-version-list=*, ch-ua-model=*, ch-ua-wow64=*, ch-ua-form-factors=*, ch-ua-platform=*, ch-ua-platform-version=*",
+    "vary": "Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site",
+    "strict-transport-security": "max-age=31536000",
+    "pragma": "no-cache",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-opener-policy": "same-origin-allow-popups",
+    "x-xss-protection": "0",
+    "server": "ESF",
+    "cross-origin-resource-policy": "same-site",
+    "accept-ch": "Sec-CH-UA-Arch, Sec-CH-UA-Bitness, Sec-CH-UA-Full-Version, Sec-CH-UA-Full-Version-List, Sec-CH-UA-Model, Sec-CH-UA-WoW64, Sec-CH-UA-Form-Factors, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version",
+    "content-disposition": "attachment; filename=\"response.bin\"; filename*=UTF-8''response.bin",
+    "p3p": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "require-trusted-types-for 'script';report-uri /_/PlayStoreUi/cspreport",
+    "expires": "Mon, 01 Jan 1990 00:00:00 GMT"
+  },
+  "body": ")]}'\n\n[[\"wrb.fr\",\"IJ4APc\",\"[[null,[\\\"CAhKAggD\\\"],[[null,[[172800],null,[604800]]]]]]\",null,null,null,\"generic\"],[\"di\",54],[\"af.httprm\",54,\"27474656778482555\",0]]"
+}

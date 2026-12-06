@@ -154,6 +154,22 @@ void main() {
       expect((await c.getCached(url, cacheFor: const Duration(hours: 1))).body, 'v2');
     });
 
+    test('POST bodies and vary headers are part of the cache key', () async {
+      var calls = 0;
+      final c = client(
+        (r) async => http.Response('${r.body}${r.headers['x-apple-store-front']}${++calls}', 200),
+        cache: MemoryHttpCache(),
+      );
+      Future<String> post(String body) =>
+          c.fetch(http.Request('POST', url)..body = body, cacheFor: const Duration(hours: 1)).then((r) => r.body);
+      expect(await post('a'), 'anull1');
+      expect(await post('a'), 'anull1');
+      expect(await post('b'), 'bnull2');
+      final br = await c.getCached(url, headers: {'X-Apple-Store-Front': 'br'}, cacheFor: const Duration(hours: 1));
+      final us = await c.getCached(url, headers: {'X-Apple-Store-Front': 'us'}, cacheFor: const Duration(hours: 1));
+      expect(br.body, isNot(us.body));
+    });
+
     test('skip the cache without a TTL and never cache errors', () async {
       var calls = 0;
       final c = client((_) async => http.Response('x', ++calls == 1 ? 404 : 200), cache: MemoryHttpCache());
@@ -200,6 +216,31 @@ void main() {
         replay.get(Uri.parse('https://itunes.apple.com/search?term=other')),
         throwsA(isA<MissingFixtureException>()),
       );
+    });
+
+    test('requests that differ in body or headers get different fixtures', () async {
+      var n = 0;
+      final c = client((_) async => http.Response('r${++n}', 200), recorder: FixtureRecorder(dir.path));
+      await c.post(url, body: 'a');
+      await c.post(url, body: 'b');
+      await c.get(url, headers: {'X-Apple-Store-Front': '143503'});
+      await c.get(url, headers: {'X-Apple-Store-Front': '143441'});
+      expect(dir.listSync(), hasLength(4));
+      final replay = FixtureClient(dir.path);
+      expect((await replay.post(url, body: 'b')).body, 'r2');
+      expect((await replay.get(url, headers: {'X-Apple-Store-Front': '143441'})).body, 'r4');
+    });
+
+    test('large bodies are stored gzipped and replay unchanged', () async {
+      final big = 'é${'x' * 200000}';
+      final c = client(
+        (_) async => http.Response(big, 200, headers: {'content-type': 'text/html; charset=utf-8'}),
+        recorder: FixtureRecorder(dir.path),
+      );
+      await c.get(url);
+      final file = dir.listSync().single as File;
+      expect(file.lengthSync(), lessThan(10000));
+      expect((await FixtureClient(dir.path).get(url)).body, big);
     });
 
     test('never save credentials', () async {
