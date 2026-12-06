@@ -6,6 +6,7 @@ import 'package:kestrel_core/kestrel_core.dart';
 import 'package:path/path.dart' as p;
 
 import 'commands/auth_command.dart';
+import 'commands/campaign_command.dart';
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
 import 'commands/keywords_command.dart';
@@ -33,6 +34,7 @@ class KestrelRunner extends CommandRunner<int> {
     addCommand(MetadataCommand());
     addCommand(SyncCommand());
     addCommand(ReportCommand());
+    addCommand(CampaignCommand());
     addCommand(AuthCommand());
   }
 

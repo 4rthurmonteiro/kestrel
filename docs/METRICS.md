@@ -151,17 +151,19 @@ GA4 figures are per app, not per country. A cohort's day N stays empty until day
 
 ## 5. Campaigns
 
-Each campaign gets a name and tracked links:
+Each campaign gets a name and tracked links. The name is both the App Store campaign token and the Google Play `utm_campaign`, so one campaign joins across stores. Names have 1 to 40 characters (Apple's limit): letters, digits, dot, dash and underscore.
 
-- **App Store:** `https://apps.apple.com/app/id<ID>?pt=<provider token>&ct=<campaign>`. App Store Connect reports page views, downloads and sales per campaign.
-- **Google Play:** `https://play.google.com/store/apps/details?id=<package>&referrer=utm_source%3D<source>%26utm_medium%3D<medium>%26utm_campaign%3D<campaign>`. Firebase Analytics attributes `first_open` to the campaign.
+- **App Store:** `https://apps.apple.com/app/id<ID>?pt=<provider token>&ct=<campaign>&mt=8`. The provider token is the account's, from App Store Connect (Analytics, Acquisition, Campaigns), set as `app_store_provider_token` in `kestrel.yaml`. App Store Connect reports page views and first-time downloads per campaign in its detailed analytics reports.
+- **Google Play:** `https://play.google.com/store/apps/details?id=<package>&referrer=utm_source%3D<source>%26utm_medium%3D<medium>%26utm_campaign%3D<campaign>`. Google Play passes the referrer to the app on install, and Firebase Analytics attributes the user to the campaign (GA4 `firstUserCampaignName`).
 
-| Metric | Definition | Type |
-|---|---|---|
-| Page views | per campaign | Official (App Store) |
-| Downloads / installs | per campaign | Official |
-| Conversion | downloads / page views | Derived |
-| Revenue | revenue from users acquired by the campaign | Official where the service reports it, otherwise Estimated |
+| Metric | App Store | Google Play | Type |
+|---|---|---|---|
+| Page views | product page views (unique devices), detailed discovery report | not available | Official |
+| Downloads | first-time downloads, detailed downloads report | first opens (GA4 new users on Android) | Official |
+| Conversion | downloads / page views | not available | Derived |
+| Revenue | campaign downloads × App Store revenue per first-time download in the period | GA4 total revenue of the users the campaign brought | Estimated on the App Store, Official on Google Play |
+
+Apple does not report revenue per campaign, hence the estimate. Apple also leaves out detailed report rows under its privacy thresholds, so small campaigns read lower than they are. Kestrel reads the detailed reports only for apps with at least one saved campaign, since they are large; campaign names found there that Kestrel did not make are still reported, marked `*`. GA4 rows are per user's first campaign, so revenue keeps accruing to a campaign after the period it ran.
 
 ## 6. Website (Search Console)
 

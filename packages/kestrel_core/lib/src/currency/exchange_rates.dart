@@ -139,17 +139,21 @@ class CurrencyConverter {
     return (micros / a * b).round();
   }
 
-  /// Fills the converted columns of revenue and ad revenue rows between
+  /// Fills the converted columns of revenue, ad revenue and campaign rows between
   /// [from] and [to] for [reportCurrency]. Returns rows still unconverted
   /// because a rate is missing.
   Future<int> convertStored(String reportCurrency, String from, String to) async {
     final revenues = await (db.select(db.revenues)..where((r) => r.day.isBetweenValues(from, to))).get();
     final ads = await (db.select(db.adRevenues)..where((r) => r.day.isBetweenValues(from, to))).get();
+    final campaigns = await (db.select(
+      db.campaignResults,
+    )..where((r) => r.day.isBetweenValues(from, to) & r.revenueMicros.isNotNull() & r.currency.isNotNull())).get();
     await ensureRates(
       {
         reportCurrency,
         for (final r in revenues) ...[r.currency, ?r.proceedsCurrency],
         for (final a in ads) a.currency,
+        for (final c in campaigns) c.currency!,
       },
       from,
       to,
@@ -174,6 +178,13 @@ class CurrencyConverter {
       if (earnings == null) missing++;
       await (db.update(db.adRevenues)..whereSamePrimaryKey(a)).write(
         AdRevenuesCompanion(reportCurrency: Value(reportCurrency), earningsConvertedMicros: Value(earnings)),
+      );
+    }
+    for (final c in campaigns) {
+      final revenue = await convert(c.revenueMicros!, c.currency!, reportCurrency, c.day);
+      if (revenue == null) missing++;
+      await (db.update(db.campaignResults)..whereSamePrimaryKey(c)).write(
+        CampaignResultsCompanion(reportCurrency: Value(reportCurrency), revenueConvertedMicros: Value(revenue)),
       );
     }
     return missing;

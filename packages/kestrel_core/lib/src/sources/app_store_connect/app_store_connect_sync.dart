@@ -1,3 +1,4 @@
+import '../../campaigns/campaigns.dart';
 import '../../config/config.dart';
 import '../../performance/records.dart';
 import '../../performance/sync.dart';
@@ -63,12 +64,42 @@ class AppStoreConnectSync implements PerformanceSync {
       for (final MapEntry(key: date, value: instanceId) in instances.entries) {
         final fileName = '$report/$date';
         if (await db.importedVersion('app_store_connect', fileName) == instanceId) continue;
-        for (final text in await api.segmentTexts(instanceId)) {
-          final records = parse(text, byAppleId);
-          await db.saveStoreMetrics(records);
-          rows += records.length;
-        }
+        // A day can come in several segments: add them up before saving,
+        // since saving replaces a row's counts.
+        final records = sumByKey(
+          [for (final text in await api.segmentTexts(instanceId)) ...parse(text, byAppleId)],
+          (r) => '${r.appId}|${r.channel.name}|${r.day}|${r.country}|${r.source}',
+          _addMetrics,
+        );
+        await db.saveStoreMetrics(records);
+        rows += records.length;
         await db.markImported('app_store_connect', fileName, instanceId);
+      }
+    }
+    // Detailed reports are large, so only apps with campaigns read them.
+    if ((await db.storedCampaigns(appId: app.id)).isNotEmpty) {
+      for (final (category, report, parse) in [
+        (
+          'APP_STORE_ENGAGEMENT',
+          AppStoreConnectReports.discoveryDetailedReport,
+          AppStoreConnectReports.parseCampaignPageViews,
+        ),
+        ('COMMERCE', AppStoreConnectReports.downloadsDetailedReport, AppStoreConnectReports.parseCampaignDownloads),
+      ]) {
+        final reportId = (await api.reports(requestId, category))[report];
+        if (reportId == null) continue;
+        for (final MapEntry(key: date, value: instanceId) in (await api.dailyInstances(reportId)).entries) {
+          final fileName = '$report/$date';
+          if (await db.importedVersion('app_store_connect', fileName) == instanceId) continue;
+          final records = sumByKey(
+            [for (final text in await api.segmentTexts(instanceId)) ...parse(text, byAppleId)],
+            (r) => r.key,
+            (a, b) => a + b,
+          );
+          await db.saveCampaignResults(records);
+          rows += records.length;
+          await db.markImported('app_store_connect', fileName, instanceId);
+        }
       }
     }
     return (rows, null);
@@ -113,5 +144,20 @@ class AppStoreConnectSync implements PerformanceSync {
       rows += subscriptions.length;
     }
     return rows;
+  }
+
+  static StoreMetricRecord _addMetrics(StoreMetricRecord a, StoreMetricRecord b) {
+    int? add(int? x, int? y) => x == null && y == null ? null : (x ?? 0) + (y ?? 0);
+    return StoreMetricRecord(
+      appId: a.appId,
+      channel: a.channel,
+      day: a.day,
+      country: a.country,
+      source: a.source,
+      impressions: add(a.impressions, b.impressions),
+      pageViews: add(a.pageViews, b.pageViews),
+      downloads: add(a.downloads, b.downloads),
+      installs: add(a.installs, b.installs),
+    );
   }
 }

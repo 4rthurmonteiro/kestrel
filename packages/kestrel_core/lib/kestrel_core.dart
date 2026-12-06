@@ -7,6 +7,8 @@ library;
 export 'src/auth/access_tokens.dart';
 export 'src/auth/jwt.dart';
 export 'src/auth/pem.dart';
+export 'src/campaigns/campaign_report.dart';
+export 'src/campaigns/campaigns.dart';
 export 'src/config/config.dart';
 export 'src/currency/exchange_rates.dart';
 export 'src/config/config_parser.dart';

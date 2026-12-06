@@ -14,6 +14,10 @@ report_currency: BRL
 # Store countries to research and track (two-letter codes, lower case).
 countries: [br, us]
 
+# Optional, for App Store campaign links: the provider token (pt) shown in
+# App Store Connect, Analytics, Acquisition, Campaigns, Generate a link.
+# app_store_provider_token: "000000"
+
 apps:
   # A paid app.
   - id: my-paid-app                 # kebab case, used in commands

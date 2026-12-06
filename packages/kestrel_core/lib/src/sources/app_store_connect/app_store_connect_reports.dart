@@ -1,3 +1,4 @@
+import '../../campaigns/campaigns.dart';
 import '../../model.dart';
 import '../../performance/records.dart';
 
@@ -10,6 +11,69 @@ abstract final class AppStoreConnectReports {
 
   static const discoveryReport = 'App Store Discovery and Engagement Standard';
   static const downloadsReport = 'App Downloads Standard';
+
+  /// Detailed reports add Source Info and Campaign (the `ct` of a campaign
+  /// link). Apple leaves out rows below its privacy thresholds, so campaign
+  /// totals can be lower than the standard reports.
+  static const discoveryDetailedReport = 'App Store Discovery and Engagement Detailed';
+  static const downloadsDetailedReport = 'App Downloads Detailed';
+
+  /// Product page views per campaign and day, from the detailed discovery
+  /// report. Rows without a campaign are skipped.
+  static List<CampaignResultRecord> parseCampaignPageViews(String tsv, Map<String, String> appIdsByAppleId) {
+    final t = ReportTable.parse(
+      tsv,
+      source: source,
+      report: discoveryDetailedReport,
+      required: const ['Date', 'App Apple Identifier', 'Event', 'Campaign', 'Unique Counts'],
+    );
+    final records = <CampaignResultRecord>[];
+    for (final row in t.rows) {
+      final appId = appIdsByAppleId[t.cell(row, 'App Apple Identifier')];
+      final campaign = t.cell(row, 'Campaign').trim();
+      if (appId == null || campaign.isEmpty) continue;
+      final productPage = !t.has('Page Type') || t.cell(row, 'Page Type').toLowerCase() == 'product page';
+      if (t.cell(row, 'Event').toLowerCase() != 'page view' || !productPage) continue;
+      records.add(
+        CampaignResultRecord(
+          appId: appId,
+          campaign: campaign,
+          channel: Channel.appStore,
+          day: t.cell(row, 'Date'),
+          pageViews: t.intCell(row, 'Unique Counts'),
+        ),
+      );
+    }
+    return sumByKey(records, (r) => r.key, (a, b) => a + b);
+  }
+
+  /// First-time downloads per campaign and day, from the detailed downloads
+  /// report.
+  static List<CampaignResultRecord> parseCampaignDownloads(String tsv, Map<String, String> appIdsByAppleId) {
+    final t = ReportTable.parse(
+      tsv,
+      source: source,
+      report: downloadsDetailedReport,
+      required: const ['Date', 'App Apple Identifier', 'Download Type', 'Campaign', 'Counts'],
+    );
+    final records = <CampaignResultRecord>[];
+    for (final row in t.rows) {
+      final appId = appIdsByAppleId[t.cell(row, 'App Apple Identifier')];
+      final campaign = t.cell(row, 'Campaign').trim();
+      if (appId == null || campaign.isEmpty) continue;
+      if (t.cell(row, 'Download Type').toLowerCase() != 'first-time download') continue;
+      records.add(
+        CampaignResultRecord(
+          appId: appId,
+          campaign: campaign,
+          channel: Channel.appStore,
+          day: t.cell(row, 'Date'),
+          downloads: t.intCell(row, 'Counts'),
+        ),
+      );
+    }
+    return sumByKey(records, (r) => r.key, (a, b) => a + b);
+  }
 
   /// Traffic source names in reports, to Kestrel's source keys.
   static String sourceKey(String sourceType) => switch (sourceType.toLowerCase()) {

@@ -65,8 +65,8 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [x] Desktop app dashboards (macOS, Linux, Windows)
 
 ### Phase 4: Campaigns
-- [ ] Generate tracked links (`ct=` for the App Store, UTM for Google Play)
-- [ ] Results per campaign
+- [x] Generate tracked links (`ct=` for the App Store, UTM for Google Play)
+- [x] Results per campaign
 
 ### Phase 5: Website
 - [ ] Google Search Console data

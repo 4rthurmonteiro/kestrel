@@ -1475,10 +1475,461 @@ i1.GeneratedColumn<String> _column_70(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema5 extends i0.VersionedSchema {
+  Schema5({required super.database}) : super(version: 5);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    apps,
+    keywords,
+    keywordSnapshots,
+    rankings,
+    competitors,
+    rawResponses,
+    keywordRelevances,
+    metadataChanges,
+    storeMetrics,
+    revenues,
+    adRevenues,
+    subscriptionMetrics,
+    engagements,
+    retentions,
+    acquisitions,
+    exchangeRates,
+    importedFiles,
+    campaigns,
+    campaignResults,
+  ];
+  late final Shape0 apps = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'apps',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 keywords = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'keywords',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(keyword, country, channel)'],
+      columns: [_column_6, _column_7, _column_8, _column_9, _column_10],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 keywordSnapshots = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'keyword_snapshots',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(keyword_id, day)'],
+      columns: [
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 rankings = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'rankings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(app_id, keyword_id, day)',
+        'CHECK(position IS NULL OR position BETWEEN 1 AND 200)',
+      ],
+      columns: [_column_11, _column_17, _column_12, _column_18, _column_31],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 competitors = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'competitors',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(keyword_id, day, rank)'],
+      columns: [
+        _column_11,
+        _column_12,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 rawResponses = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'raw_responses',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_6,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 keywordRelevances = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'keyword_relevances',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, keyword)'],
+      columns: [_column_17, _column_7, _column_30, _column_5],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 metadataChanges = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'metadata_changes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_6,
+        _column_17,
+        _column_9,
+        _column_11,
+        _column_32,
+        _column_10,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 storeMetrics = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'store_metrics',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, channel, day, country, source)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_9,
+        _column_8,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 revenues = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'revenues',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(app_id, channel, day, country, kind, currency)',
+      ],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_9,
+        _column_8,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 adRevenues = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'ad_revenues',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, day, country)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_8,
+        _column_48,
+        _column_39,
+        _column_49,
+        _column_45,
+        _column_50,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 subscriptionMetrics = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'subscription_metrics',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, channel, day, country)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_9,
+        _column_8,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 engagements = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'engagements',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, day)'],
+      columns: [_column_11, _column_17, _column_57, _column_58, _column_59],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 retentions = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'retentions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, cohort_day)'],
+      columns: [
+        _column_17,
+        _column_60,
+        _column_61,
+        _column_62,
+        _column_63,
+        _column_64,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 acquisitions = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'acquisitions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, day, source, medium, campaign)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_25,
+        _column_65,
+        _column_66,
+        _column_67,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 exchangeRates = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'exchange_rates',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(day, currency)'],
+      columns: [_column_11, _column_39, _column_68],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 importedFiles = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'imported_files',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source, name)'],
+      columns: [_column_25, _column_1, _column_69, _column_70],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape18 campaigns = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'campaigns',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, name)'],
+      columns: [
+        _column_17,
+        _column_1,
+        _column_25,
+        _column_65,
+        _column_71,
+        _column_72,
+        _column_73,
+        _column_10,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape19 campaignResults = Shape19(
+    source: i0.VersionedTable(
+      entityName: 'campaign_results',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, campaign, channel, day)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_66,
+        _column_9,
+        _column_35,
+        _column_36,
+        _column_74,
+        _column_75,
+        _column_45,
+        _column_76,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape18 extends i0.VersionedTable {
+  Shape18({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get medium =>
+      columnsByName['medium']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get note =>
+      columnsByName['note']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appStoreUrl =>
+      columnsByName['app_store_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get googlePlayUrl =>
+      columnsByName['google_play_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_71(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'note',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_72(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'app_store_url',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_73(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'google_play_url',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape19 extends i0.VersionedTable {
+  Shape19({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get campaign =>
+      columnsByName['campaign']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get channel =>
+      columnsByName['channel']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get pageViews =>
+      columnsByName['page_views']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get downloads =>
+      columnsByName['downloads']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get revenueMicros =>
+      columnsByName['revenue_micros']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get currency =>
+      columnsByName['currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get reportCurrency =>
+      columnsByName['report_currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get revenueConvertedMicros =>
+      columnsByName['revenue_converted_micros']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_74(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'revenue_micros',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_75(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'currency',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_76(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'revenue_converted_micros',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1497,6 +1948,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from3To4(migrator, schema);
         return 4;
+      case 4:
+        final schema = Schema5(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from4To5(migrator, schema);
+        return 5;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1507,10 +1963,12 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
+    from4To5: from4To5,
   ),
 );

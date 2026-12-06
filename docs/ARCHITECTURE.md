@@ -63,7 +63,8 @@ kestrel metadata compare <n>     compare rankings before and after a change
 kestrel sync                     pull performance data from every connected service
 kestrel report <app>             performance for a period, from synced data
 kestrel auth admob               sign in to AdMob in a browser
-kestrel campaign link <name>     generate tracked store links
+kestrel campaign link <app> <n>  generate and save tracked store links
+kestrel campaign report <app>    page views, downloads and revenue per campaign
 kestrel doctor                   check config, credentials and connectivity
 ```
 
@@ -90,7 +91,7 @@ Flutter desktop app for exploring the same data visually: keyword tables, rankin
 - Everything is stored with a date, so every metric has history.
 - Raw responses from external services are kept for a limited time (useful to recompute metrics after a formula change and to debug a source that changed format).
 
-Main tables (campaign tables are a draft):
+Main tables:
 
 | Table | Holds |
 |---|---|
@@ -110,8 +111,8 @@ Main tables (campaign tables are a draft):
 | `acquisitions` | `first_open` per day, source, medium and campaign |
 | `exchange_rates` | ECB rates per day, units per euro |
 | `imported_files` | report files already imported, with their version |
-| `campaigns` | campaign name, links, tokens |
-| `campaign_results` | page views, downloads and revenue per campaign per day |
+| `campaigns` | campaign name per app, UTM source and medium, the links made for it |
+| `campaign_results` | page views, downloads and revenue per campaign, store and day, original and converted |
 
 ## Configuration
 
@@ -120,6 +121,7 @@ Main tables (campaign tables are a draft):
 ```yaml
 report_currency: BRL
 countries: [br, us]
+app_store_provider_token: "000000"  # optional: the pt of App Store campaign links
 
 apps:
   - id: interregnum-roguelike

@@ -48,7 +48,7 @@ class ConfigParser {
   static final _admobAppId = RegExp(r'^ca-app-pub-[0-9]+~[0-9]+$');
   static final _ga4Property = RegExp(r'^[0-9]+$');
 
-  static const _topKeys = {'report_currency', 'countries', 'apps', 'website', 'storage'};
+  static const _topKeys = {'report_currency', 'countries', 'apps', 'app_store_provider_token', 'website', 'storage'};
   static const _appKeys = {
     'id', 'name', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
     'admob_app_ids', 'ga4_property', 'seeds', 'track',
@@ -125,6 +125,15 @@ class ConfigParser {
       }
     }
 
+    final providerToken = ctx.optionalString(root, 'app_store_provider_token', 'app_store_provider_token');
+    if (providerToken != null && !RegExp(r'^\d{4,12}$').hasMatch(providerToken)) {
+      ctx.add(
+        'app_store_provider_token',
+        'expected the numeric provider token (pt) from App Store Connect, in quotes',
+        root.nodes['app_store_provider_token'],
+      );
+    }
+
     WebsiteConfig? website;
     final websiteNode = root.nodes['website'];
     if (websiteNode != null && websiteNode.value != null) {
@@ -174,6 +183,7 @@ class ConfigParser {
       reportCurrency: currency!,
       countries: List.unmodifiable(countries),
       apps: List.unmodifiable(apps),
+      appStoreProviderToken: providerToken,
       website: website,
       storage: storage,
     );

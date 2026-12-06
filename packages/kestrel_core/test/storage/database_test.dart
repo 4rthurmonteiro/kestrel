@@ -38,11 +38,13 @@ void main() {
         'engagements',
         'retentions',
         'acquisitions',
+        'campaigns',
+        'campaign_results',
         'exchange_rates',
         'imported_files',
       ]),
     );
-    expect(db.schemaVersion, 4);
+    expect(db.schemaVersion, 5);
   });
 
   test('foreign keys are enforced', () async {

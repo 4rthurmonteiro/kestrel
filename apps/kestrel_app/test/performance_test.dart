@@ -89,6 +89,18 @@ Future<KestrelDatabase> seededPerformance() async {
           day7: const Value(18),
         ),
       );
+  await db.saveCampaign(appId: 'cards', name: 'launch', source: 'newsletter', medium: 'email');
+  await db.saveCampaignResults(const [
+    CampaignResultRecord(
+      appId: 'cards',
+      campaign: 'launch',
+      channel: Channel.appStore,
+      day: '2026-12-02',
+      pageViews: 50,
+      downloads: 5,
+    ),
+    CampaignResultRecord(appId: 'cards', campaign: 'ig', channel: Channel.appStore, day: '2026-12-03', downloads: 2),
+  ]);
   // What "kestrel sync" does after downloading: convert to the report
   // currency. BRL to BRL needs no rate.
   await db.customStatement(
@@ -146,6 +158,15 @@ void main() {
     await _settle(tester);
     expect(_tileValue(tester, 'First-time downloads'), '105.0');
     expect(find.textContaining('· US ·'), findsOneWidget);
+  });
+
+  testWidgets('campaigns table lists saved and found campaigns', (tester) async {
+    await _open(tester);
+    await _reveal(tester, find.byType(CampaignTable));
+    expect(find.text('launch'), findsOneWidget);
+    expect(find.text('ig *'), findsOneWidget);
+    expect(find.text('10.0%'), findsOneWidget, reason: 'launch conversion');
+    expect(find.text('App Store\nrevenue (est.)'), findsOneWidget);
   });
 
   testWidgets('free view shows ads, subscriptions and engagement', (tester) async {

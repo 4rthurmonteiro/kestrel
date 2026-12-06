@@ -15,6 +15,7 @@ class KestrelConfig {
     required this.reportCurrency,
     required this.countries,
     required this.apps,
+    this.appStoreProviderToken,
     this.website,
     this.storage = const StorageConfig(),
   });
@@ -26,6 +27,12 @@ class KestrelConfig {
   final List<String> countries;
 
   final List<AppConfig> apps;
+
+  /// The `pt` value of App Store campaign links: your account's provider
+  /// token, shown by App Store Connect's campaign link generator. Not a
+  /// secret: it is part of every public campaign link.
+  final String? appStoreProviderToken;
+
   final WebsiteConfig? website;
   final StorageConfig storage;
 

@@ -37,6 +37,8 @@ part 'database.g.dart';
     Acquisitions,
     ExchangeRates,
     ImportedFiles,
+    Campaigns,
+    CampaignResults,
   ],
 )
 class KestrelDatabase extends _$KestrelDatabase {
@@ -62,7 +64,7 @@ class KestrelDatabase extends _$KestrelDatabase {
   static const fileName = 'kestrel.db';
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +95,10 @@ class KestrelDatabase extends _$KestrelDatabase {
         ]) {
           await m.createTable(table);
         }
+      },
+      from4To5: (m, schema) async {
+        await m.createTable(schema.campaigns);
+        await m.createTable(schema.campaignResults);
       },
     ),
     beforeOpen: (details) async {
