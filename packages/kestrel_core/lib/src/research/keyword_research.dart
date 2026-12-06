@@ -1,0 +1,299 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:meta/meta.dart';
+
+import '../config/config.dart';
+import '../metrics/keyword_metrics.dart';
+import '../model.dart';
+import '../sources/source.dart';
+import '../storage/database.dart';
+import 'expansion.dart';
+import 'relevance.dart';
+
+/// What to research.
+@immutable
+class ResearchRequest {
+  const ResearchRequest({
+    required this.seeds,
+    required this.countries,
+    this.channels = Channel.values,
+    this.app,
+    this.expander = const KeywordExpander(),
+  });
+
+  final List<String> seeds;
+  final List<String> countries;
+  final List<Channel> channels;
+
+  /// When set, relevance is read and suggested for this app.
+  final AppConfig? app;
+
+  final KeywordExpander expander;
+}
+
+/// The metrics of one keyword in one country and channel.
+@immutable
+class KeywordResult {
+  const KeywordResult({
+    required this.keyword,
+    required this.country,
+    required this.channel,
+    required this.popularity,
+    required this.difficulty,
+    required this.opportunity,
+    required this.depth,
+    this.relevance,
+    this.suggestedRelevance,
+    this.topResults = const [],
+  });
+
+  final String keyword;
+  final String country;
+  final Channel channel;
+  final Metric popularity;
+
+  /// Null on Google, where there is no difficulty yet.
+  final Metric? difficulty;
+  final Metric opportunity;
+  final AutocompleteDepth depth;
+
+  /// Set by the user.
+  final Relevance? relevance;
+
+  /// Kestrel's guess, shown when the user has not decided.
+  final Relevance? suggestedRelevance;
+
+  final List<StoreApp> topResults;
+
+  Map<String, Object?> toJson() => {
+    'keyword': keyword,
+    'country': country,
+    'channel': channel.name,
+    'popularity': popularity.toJson(),
+    'difficulty': difficulty?.toJson(),
+    'opportunity': opportunity.toJson(),
+    'autocomplete': {'depth': depth.depth, 'position': depth.position, 'length': depth.length},
+    'relevance': relevance?.name,
+    'suggested_relevance': suggestedRelevance?.name,
+    'top_results': [for (final a in topResults) a.toJson()],
+  };
+}
+
+/// A problem that skipped part of the research. The rest still ran.
+@immutable
+class ResearchError {
+  const ResearchError({required this.country, required this.channel, this.keyword, required this.message});
+
+  final String country;
+  final Channel channel;
+  final String? keyword;
+  final String message;
+
+  Map<String, Object?> toJson() => {
+    'country': country,
+    'channel': channel.name,
+    'keyword': keyword,
+    'message': message,
+  };
+
+  @override
+  String toString() => '${channel.label} ${country.toUpperCase()}${keyword == null ? '' : ' "$keyword"'}: $message';
+}
+
+/// The outcome of a research run.
+@immutable
+class ResearchReport {
+  const ResearchReport({
+    required this.generatedAt,
+    required this.request,
+    required this.results,
+    required this.hiddenIrrelevant,
+    required this.errors,
+  });
+
+  final DateTime generatedAt;
+  final ResearchRequest request;
+
+  /// Best opportunity first. Keywords marked irrelevant are left out.
+  final List<KeywordResult> results;
+
+  /// How many keywords were left out because they are marked irrelevant.
+  final int hiddenIrrelevant;
+
+  final List<ResearchError> errors;
+
+  Map<String, Object?> toJson() => {
+    'generated_at': generatedAt.toUtc().toIso8601String(),
+    'app': request.app?.id,
+    'seeds': request.seeds,
+    'countries': request.countries,
+    'channels': [for (final c in request.channels) c.name],
+    'hidden_irrelevant': hiddenIrrelevant,
+    'results': [for (final r in results) r.toJson()],
+    'errors': [for (final e in errors) e.toJson()],
+  };
+}
+
+/// Expands seeds into keywords and scores each one, per country and channel.
+///
+/// Every snapshot and top result list is saved for the day, so running it
+/// again the same day updates instead of duplicating. A failing source skips
+/// its channel or keyword and is reported, so one broken service does not
+/// stop the rest. Formulas are in docs/METRICS.md.
+class KeywordResearch {
+  KeywordResearch({
+    required this.db,
+    required this.autocomplete,
+    required this.search,
+    DateTime Function()? clock,
+    this.onProgress,
+  }) : _clock = clock ?? DateTime.now;
+
+  final KestrelDatabase db;
+  final Map<Channel, AutocompleteSource> autocomplete;
+  final Map<Channel, StoreSearchSource> search;
+  final DateTime Function() _clock;
+
+  /// Called with a short message as work progresses.
+  final void Function(String message)? onProgress;
+
+  static const _autocompleteLabel = {
+    Channel.appStore: 'App Store autocomplete depth',
+    Channel.googlePlay: 'Google Play autocomplete depth',
+    Channel.google: 'Google autocomplete depth',
+  };
+
+  static const _searchLabel = {
+    Channel.appStore: 'top 10 App Store results (iTunes Search API)',
+    Channel.googlePlay: 'top 10 Google Play results',
+  };
+
+  Future<ResearchReport> run(ResearchRequest request) async {
+    final now = _clock();
+    final day = dayKey(now);
+    final app = request.app;
+    final relevances = app == null ? const <String, Relevance>{} : await db.relevances(app.id);
+    final results = <KeywordResult>[];
+    final errors = <ResearchError>[];
+    var hidden = 0;
+
+    for (final country in request.countries) {
+      for (final channel in request.channels) {
+        final source = autocomplete[channel];
+        if (source == null) continue;
+
+        final List<String> keywords;
+        try {
+          onProgress?.call('${channel.label} ${country.toUpperCase()}: expanding ${request.seeds.join(', ')}');
+          keywords = await request.expander.expand(source, request.seeds, country);
+        } on Object catch (e) {
+          errors.add(ResearchError(country: country, channel: channel, message: 'expansion failed: $e'));
+          continue;
+        }
+
+        for (final (i, keyword) in keywords.indexed) {
+          final relevance = relevances[keyword];
+          if (relevance == Relevance.irrelevant) {
+            hidden++;
+            continue;
+          }
+          onProgress?.call('${channel.label} ${country.toUpperCase()}: ${i + 1}/${keywords.length} $keyword');
+          try {
+            final result = await _score(keyword, country, channel, source, day);
+            results.add(
+              KeywordResult(
+                keyword: result.keyword,
+                country: country,
+                channel: channel,
+                popularity: result.popularity,
+                difficulty: result.difficulty,
+                opportunity: result.opportunity,
+                depth: result.depth,
+                topResults: result.topResults,
+                relevance: relevance,
+                suggestedRelevance: relevance == null && app != null ? suggestRelevance(keyword, app) : null,
+              ),
+            );
+          } on Object catch (e) {
+            errors.add(ResearchError(country: country, channel: channel, keyword: keyword, message: '$e'));
+          }
+        }
+      }
+    }
+
+    results.sort((a, b) {
+      final byOpportunity = b.opportunity.value.compareTo(a.opportunity.value);
+      return byOpportunity != 0 ? byOpportunity : b.popularity.value.compareTo(a.popularity.value);
+    });
+    return ResearchReport(
+      generatedAt: now,
+      request: request,
+      results: results,
+      hiddenIrrelevant: hidden,
+      errors: errors,
+    );
+  }
+
+  Future<KeywordResult> _score(
+    String keyword,
+    String country,
+    Channel channel,
+    AutocompleteSource source,
+    String day,
+  ) async {
+    final depth = await measureAutocompleteDepth(source, keyword, country);
+    final popularity = Metric(autocompletePopularity(depth), MetricType.estimated, _autocompleteLabel[channel]!);
+
+    Metric? difficultyMetric;
+    var top = const <StoreApp>[];
+    final searchSource = search[channel];
+    if (channel.isStore && searchSource != null) {
+      top = await searchSource.search(keyword, country);
+      difficultyMetric = Metric(
+        difficulty(keyword, top.map(Competitor.fromApp).toList()),
+        MetricType.estimated,
+        _searchLabel[channel]!,
+      );
+    }
+    final opportunityMetric = Metric(
+      opportunity(popularity.value, difficultyMetric?.value),
+      MetricType.derived,
+      difficultyMetric == null ? 'popularity (no difficulty on this channel)' : 'popularity × (100 − difficulty) / 100',
+    );
+
+    final keywordId = await db.keywordId(keyword, country, channel, now: _clock());
+    await db.saveSnapshot(
+      keywordId: keywordId,
+      day: day,
+      popularity: popularity.value,
+      popularityType: popularity.type,
+      difficulty: difficultyMetric?.value,
+      opportunity: opportunityMetric.value,
+    );
+    if (top.isNotEmpty) {
+      await db.saveCompetitors(keywordId, day, [
+        for (final (rank, app) in top.indexed)
+          CompetitorsCompanion.insert(
+            keywordId: keywordId,
+            day: day,
+            rank: rank + 1,
+            storeAppId: app.id,
+            title: app.title,
+            developer: Value(app.developer),
+            ratingsCount: Value(app.ratingsCount),
+            rating: Value(app.rating),
+          ),
+      ]);
+    }
+
+    return KeywordResult(
+      keyword: keyword,
+      country: country,
+      channel: channel,
+      popularity: popularity,
+      difficulty: difficultyMetric,
+      opportunity: opportunityMetric,
+      depth: depth,
+      topResults: top,
+    );
+  }
+}

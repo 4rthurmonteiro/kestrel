@@ -13,6 +13,7 @@ class CliContext {
     Map<String, String>? environment,
     String? workingDirectory,
     http.Client Function()? httpClient,
+    this.sleep,
   }) : out = out ?? stdout,
        err = err ?? stderr,
        environment = environment ?? Platform.environment,
@@ -31,6 +32,9 @@ class CliContext {
   final Map<String, String> environment;
   final String workingDirectory;
   final http.Client Function() httpClient;
+
+  /// How the HTTP client waits between requests. Tests skip the waits.
+  final Future<void> Function(Duration)? sleep;
 
   bool get interactive => hasTerminal ?? stdin.hasTerminal;
 

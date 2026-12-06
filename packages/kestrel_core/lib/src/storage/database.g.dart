@@ -2053,6 +2053,281 @@ class RawResponsesCompanion extends UpdateCompanion<RawResponseRow> {
   }
 }
 
+class $KeywordRelevancesTable extends KeywordRelevances with TableInfo<$KeywordRelevancesTable, KeywordRelevanceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KeywordRelevancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _keywordMeta = const VerificationMeta('keyword');
+  @override
+  late final GeneratedColumn<String> keyword = GeneratedColumn<String>(
+    'keyword',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Relevance, String> relevance = GeneratedColumn<String>(
+    'relevance',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Relevance>($KeywordRelevancesTable.$converterrelevance);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [appId, keyword, relevance, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'keyword_relevances';
+  @override
+  VerificationContext validateIntegrity(Insertable<KeywordRelevanceRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('keyword')) {
+      context.handle(_keywordMeta, keyword.isAcceptableOrUnknown(data['keyword']!, _keywordMeta));
+    } else if (isInserting) {
+      context.missing(_keywordMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, keyword};
+  @override
+  KeywordRelevanceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KeywordRelevanceRow(
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      keyword: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}keyword'])!,
+      relevance: $KeywordRelevancesTable.$converterrelevance.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}relevance'])!,
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $KeywordRelevancesTable createAlias(String alias) {
+    return $KeywordRelevancesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Relevance, String, String> $converterrelevance = const EnumNameConverter<Relevance>(
+    Relevance.values,
+  );
+}
+
+class KeywordRelevanceRow extends DataClass implements Insertable<KeywordRelevanceRow> {
+  final String appId;
+  final String keyword;
+  final Relevance relevance;
+  final DateTime updatedAt;
+  const KeywordRelevanceRow({
+    required this.appId,
+    required this.keyword,
+    required this.relevance,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['app_id'] = Variable<String>(appId);
+    map['keyword'] = Variable<String>(keyword);
+    {
+      map['relevance'] = Variable<String>($KeywordRelevancesTable.$converterrelevance.toSql(relevance));
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  KeywordRelevancesCompanion toCompanion(bool nullToAbsent) {
+    return KeywordRelevancesCompanion(
+      appId: Value(appId),
+      keyword: Value(keyword),
+      relevance: Value(relevance),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory KeywordRelevanceRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KeywordRelevanceRow(
+      appId: serializer.fromJson<String>(json['appId']),
+      keyword: serializer.fromJson<String>(json['keyword']),
+      relevance: $KeywordRelevancesTable.$converterrelevance.fromJson(serializer.fromJson<String>(json['relevance'])),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'appId': serializer.toJson<String>(appId),
+      'keyword': serializer.toJson<String>(keyword),
+      'relevance': serializer.toJson<String>($KeywordRelevancesTable.$converterrelevance.toJson(relevance)),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  KeywordRelevanceRow copyWith({String? appId, String? keyword, Relevance? relevance, DateTime? updatedAt}) =>
+      KeywordRelevanceRow(
+        appId: appId ?? this.appId,
+        keyword: keyword ?? this.keyword,
+        relevance: relevance ?? this.relevance,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  KeywordRelevanceRow copyWithCompanion(KeywordRelevancesCompanion data) {
+    return KeywordRelevanceRow(
+      appId: data.appId.present ? data.appId.value : this.appId,
+      keyword: data.keyword.present ? data.keyword.value : this.keyword,
+      relevance: data.relevance.present ? data.relevance.value : this.relevance,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeywordRelevanceRow(')
+          ..write('appId: $appId, ')
+          ..write('keyword: $keyword, ')
+          ..write('relevance: $relevance, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(appId, keyword, relevance, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KeywordRelevanceRow &&
+          other.appId == this.appId &&
+          other.keyword == this.keyword &&
+          other.relevance == this.relevance &&
+          other.updatedAt == this.updatedAt);
+}
+
+class KeywordRelevancesCompanion extends UpdateCompanion<KeywordRelevanceRow> {
+  final Value<String> appId;
+  final Value<String> keyword;
+  final Value<Relevance> relevance;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const KeywordRelevancesCompanion({
+    this.appId = const Value.absent(),
+    this.keyword = const Value.absent(),
+    this.relevance = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KeywordRelevancesCompanion.insert({
+    required String appId,
+    required String keyword,
+    required Relevance relevance,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : appId = Value(appId),
+       keyword = Value(keyword),
+       relevance = Value(relevance),
+       updatedAt = Value(updatedAt);
+  static Insertable<KeywordRelevanceRow> custom({
+    Expression<String>? appId,
+    Expression<String>? keyword,
+    Expression<String>? relevance,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (appId != null) 'app_id': appId,
+      if (keyword != null) 'keyword': keyword,
+      if (relevance != null) 'relevance': relevance,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KeywordRelevancesCompanion copyWith({
+    Value<String>? appId,
+    Value<String>? keyword,
+    Value<Relevance>? relevance,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return KeywordRelevancesCompanion(
+      appId: appId ?? this.appId,
+      keyword: keyword ?? this.keyword,
+      relevance: relevance ?? this.relevance,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (keyword.present) {
+      map['keyword'] = Variable<String>(keyword.value);
+    }
+    if (relevance.present) {
+      map['relevance'] = Variable<String>($KeywordRelevancesTable.$converterrelevance.toSql(relevance.value));
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeywordRelevancesCompanion(')
+          ..write('appId: $appId, ')
+          ..write('keyword: $keyword, ')
+          ..write('relevance: $relevance, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -2062,6 +2337,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $RankingsTable rankings = $RankingsTable(this);
   late final $CompetitorsTable competitors = $CompetitorsTable(this);
   late final $RawResponsesTable rawResponses = $RawResponsesTable(this);
+  late final $KeywordRelevancesTable keywordRelevances = $KeywordRelevancesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -2072,6 +2348,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     rankings,
     competitors,
     rawResponses,
+    keywordRelevances,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2090,6 +2367,10 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('keywords', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('competitors', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('keyword_relevances', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -2130,6 +2411,20 @@ final class $$AppsTableReferences extends BaseReferences<_$KestrelDatabase, $App
     final cache = $_typedResult.readTableOrNull(_rankingsRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$KeywordRelevancesTable, List<KeywordRelevanceRow>> _keywordRelevancesRefsTable(
+    _$KestrelDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.keywordRelevances, aliasName: 'apps__id__keyword_relevances__app_id');
+
+  $$KeywordRelevancesTableProcessedTableManager get keywordRelevancesRefs {
+    final manager = $$KeywordRelevancesTableTableManager(
+      $_db,
+      $_db.keywordRelevances,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_keywordRelevancesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$AppsTableFilterComposer extends Composer<_$KestrelDatabase, $AppsTable> {
@@ -2166,6 +2461,24 @@ class $$AppsTableFilterComposer extends Composer<_$KestrelDatabase, $AppsTable> 
           $$RankingsTableFilterComposer(
             $db: $db,
             $table: $db.rankings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> keywordRelevancesRefs(Expression<bool> Function($$KeywordRelevancesTableFilterComposer f) f) {
+    final $$KeywordRelevancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.keywordRelevances,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$KeywordRelevancesTableFilterComposer(
+            $db: $db,
+            $table: $db.keywordRelevances,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -2239,6 +2552,26 @@ class $$AppsTableAnnotationComposer extends Composer<_$KestrelDatabase, $AppsTab
     );
     return f(composer);
   }
+
+  Expression<T> keywordRelevancesRefs<T extends Object>(
+    Expression<T> Function($$KeywordRelevancesTableAnnotationComposer a) f,
+  ) {
+    final $$KeywordRelevancesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.keywordRelevances,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$KeywordRelevancesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.keywordRelevances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AppsTableTableManager
@@ -2254,7 +2587,7 @@ class $$AppsTableTableManager
           $$AppsTableUpdateCompanionBuilder,
           (AppRow, $$AppsTableReferences),
           AppRow,
-          PrefetchHooks Function({bool rankingsRefs})
+          PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs})
         > {
   $$AppsTableTableManager(_$KestrelDatabase db, $AppsTable table)
     : super(
@@ -2302,10 +2635,10 @@ class $$AppsTableTableManager
               ),
           withReferenceMapper: (p0) =>
               p0.map((e) => (e.readTable<$AppsTable, AppRow>(table), $$AppsTableReferences(db, table, e))).toList(),
-          prefetchHooksCallback: ({rankingsRefs = false}) {
+          prefetchHooksCallback: ({rankingsRefs = false, keywordRelevancesRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (rankingsRefs) db.rankings],
+              explicitlyWatchedTables: [if (rankingsRefs) db.rankings, if (keywordRelevancesRefs) db.keywordRelevances],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -2314,6 +2647,20 @@ class $$AppsTableTableManager
                       currentTable: table,
                       referencedTable: $$AppsTableReferences._rankingsRefsTable(db),
                       managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).rankingsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'app_id',
+                      typedResults: items,
+                    ),
+                  if (keywordRelevancesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      AppRow,
+                      $AppsTable,
+                      KeywordRelevanceRow,
+                      $KeywordRelevancesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$AppsTableReferences._keywordRelevancesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).keywordRelevancesRefs,
                       currentColumn: 'id',
                       referencedColumn: 'app_id',
                       typedResults: items,
@@ -2338,7 +2685,7 @@ typedef $$AppsTableProcessedTableManager =
       $$AppsTableUpdateCompanionBuilder,
       (AppRow, $$AppsTableReferences),
       AppRow,
-      PrefetchHooks Function({bool rankingsRefs})
+      PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs})
     >;
 typedef $$KeywordsTableCreateCompanionBuilder = KeywordsCompanion Function({
   Value<int> id,
@@ -3738,6 +4085,256 @@ typedef $$RawResponsesTableProcessedTableManager =
       RawResponseRow,
       PrefetchHooks Function()
     >;
+typedef $$KeywordRelevancesTableCreateCompanionBuilder = KeywordRelevancesCompanion Function({
+  required String appId,
+  required String keyword,
+  required Relevance relevance,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$KeywordRelevancesTableUpdateCompanionBuilder = KeywordRelevancesCompanion Function({
+  Value<String> appId,
+  Value<String> keyword,
+  Value<Relevance> relevance,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$KeywordRelevancesTableReferences
+    extends BaseReferences<_$KestrelDatabase, $KeywordRelevancesTable, KeywordRelevanceRow> {
+  $$KeywordRelevancesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('keyword_relevances__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$KeywordRelevancesTableFilterComposer extends Composer<_$KestrelDatabase, $KeywordRelevancesTable> {
+  $$KeywordRelevancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get keyword =>
+      $composableBuilder(column: $table.keyword, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Relevance, Relevance, String> get relevance =>
+      $composableBuilder(column: $table.relevance, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KeywordRelevancesTableOrderingComposer extends Composer<_$KestrelDatabase, $KeywordRelevancesTable> {
+  $$KeywordRelevancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get keyword =>
+      $composableBuilder(column: $table.keyword, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get relevance =>
+      $composableBuilder(column: $table.relevance, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KeywordRelevancesTableAnnotationComposer extends Composer<_$KestrelDatabase, $KeywordRelevancesTable> {
+  $$KeywordRelevancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get keyword => $composableBuilder(column: $table.keyword, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Relevance, String> get relevance =>
+      $composableBuilder(column: $table.relevance, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$KeywordRelevancesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $KeywordRelevancesTable,
+          KeywordRelevanceRow,
+          $$KeywordRelevancesTableFilterComposer,
+          $$KeywordRelevancesTableOrderingComposer,
+          $$KeywordRelevancesTableAnnotationComposer,
+          $$KeywordRelevancesTableCreateCompanionBuilder,
+          $$KeywordRelevancesTableUpdateCompanionBuilder,
+          (KeywordRelevanceRow, $$KeywordRelevancesTableReferences),
+          KeywordRelevanceRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$KeywordRelevancesTableTableManager(_$KestrelDatabase db, $KeywordRelevancesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$KeywordRelevancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$KeywordRelevancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$KeywordRelevancesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> appId = const Value.absent(),
+                Value<String> keyword = const Value.absent(),
+                Value<Relevance> relevance = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KeywordRelevancesCompanion(
+                appId: appId,
+                keyword: keyword,
+                relevance: relevance,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String appId,
+                required String keyword,
+                required Relevance relevance,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => KeywordRelevancesCompanion.insert(
+                appId: appId,
+                keyword: keyword,
+                relevance: relevance,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KeywordRelevancesTable, KeywordRelevanceRow>(table),
+                  $$KeywordRelevancesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$KeywordRelevancesTableReferences._appIdTable(db),
+                        referencedColumn: $$KeywordRelevancesTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$KeywordRelevancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $KeywordRelevancesTable,
+      KeywordRelevanceRow,
+      $$KeywordRelevancesTableFilterComposer,
+      $$KeywordRelevancesTableOrderingComposer,
+      $$KeywordRelevancesTableAnnotationComposer,
+      $$KeywordRelevancesTableCreateCompanionBuilder,
+      $$KeywordRelevancesTableUpdateCompanionBuilder,
+      (KeywordRelevanceRow, $$KeywordRelevancesTableReferences),
+      KeywordRelevanceRow,
+      PrefetchHooks Function({bool appId})
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -3749,4 +4346,6 @@ class $KestrelDatabaseManager {
   $$RankingsTableTableManager get rankings => $$RankingsTableTableManager(_db, _db.rankings);
   $$CompetitorsTableTableManager get competitors => $$CompetitorsTableTableManager(_db, _db.competitors);
   $$RawResponsesTableTableManager get rawResponses => $$RawResponsesTableTableManager(_db, _db.rawResponses);
+  $$KeywordRelevancesTableTableManager get keywordRelevances =>
+      $$KeywordRelevancesTableTableManager(_db, _db.keywordRelevances);
 }

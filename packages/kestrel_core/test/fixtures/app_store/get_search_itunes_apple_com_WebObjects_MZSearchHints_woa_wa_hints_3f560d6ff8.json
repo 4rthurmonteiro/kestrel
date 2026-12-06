@@ -1,0 +1,33 @@
+{
+  "method": "GET",
+  "url": "https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints?clientApplication=Software&term=rogue",
+  "status": 200,
+  "headers": {
+    "apple-tk": "false",
+    "date": "Sun, 06 Dec 2026 16:49:54 GMT",
+    "content-encoding": "gzip",
+    "vary": "X-Apple-Store-Front, Cookie, Accept-Encoding",
+    "server": "daiquiri/5",
+    "x-b3-traceid": "ff7182fa398e77cbbeb49d934a4a56eb",
+    "content-length": "507",
+    "x-true-cache-key": "/L/search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints vcd=2897 ci2=[not cachable]",
+    "apple-seq": "0.0",
+    "b3": "ff7182fa398e77cbbeb49d934a4a56eb-7f19b366f94841d2",
+    "connection": "keep-alive",
+    "cache-control": "no-transform, max-age=600",
+    "x-apple-jingle-correlation-key": "75YYF6RZRZ34XPVUTWJUUSSW5M",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "x-daiquiri-instance": "daiquiri:10001:daiquiri-all-shared-dc-5cf74c6554-ckxf5:7987:26HOTFIX52:daiquiri-amp-kubernetes-shared-dc-ak8s-prod-pv4-amp-daiquiri-ingress-prod,daiquiri:12282004:mr47p00it-qujn04120301:7987:26HOTFIX52:daiquiri-amp-store-l7shared-ext-001-mr",
+    "search-git-commit": "ff305ad3d48a",
+    "content-type": "text/xml;charset=UTF-8;encoding=UTF-8",
+    "x-b3-spanid": "7f19b366f94841d2",
+    "x-apple-request-uuid": "ff7182fa-398e-77cb-beb4-9d934a4a56eb",
+    "x-apple-partner": "origin.0",
+    "search-data-set-id": "cf69876a-297b-4d6a-aa05-dfd107653424",
+    "x-cache-remote": "TCP_MISS from a23-48-100-16.deploy.akamaitechnologies.com (AkamaiGHost/22.7.1-a99db5fb656d033f98675045e2711319) (-)",
+    "apple-originating-system": "UnknownOriginatingSystem",
+    "x-cache": "TCP_MISS from a23-48-100-146.deploy.akamaitechnologies.com (AkamaiGHost/22.7.1-a99db5fb656d033f98675045e2711319) (-)",
+    "x-daiquiri-debug-worker-pid": "1022070,19694"
+  },
+  "body": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple Computer//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\"><plist version=\"1.0\">\n  <dict>\n    <key>title</key>\n    <string>Suggestions</string>\n    <key>hints</key>\n    <array>\n      <dict>\n        <key>term</key>\n        <string>roguelike</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=roguelike</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue credit union</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue%20credit%20union</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue legend</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue%20legend</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>checkfall: chess roguelike</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=checkfall%3A%20chess%20roguelike</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue fitness</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue%20fitness</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue with the dead</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue%20with%20the%20dead</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>roguelike games</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=roguelike%20games</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue defense</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue%20defense</string>\n      </dict>\n      <dict>\n        <key>term</key>\n        <string>rogue adventure</string>\n        <key>url</key>\n        <string>https://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?clientApplication=Software&amp;src=hint&amp;submit=edit&amp;term=rogue%20adventure</string>\n      </dict>\n    </array>\n  </dict>\n</plist>"
+}

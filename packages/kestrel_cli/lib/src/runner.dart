@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:kestrel_core/kestrel_core.dart';
@@ -5,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
+import 'commands/keywords_command.dart';
 import 'context.dart';
 
 /// Exit codes, following sysexits where one fits.
@@ -22,6 +25,7 @@ class KestrelRunner extends CommandRunner<int> {
       ..addFlag('version', negatable: false, help: 'Print the Kestrel version.');
     addCommand(InitCommand());
     addCommand(DoctorCommand());
+    addCommand(KeywordsCommand());
   }
 
   final CliContext context;
@@ -30,6 +34,12 @@ class KestrelRunner extends CommandRunner<int> {
   Future<int> run(Iterable<String> args) async {
     try {
       return await super.run(args) ?? ExitCode.ok;
+    } on CommandFailure catch (e) {
+      context.err.writeln(e.message);
+      return ExitCode.failure;
+    } on ConfigException catch (e) {
+      context.err.writeln(e);
+      return ExitCode.failure;
     } on UsageException catch (e) {
       context.err
         ..writeln(e.message)
@@ -60,4 +70,28 @@ abstract class KestrelCommand extends Command<int> {
   }
 
   FileCredentialStore get credentials => FileCredentialStore.defaultLocation(environment: context.environment);
+
+  Future<KestrelConfig> loadConfig() => const ConfigParser().parseFile(configPath);
+
+  /// The config when the file exists, null otherwise. Invalid config still
+  /// fails, so a typo is never silently ignored.
+  Future<KestrelConfig?> loadConfigIfPresent() async => await File(configPath).exists() ? loadConfig() : null;
+
+  KestrelDatabase openDatabase(KestrelConfig? config) => KestrelDatabase.open(
+    KestrelDatabase.pathFor(config?.storage ?? const StorageConfig(), environment: context.environment),
+  );
+
+  AppConfig requireApp(KestrelConfig config, String id) =>
+      config.appById(id) ??
+      (throw CommandFailure('No app "$id" in $configPath. Apps: ${config.apps.map((a) => a.id).join(', ')}'));
+}
+
+/// A command failed for a reason the user can fix. Printed without a trace.
+class CommandFailure implements Exception {
+  CommandFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

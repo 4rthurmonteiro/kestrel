@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "url": "https://suggestqueries.google.com/complete/search?client=firefox&q=card+game&hl=en-US&gl=us&ie=utf-8&oe=utf-8",
+  "status": 200,
+  "headers": {
+    "cache-control": "no-cache, must-revalidate",
+    "transfer-encoding": "chunked",
+    "date": "Sun, 06 Dec 2026 16:50:03 GMT",
+    "vary": "Origin, Sec-Fetch-Site",
+    "content-encoding": "gzip",
+    "content-type": "text/javascript; charset=UTF-8",
+    "pragma": "no-cache",
+    "x-xss-protection": "0",
+    "server": "Proxima",
+    "accept-ch": "Sec-CH-Prefers-Color-Scheme",
+    "p3p": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; sandbox",
+    "expires": "-1"
+  },
+  "body": "[\"card game\",[\"card games\",\"card games io\",\"card games for 2 people\",\"card games with a deck of cards\",\"card games online\",\"card games for two\",\"card games for two people\",\"card games to play\",\"card games to play by yourself\",\"card games for 3 people\"],[],{\"google:suggestsubtypes\":[[512,433,131],[512,433,131],[512],[512],[512,433,131],[512],[512],[512],[512],[512]]}]"
+}

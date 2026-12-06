@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "url": "https://suggestqueries.google.com/complete/search?client=firefox&q=jogo+de+cartas&hl=pt-BR&gl=br&ie=utf-8&oe=utf-8",
+  "status": 200,
+  "headers": {
+    "cache-control": "no-cache, must-revalidate",
+    "transfer-encoding": "chunked",
+    "date": "Sun, 06 Dec 2026 16:50:02 GMT",
+    "vary": "Origin, Sec-Fetch-Site",
+    "content-encoding": "gzip",
+    "content-type": "text/javascript; charset=UTF-8",
+    "pragma": "no-cache",
+    "x-xss-protection": "0",
+    "server": "Proxima",
+    "accept-ch": "Sec-CH-Prefers-Color-Scheme",
+    "p3p": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; sandbox",
+    "expires": "-1"
+  },
+  "body": "[\"jogo de cartas\",[\"jogo de cartas\",\"jogo de cartas também conhecido como 21\",\"jogo de cartas baralho\",\"jogo de cartas em inglês\",\"jogo de cartas pokemon\",\"jogo de cartas grátis\",\"jogo de cartas coup\",\"jogo de cartas hora de aventura\",\"jogo de cartas para casal\",\"jogo de cartas online grátis\"],[],{\"google:suggestsubtypes\":[[512,433],[512],[512],[512],[512],[512],[512],[512],[512],[512]]}]"
+}

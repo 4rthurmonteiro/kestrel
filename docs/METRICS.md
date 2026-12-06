@@ -31,6 +31,8 @@ popularity = clamp(100 × (1 − (depth − 1) / length) − 2 × position, 5, 1
 popularity = 5 when depth is null
 ```
 
+Prefixes that end in a space are skipped (they suggest the same as without the space), but the space still counts as a typed character. Keywords are compared in lower case with single spaces.
+
 Open question: calibrate this estimate against Apple Search Ads popularity on the App Store, then reuse the calibration for Google Play, where no official number exists.
 
 ### Difficulty (0 to 100), stores only
@@ -45,11 +47,15 @@ title_match = share of the top 10 whose title contains every word of the keyword
 difficulty  = round(100 × (0.7 × strength + 0.3 × title_match))
 ```
 
+Fewer than 10 results are averaged over what exists; no results means difficulty 0. Title match ignores case and punctuation. On Google Play the ratings count comes from each app's details page, cached for a week.
+
 Type: Estimated. Open questions: weight app age and recent update date; use installs on Google Play instead of ratings.
 
 ### Relevance
 
 Set by you per keyword and app: `core`, `related` or `irrelevant`. A popular, easy keyword that has nothing to do with the app is not an opportunity. Kestrel suggests, you decide.
+
+The suggestion is `core` when the keyword contains every word of one of the app's seeds, and `related` when it shares a word of three or more letters with the seeds or the app name. Kestrel never suggests `irrelevant`, so nothing is hidden without your say.
 
 ### Opportunity (0 to 100)
 

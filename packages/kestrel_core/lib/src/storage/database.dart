@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../config/config.dart';
 import '../model.dart';
 import '../paths.dart';
+import 'database.steps.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -17,7 +18,7 @@ part 'database.g.dart';
 ///
 /// One file, `~/.kestrel/kestrel.db` by default. Works in pure Dart and in
 /// Flutter. See docs/ARCHITECTURE.md, section Storage.
-@DriftDatabase(tables: [Apps, Keywords, KeywordSnapshots, Rankings, Competitors, RawResponses])
+@DriftDatabase(tables: [Apps, Keywords, KeywordSnapshots, Rankings, Competitors, RawResponses, KeywordRelevances])
 class KestrelDatabase extends _$KestrelDatabase {
   KestrelDatabase(super.executor);
 
@@ -41,17 +42,20 @@ class KestrelDatabase extends _$KestrelDatabase {
   static const fileName = 'kestrel.db';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
     },
-    onUpgrade: (m, from, to) async {
-      // Add a step per schema version here, generated with
-      // `dart run drift_dev make-migrations`.
-    },
+    // One step per schema version. After changing a table, bump
+    // schemaVersion and run `dart run drift_dev make-migrations`.
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.keywordRelevances);
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
@@ -77,7 +81,7 @@ class KestrelDatabase extends _$KestrelDatabase {
 
   /// Returns the id of a keyword, inserting it if needed.
   Future<int> keywordId(String keyword, String country, Channel channel, {DateTime? now}) async {
-    final normalized = keyword.trim().toLowerCase();
+    final normalized = keyword.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     final existing =
         await (select(keywords)
               ..where((k) => k.keyword.equals(normalized) & k.country.equals(country) & k.channel.equalsValue(channel)))
@@ -92,6 +96,55 @@ class KestrelDatabase extends _$KestrelDatabase {
       ),
     );
   }
+
+  /// Sets how [keyword] relates to [appId]. A null [relevance] clears it.
+  Future<void> setRelevance(String appId, String keyword, Relevance? relevance, {DateTime? now}) async {
+    final k = keyword.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    if (relevance == null) {
+      await (delete(keywordRelevances)..where((r) => r.appId.equals(appId) & r.keyword.equals(k))).go();
+      return;
+    }
+    await into(keywordRelevances).insertOnConflictUpdate(
+      KeywordRelevancesCompanion.insert(
+        appId: appId,
+        keyword: k,
+        relevance: relevance,
+        updatedAt: now ?? DateTime.now(),
+      ),
+    );
+  }
+
+  /// Every relevance set for [appId], by keyword.
+  Future<Map<String, Relevance>> relevances(String appId) async {
+    final rows = await (select(keywordRelevances)..where((r) => r.appId.equals(appId))).get();
+    return {for (final r in rows) r.keyword: r.relevance};
+  }
+
+  /// Saves the metrics of a keyword for [day], replacing any earlier run
+  /// on the same day.
+  Future<void> saveSnapshot({
+    required int keywordId,
+    required String day,
+    required int popularity,
+    required MetricType popularityType,
+    int? difficulty,
+    required int opportunity,
+  }) => into(keywordSnapshots).insertOnConflictUpdate(
+    KeywordSnapshotsCompanion.insert(
+      keywordId: keywordId,
+      day: day,
+      popularity: Value(popularity),
+      popularityType: Value(popularityType),
+      difficulty: Value(difficulty),
+      opportunity: Value(opportunity),
+    ),
+  );
+
+  /// Saves the top results of a keyword for [day], replacing earlier ones.
+  Future<void> saveCompetitors(int keywordId, String day, List<CompetitorsCompanion> rows) => transaction(() async {
+    await (delete(competitors)..where((c) => c.keywordId.equals(keywordId) & c.day.equals(day))).go();
+    await batch((b) => b.insertAll(competitors, rows));
+  });
 
   Future<void> saveRawResponse({
     required String source,

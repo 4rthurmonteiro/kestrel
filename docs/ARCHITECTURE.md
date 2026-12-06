@@ -54,6 +54,7 @@ Commands map to jobs and reports in the core:
 ```
 kestrel init                     create kestrel.yaml
 kestrel keywords research <seed> expand and score keywords
+kestrel keywords relevance ...   mark keywords core, related or irrelevant for an app
 kestrel keywords track           update rankings for tracked keywords
 kestrel sync                     pull performance data from every connected service
 kestrel report [app]             build a report
@@ -129,10 +130,10 @@ website:
 
 | Service | Used for | Access | Status |
 |---|---|---|---|
-| App Store autocomplete | keyword discovery, popularity estimate | public endpoint | to build |
-| iTunes Search API | App Store competitors, difficulty | public API | to build |
-| Google Play autocomplete and search | keyword discovery, competitors | public pages and internal endpoint, fragile | to build |
-| Google autocomplete | web keyword discovery | public endpoint | to build |
+| App Store autocomplete | keyword discovery, popularity estimate | public search hints endpoint, country by storefront id | built |
+| iTunes Search API | App Store competitors, difficulty | public API | built |
+| Google Play autocomplete and search | keyword discovery, competitors | internal suggest RPC and data embedded in store pages, fragile | built |
+| Google autocomplete | web keyword discovery | public endpoint | built |
 | Apple Search Ads | official App Store keyword popularity | your account | to validate |
 | Google Ads Keyword Planner | Google search volume | Google Ads API, developer token | to validate |
 | App Store Connect API | impressions, page views, downloads by source, sales, subscriptions, campaigns | API key (`.p8`) | to build |
@@ -151,7 +152,7 @@ website:
 
 ## Testing
 
-- Real responses saved as fixtures under `test/fixtures/`, so tests run offline and show quickly when a service changes its format.
+- Real responses saved as fixtures under `test/fixtures/`, so tests run offline and show quickly when a service changes its format. `dart run tool/record_fixtures.dart` in `kestrel_core` records them again.
 - Metric formulas tested with small, hand-checked examples.
 - No test hits the network by default. A separate, opt-in suite checks live endpoints.
 

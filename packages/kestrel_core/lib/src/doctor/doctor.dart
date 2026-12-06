@@ -39,6 +39,12 @@ class Endpoint {
 /// Public endpoints used for keyword research (phase 1).
 final defaultEndpoints = <Endpoint>[
   Endpoint('App Store (iTunes Search API)', Uri.parse('https://itunes.apple.com/search?term=kestrel&limit=1')),
+  Endpoint(
+    'App Store (search hints)',
+    Uri.parse(
+      'https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints?clientApplication=Software&term=k',
+    ),
+  ),
   Endpoint('Google Play', Uri.parse('https://play.google.com/store')),
   Endpoint(
     'Google autocomplete',
