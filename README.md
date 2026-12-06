@@ -73,14 +73,15 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [x] Keyword research for content and blog posts
 
 ### Phase 6: Automation
-- [ ] Scheduled runs
-- [ ] Content suggestions and draft posts for human review
+- [x] Scheduled runs
+- [x] Content suggestions and draft posts for human review
 
 ## Principles
 
 - **Free to run.** Public endpoints and your own developer accounts. No paid APIs required.
 - **Your data stays with you.** Kestrel runs on your machine or your own server.
 - **Honest numbers.** Estimates are labeled as estimates, and every metric says where it came from.
+- **People publish.** Kestrel suggests and drafts; it never posts anything on its own.
 - **Dart all the way.** One core library shared by the CLI and the Flutter desktop app.
 
 ## Try it

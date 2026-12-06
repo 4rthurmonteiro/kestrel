@@ -78,6 +78,10 @@ class TrackCommand extends KestrelCommand {
       for (final e in report.errors) {
         context.err.writeln('Failed: $e');
       }
+      runSummary.add(
+        '${report.results.length} ranking(s) on ${report.day}'
+        '${report.errors.isEmpty ? '' : ', ${report.errors.length} search(es) failed'}',
+      );
       return report.results.isEmpty && report.errors.isNotEmpty ? ExitCode.failure : ExitCode.ok;
     } finally {
       await db.close();

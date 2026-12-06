@@ -61,6 +61,7 @@ class SyncCommand extends KestrelCommand {
           );
 
       for (final o in report.outcomes) {
+        runSummary.add(o.ok ? 'ok ${o.name}: ${o.result!.rows} row(s)' : 'failed ${o.name}');
         if (o.ok) {
           out.writeln('  ok      ${o.name}: ${o.result!.rows} row(s)');
           for (final n in o.result!.notes) {
@@ -72,6 +73,7 @@ class SyncCommand extends KestrelCommand {
       }
       for (final s in report.skipped) {
         out.writeln('  skipped ${s.service}: ${s.reason}');
+        runSummary.add('skipped ${s.service}');
       }
       if (report.unconverted > 0) {
         out.writeln(

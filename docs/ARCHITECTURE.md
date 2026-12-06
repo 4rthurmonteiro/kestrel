@@ -46,6 +46,8 @@ lib/src/
 ├── performance/    performance syncs, the sync job, the performance report
 ├── campaigns/      campaign links, results and the campaign report
 ├── website/        the Search Console report and content opportunities
+├── content/        content suggestions and Markdown drafts for review
+├── automation/     the daily schedule, run status and logs
 └── reports/        report models, plus HTML, CSV and JSON renderers
 ```
 
@@ -68,24 +70,31 @@ kestrel auth admob               sign in to AdMob in a browser
 kestrel campaign link <app> <n>  generate and save tracked store links
 kestrel campaign report <app>    page views, downloads and revenue per campaign
 kestrel website report           website queries, clicks and content opportunities
+kestrel content suggest          pages to improve and posts to write, from your data
+kestrel content draft <keyword>  save a Markdown draft for a person to write and publish
+kestrel daily                    sync, then rank tracking, logged, for the schedule
+kestrel schedule install         run `kestrel daily` every day (cron or Task Scheduler)
 kestrel doctor                   check config, credentials and connectivity
 ```
 
-`kestrel sync` and `kestrel keywords track` are what a daily cron job (or Task Scheduler on Windows) runs. No process has to stay alive. Neither prompts, and a second run on the same day updates that day's rows. `keywords track` holds a lock file (`~/.kestrel/track.lock`, ignored after 2 hours) so two runs never overlap, and exits 1 only when every search failed.
+`kestrel sync` and `kestrel keywords track` are what runs every day. `kestrel daily` runs both (tracking only when some app has `track` keywords), appends their output to `~/.kestrel/logs/daily.log` (kept under 1 MB, with one older copy as `daily.log.1`), and saves how each run went to `~/.kestrel/status/<job>.json`, which `kestrel doctor` shows. `kestrel schedule install [--time 07:17]` runs it daily: a marked block in the user's crontab on macOS and Linux (other cron lines are left alone), or a Task Scheduler task running `~/.kestrel/kestrel-daily.cmd` on Windows. `schedule show` and `schedule remove` read and undo it, and `--dry-run` prints it to set up by hand. No process has to stay alive. Neither prompts, and a second run on the same day updates that day's rows. `keywords track` holds a lock file (`~/.kestrel/track.lock`, ignored after 2 hours) so two runs never overlap, and exits 1 only when every search failed.
 
 `kestrel sync` downloads the last 7 days by default (`--days`, or `--from` and `--to`), since stores revise recent days. It runs each configured service on its own: a service whose credentials are missing is listed as skipped with the missing keys, a service that fails is listed as failed, and the others still run. Then it converts revenue to `report_currency`. It exits 1 only when no service succeeded. Files already imported (App Store report instances, Google Play files by generation) are not downloaded again.
 
 ```
-# crontab: every day at 07:17
-17 7 * * * cd ~/kestrel-config && kestrel sync --quiet >> ~/.kestrel/sync.log 2>&1
-19 7 * * * cd ~/kestrel-config && kestrel keywords track --quiet >> ~/.kestrel/track.log 2>&1
+# what `kestrel schedule install` adds to the crontab
+# >>> kestrel (managed by "kestrel schedule", do not edit by hand)
+17 7 * * * cd '/home/me/kestrel-config' && '/home/me/.pub-cache/bin/kestrel' '--config' '/home/me/kestrel-config/kestrel.yaml' 'daily' '--quiet' >/dev/null 2>&1
+# <<< kestrel
 ```
+
+`kestrel content suggest` and `kestrel content draft` read the database only and make no network requests. A draft is a Markdown file in `website.drafts_dir` with `status: draft` and `review: required` in its front matter, the data behind it, title ideas, an outline from related searches and a checklist. Kestrel writes no article text and has no way to publish: a person writes the post and publishes it with their own tools. An existing draft is never replaced without `--force`.
 
 `kestrel report <app>` reads only the database. Every number carries its source and type (Official, Derived or Estimated) in every format, and estimated values are marked with `~` in the terminal.
 
 ### kestrel_app
 
-Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app with date range and country filters, and the website's Search Console queries with content opportunities. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
+Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app with date range and country filters, and the website's Search Console queries with content opportunities and content suggestions. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
 
 ## Storage
 
@@ -148,6 +157,7 @@ apps:
 
 website:
   search_console_property: sc-domain:example.com
+  drafts_dir: content/drafts         # optional: where `kestrel content draft` saves drafts
 ```
 
 ## Credentials

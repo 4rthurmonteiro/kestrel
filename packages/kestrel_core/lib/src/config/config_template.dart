@@ -42,6 +42,7 @@ apps:
 # Website data from Google Search Console (optional).
 # website:
 #   search_console_property: sc-domain:example.com
+#   drafts_dir: content/drafts      # where `kestrel content draft` saves drafts
 
 # Storage (optional).
 # storage:

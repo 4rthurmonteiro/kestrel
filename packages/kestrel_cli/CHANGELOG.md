@@ -1,3 +1,9 @@
+## 0.7.0
+
+- `kestrel daily`, `kestrel schedule install`, `show` and `remove`.
+- `kestrel content suggest`, `draft` and `list`.
+- `sync` and `keywords track` save their last run for `kestrel doctor`.
+
 ## 0.6.0
 
 - `kestrel website report`, with `--opportunities`.

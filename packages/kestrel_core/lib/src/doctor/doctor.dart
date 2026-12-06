@@ -3,12 +3,14 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../automation/run_status.dart';
 import '../config/config.dart';
 import '../config/config_parser.dart';
 import '../credentials/credential_requirements.dart';
 import '../credentials/credential_store.dart';
 import '../credentials/file_credential_store.dart';
 import '../http/kestrel_http_client.dart';
+import '../paths.dart';
 import '../storage/database.dart';
 
 enum CheckStatus { ok, info, warning, error }
@@ -63,7 +65,16 @@ class Doctor {
     this.endpoints,
     this.environment,
     this.timeout = const Duration(seconds: 10),
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+
+  /// Jobs whose last run doctor reports, from `~/.kestrel/status`.
+  static const jobs = {'daily': 'kestrel daily', 'sync': 'kestrel sync', 'track': 'kestrel keywords track'};
+
+  /// A daily run older than this means the schedule stopped.
+  static const staleAfter = Duration(hours: 50);
 
   final String configPath;
   final FileCredentialStore credentials;
@@ -81,8 +92,61 @@ class Doctor {
     final keys = await _checkCredentialsFile(results);
     if (config != null && keys != null) _checkRequirements(config, keys, results);
     await _checkDatabase(config, results);
+    await _checkRuns(results);
     await _checkConnectivity(results);
     return results;
+  }
+
+  Future<void> _checkRuns(List<CheckResult> results) async {
+    const section = 'Scheduled runs';
+    final String home;
+    try {
+      home = kestrelHome(environment: environment);
+    } on StateError {
+      return;
+    }
+    final store = RunStatusStore.inHome(home);
+    final now = _clock();
+    var any = false;
+    for (final MapEntry(key: job, value: label) in jobs.entries) {
+      final run = await store.read(job);
+      if (run == null) continue;
+      any = true;
+      final when = run.finishedAt.toLocal().toString().substring(0, 16);
+      final age = now.difference(run.finishedAt);
+      final what = run.summary.isEmpty ? '' : ': ${run.summary.join('; ')}';
+      if (!run.ok) {
+        results.add(
+          CheckResult(
+            section,
+            CheckStatus.warning,
+            'last $label failed at $when (exit ${run.exitCode})$what',
+            hint: run.logPath == null ? null : 'See ${run.logPath}.',
+          ),
+        );
+      } else if (job == 'daily' && age > staleAfter) {
+        results.add(
+          CheckResult(
+            section,
+            CheckStatus.warning,
+            'last $label ran ${age.inDays} days ago, at $when',
+            hint: 'Check the schedule with `kestrel schedule show`.',
+          ),
+        );
+      } else {
+        results.add(CheckResult(section, CheckStatus.ok, 'last $label at $when$what'));
+      }
+    }
+    if (!any) {
+      results.add(
+        const CheckResult(
+          section,
+          CheckStatus.info,
+          'no runs recorded yet',
+          hint: 'Set up a daily sync and rank tracking with `kestrel schedule install`.',
+        ),
+      );
+    }
   }
 
   Future<KestrelConfig?> _checkConfig(List<CheckResult> results) async {

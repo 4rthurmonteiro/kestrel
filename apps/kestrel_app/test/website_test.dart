@@ -63,6 +63,19 @@ void main() {
     // Site CTR 225 / 1995 = 11.3%: rules, solitaire and deckbuilder are under half of it.
     expect(find.text('!'), findsNWidgets(3));
 
+    await tester.scrollUntilVisible(
+      find.byType(SuggestionList),
+      300,
+      scrollable: find.descendant(of: find.byKey(const Key('website-list')), matching: find.byType(Scrollable)).first,
+    );
+    expect(find.text('Improve page: card game rules'), findsOneWidget);
+    expect(find.textContaining('New post: how to play solitaire'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('only-opportunities')),
+      -300,
+      scrollable: find.descendant(of: find.byKey(const Key('website-list')), matching: find.byType(Scrollable)).first,
+    );
+
     await tester.tap(find.byKey(const Key('only-opportunities')));
     await tester.pumpAndSettle();
     expect(find.text('kestrel cards'), findsNothing);
