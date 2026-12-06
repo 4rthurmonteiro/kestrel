@@ -50,6 +50,7 @@ class AppConfig {
     this.admobAppIds = const [],
     this.ga4Property,
     this.seeds = const [],
+    this.track = const [],
   });
 
   /// Stable identifier in kebab case, used in commands and storage.
@@ -71,6 +72,10 @@ class AppConfig {
 
   /// Starting keywords for research.
   final List<String> seeds;
+
+  /// Keywords whose ranking is recorded every day by `kestrel keywords
+  /// track`, normalized.
+  final List<String> track;
 
   bool get onAppStore => appStoreId != null;
   bool get onGooglePlay => playPackage != null;

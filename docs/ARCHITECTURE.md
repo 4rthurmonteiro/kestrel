@@ -55,18 +55,25 @@ Commands map to jobs and reports in the core:
 kestrel init                     create kestrel.yaml
 kestrel keywords research <seed> expand and score keywords
 kestrel keywords relevance ...   mark keywords core, related or irrelevant for an app
-kestrel keywords track           update rankings for tracked keywords
+kestrel keywords track           record today's rankings for tracked keywords
+kestrel metadata record <app>    record a title, subtitle or keywords change
+kestrel metadata compare <n>     compare rankings before and after a change
 kestrel sync                     pull performance data from every connected service
 kestrel report [app]             build a report
 kestrel campaign link <name>     generate tracked store links
 kestrel doctor                   check config, credentials and connectivity
 ```
 
-`kestrel sync` is what a daily cron job (or Task Scheduler on Windows) runs. No process has to stay alive.
+`kestrel sync` is what a daily cron job (or Task Scheduler on Windows) runs. No process has to stay alive. Until it exists, schedule `kestrel keywords track`: it never prompts, a second run on the same day updates that day's rows, and a lock file (`~/.kestrel/track.lock`, ignored after 2 hours) stops two runs from overlapping. It exits 1 only when every search failed.
+
+```
+# crontab: every day at 07:17
+17 7 * * * cd ~/kestrel-config && kestrel keywords track --quiet >> ~/.kestrel/track.log 2>&1
+```
 
 ### kestrel_app
 
-Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app. It reads and writes the same database and config as the CLI.
+Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
 
 ## Storage
 
@@ -84,6 +91,8 @@ Main tables (first draft):
 | `keyword_snapshots` | popularity, difficulty, opportunity per day |
 | `rankings` | position of an app for a keyword per day |
 | `competitors` | top results per keyword per day |
+| `keyword_relevances` | core, related or irrelevant, per app and keyword |
+| `metadata_changes` | store metadata changes per app, with the day they went live |
 | `store_metrics` | impressions, page views, downloads, by source, per day |
 | `revenue` | sales, subscriptions and ad revenue per day, per country, in original currency and in the report currency |
 | `engagement` | active users and retention per day |
@@ -105,6 +114,7 @@ apps:
     app_store_id: "0000000000"
     play_package: com.example.roguelike
     seeds: [roguelike, card game, deckbuilder]
+    track: [roguelike, card game]   # rankings recorded by `kestrel keywords track`
 
   - id: interregnum-classic
     name: Interregnum Classic

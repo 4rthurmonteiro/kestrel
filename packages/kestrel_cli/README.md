@@ -10,7 +10,16 @@ kestrel keywords research "card game" --country br,us
 kestrel keywords research --app my-app --format html -o report.html
 kestrel keywords relevance set my-app irrelevant "card game free"
 kestrel keywords relevance list my-app
+kestrel keywords track                     # rankings for every app's `track` keywords
+kestrel keywords track --app my-app --json
+
+kestrel metadata record my-app --note "New subtitle" --store app-store --date 2026-12-01
+kestrel metadata list
+kestrel metadata compare 1 --window 14
 ```
+
+`keywords track` is meant for a daily cron job: it never prompts, is safe to
+run twice in a day, and refuses to overlap with another run.
 
 `keywords research` options: `--channel app-store,google-play,google`,
 `--limit` (keywords per country and channel, default 20), `--alphabet`

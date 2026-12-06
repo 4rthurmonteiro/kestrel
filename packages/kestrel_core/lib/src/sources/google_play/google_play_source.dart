@@ -15,7 +15,7 @@ import '../source.dart';
 /// [SourceFormatException] instead of guessing, and the fixture tests under
 /// `test/fixtures/google_play/` show what changed once they are recorded
 /// again. See docs/ARCHITECTURE.md, section Data source policy.
-class GooglePlaySource implements AutocompleteSource, StoreSearchSource {
+class GooglePlaySource implements AutocompleteSource, StoreSearchSource, RankingSource {
   GooglePlaySource(
     this.client, {
     this.cacheFor = const Duration(days: 1),
@@ -115,6 +115,16 @@ class GooglePlaySource implements AutocompleteSource, StoreSearchSource {
       for (final app in results) await details(app.id, country).then((d) => d ?? app, onError: (Object _) => app),
     ];
   }
+
+  /// The search page shows about 30 to 50 apps. Deeper positions are not
+  /// visible without scrolling, which this source does not do.
+  @override
+  int get rankingDepth => 50;
+
+  @override
+  Future<List<String>> rankedIds(String keyword, String country) async => [
+    for (final app in await search(keyword, country, limit: rankingDepth, withDetails: false)) app.id,
+  ];
 
   /// Reads search results from a search page, in the order shown.
   static List<StoreApp> parseSearch(String html) {

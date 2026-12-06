@@ -32,7 +32,7 @@ void main() {
         'keyword_relevances',
       ]),
     );
-    expect(db.schemaVersion, 2);
+    expect(db.schemaVersion, 3);
   });
 
   test('foreign keys are enforced', () async {

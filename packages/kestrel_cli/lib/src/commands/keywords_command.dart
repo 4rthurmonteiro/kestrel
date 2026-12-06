@@ -5,18 +5,20 @@ import 'package:kestrel_core/kestrel_core.dart';
 import 'package:path/path.dart' as p;
 
 import '../runner.dart';
+import 'track_command.dart';
 
 class KeywordsCommand extends Command<int> {
   KeywordsCommand() {
     addSubcommand(ResearchCommand());
     addSubcommand(RelevanceCommand());
+    addSubcommand(TrackCommand());
   }
 
   @override
   String get name => 'keywords';
 
   @override
-  String get description => 'Keyword research and relevance.';
+  String get description => 'Keyword research, relevance and rank tracking.';
 }
 
 const _channelNames = {'app-store': Channel.appStore, 'google-play': Channel.googlePlay, 'google': Channel.google};

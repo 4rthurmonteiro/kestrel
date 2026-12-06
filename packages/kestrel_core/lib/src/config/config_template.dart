@@ -22,6 +22,7 @@ apps:
     app_store_id: "0000000000"      # from the App Store URL: apps.apple.com/app/id<this>
     play_package: com.example.paid  # from the Google Play URL: details?id=<this>
     seeds: [card game, deckbuilder] # starting keywords for research
+    track: [card game]              # keywords to record rankings for every day
 
   # A free app with ads and subscriptions.
   # - id: my-free-app
