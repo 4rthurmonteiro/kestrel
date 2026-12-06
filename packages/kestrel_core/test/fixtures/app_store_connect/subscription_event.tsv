@@ -1,0 +1,6 @@
+Event Date	Event	App Name	App Apple ID	Subscription Name	Subscription Apple ID	Subscription Group ID	Standard Subscription Duration	Subscription Offer Type	Subscription Offer Duration	Marketing Opt-In	Marketing Opt-In Duration	Preserved Pricing	Proceeds Reason	Promotional Offer Name	Promotional Offer ID	Consecutive Paid Periods	Original Start Date	Device	Client	State	Country	Previous Subscription Name	Previous Subscription Apple ID	Days Before Canceling	Cancellation Reason	Days Canceled	Quantity	Paid Service Days Recovered
+2026-12-01	Subscribe	Cards	111	Cards Pro Monthly	222	g1	1 Month									1	2026-12-01	iPhone			US						4	
+2026-12-01	Start Introductory Offer	Cards	111	Cards Pro Monthly	222	g1	1 Month	Free Trial	1 Week							0	2026-12-01	iPhone			US						6	
+2026-12-01	Paid Subscription from Introductory Offer	Cards	111	Cards Pro Monthly	222	g1	1 Month	Free Trial	1 Week							1	2026-11-24	iPhone			US						2	
+2026-12-01	Cancel	Cards	111	Cards Pro Monthly	222	g1	1 Month									3	2026-09-01	iPhone			US			2	Other		1	
+2026-12-01	Renew	Cards	111	Cards Pro Monthly	222	g1	1 Month									3	2026-09-01	iPhone			US						9	

@@ -20,6 +20,7 @@ apps:
     name: My Paid App
     model: paid                     # paid or free
     app_store_id: "0000000000"      # from the App Store URL: apps.apple.com/app/id<this>
+    # app_store_sku: CARDS01        # optional: the SKU in App Store Connect, links in-app sales to the app
     play_package: com.example.paid  # from the Google Play URL: details?id=<this>
     seeds: [card game, deckbuilder] # starting keywords for research
     track: [card game]              # keywords to record rankings for every day

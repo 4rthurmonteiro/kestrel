@@ -19,7 +19,25 @@ part 'database.g.dart';
 /// One file, `~/.kestrel/kestrel.db` by default. Works in pure Dart and in
 /// Flutter. See docs/ARCHITECTURE.md, section Storage.
 @DriftDatabase(
-  tables: [Apps, Keywords, KeywordSnapshots, Rankings, Competitors, RawResponses, KeywordRelevances, MetadataChanges],
+  tables: [
+    Apps,
+    Keywords,
+    KeywordSnapshots,
+    Rankings,
+    Competitors,
+    RawResponses,
+    KeywordRelevances,
+    MetadataChanges,
+    StoreMetrics,
+    Revenues,
+    AdRevenues,
+    SubscriptionMetrics,
+    Engagements,
+    Retentions,
+    Acquisitions,
+    ExchangeRates,
+    ImportedFiles,
+  ],
 )
 class KestrelDatabase extends _$KestrelDatabase {
   KestrelDatabase(super.executor);
@@ -44,7 +62,7 @@ class KestrelDatabase extends _$KestrelDatabase {
   static const fileName = 'kestrel.db';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +78,21 @@ class KestrelDatabase extends _$KestrelDatabase {
       from2To3: (m, schema) async {
         await m.addColumn(schema.rankings, schema.rankings.searchedDepth);
         await m.createTable(schema.metadataChanges);
+      },
+      from3To4: (m, schema) async {
+        for (final table in [
+          schema.storeMetrics,
+          schema.revenues,
+          schema.adRevenues,
+          schema.subscriptionMetrics,
+          schema.engagements,
+          schema.retentions,
+          schema.acquisitions,
+          schema.exchangeRates,
+          schema.importedFiles,
+        ]) {
+          await m.createTable(table);
+        }
       },
     ),
     beforeOpen: (details) async {

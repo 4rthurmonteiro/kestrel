@@ -2730,6 +2730,3694 @@ class MetadataChangesCompanion extends UpdateCompanion<MetadataChangeRow> {
   }
 }
 
+class $StoreMetricsTable extends StoreMetrics with TableInfo<$StoreMetricsTable, StoreMetricRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StoreMetricsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Channel, String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Channel>($StoreMetricsTable.$converterchannel);
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 2, maxTextLength: 2),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _impressionsMeta = const VerificationMeta('impressions');
+  @override
+  late final GeneratedColumn<int> impressions = GeneratedColumn<int>(
+    'impressions',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pageViewsMeta = const VerificationMeta('pageViews');
+  @override
+  late final GeneratedColumn<int> pageViews = GeneratedColumn<int>(
+    'page_views',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _downloadsMeta = const VerificationMeta('downloads');
+  @override
+  late final GeneratedColumn<int> downloads = GeneratedColumn<int>(
+    'downloads',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _installsMeta = const VerificationMeta('installs');
+  @override
+  late final GeneratedColumn<int> installs = GeneratedColumn<int>(
+    'installs',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    appId,
+    channel,
+    country,
+    source,
+    impressions,
+    pageViews,
+    downloads,
+    installs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'store_metrics';
+  @override
+  VerificationContext validateIntegrity(Insertable<StoreMetricRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    }
+    if (data.containsKey('impressions')) {
+      context.handle(_impressionsMeta, impressions.isAcceptableOrUnknown(data['impressions']!, _impressionsMeta));
+    }
+    if (data.containsKey('page_views')) {
+      context.handle(_pageViewsMeta, pageViews.isAcceptableOrUnknown(data['page_views']!, _pageViewsMeta));
+    }
+    if (data.containsKey('downloads')) {
+      context.handle(_downloadsMeta, downloads.isAcceptableOrUnknown(data['downloads']!, _downloadsMeta));
+    }
+    if (data.containsKey('installs')) {
+      context.handle(_installsMeta, installs.isAcceptableOrUnknown(data['installs']!, _installsMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, channel, day, country, source};
+  @override
+  StoreMetricRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoreMetricRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      channel: $StoreMetricsTable.$converterchannel.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel'])!,
+      ),
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      impressions: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}impressions']),
+      pageViews: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}page_views']),
+      downloads: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}downloads']),
+      installs: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}installs']),
+    );
+  }
+
+  @override
+  $StoreMetricsTable createAlias(String alias) {
+    return $StoreMetricsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Channel, String, String> $converterchannel = const EnumNameConverter<Channel>(
+    Channel.values,
+  );
+}
+
+class StoreMetricRow extends DataClass implements Insertable<StoreMetricRow> {
+  final String day;
+  final String appId;
+  final Channel channel;
+  final String country;
+  final String source;
+  final int? impressions;
+  final int? pageViews;
+  final int? downloads;
+
+  /// Every new install, store listing or not. Google Play only.
+  final int? installs;
+  const StoreMetricRow({
+    required this.day,
+    required this.appId,
+    required this.channel,
+    required this.country,
+    required this.source,
+    this.impressions,
+    this.pageViews,
+    this.downloads,
+    this.installs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    {
+      map['channel'] = Variable<String>($StoreMetricsTable.$converterchannel.toSql(channel));
+    }
+    map['country'] = Variable<String>(country);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || impressions != null) {
+      map['impressions'] = Variable<int>(impressions);
+    }
+    if (!nullToAbsent || pageViews != null) {
+      map['page_views'] = Variable<int>(pageViews);
+    }
+    if (!nullToAbsent || downloads != null) {
+      map['downloads'] = Variable<int>(downloads);
+    }
+    if (!nullToAbsent || installs != null) {
+      map['installs'] = Variable<int>(installs);
+    }
+    return map;
+  }
+
+  StoreMetricsCompanion toCompanion(bool nullToAbsent) {
+    return StoreMetricsCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      channel: Value(channel),
+      country: Value(country),
+      source: Value(source),
+      impressions: impressions == null && nullToAbsent ? const Value.absent() : Value(impressions),
+      pageViews: pageViews == null && nullToAbsent ? const Value.absent() : Value(pageViews),
+      downloads: downloads == null && nullToAbsent ? const Value.absent() : Value(downloads),
+      installs: installs == null && nullToAbsent ? const Value.absent() : Value(installs),
+    );
+  }
+
+  factory StoreMetricRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoreMetricRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      channel: $StoreMetricsTable.$converterchannel.fromJson(serializer.fromJson<String>(json['channel'])),
+      country: serializer.fromJson<String>(json['country']),
+      source: serializer.fromJson<String>(json['source']),
+      impressions: serializer.fromJson<int?>(json['impressions']),
+      pageViews: serializer.fromJson<int?>(json['pageViews']),
+      downloads: serializer.fromJson<int?>(json['downloads']),
+      installs: serializer.fromJson<int?>(json['installs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'channel': serializer.toJson<String>($StoreMetricsTable.$converterchannel.toJson(channel)),
+      'country': serializer.toJson<String>(country),
+      'source': serializer.toJson<String>(source),
+      'impressions': serializer.toJson<int?>(impressions),
+      'pageViews': serializer.toJson<int?>(pageViews),
+      'downloads': serializer.toJson<int?>(downloads),
+      'installs': serializer.toJson<int?>(installs),
+    };
+  }
+
+  StoreMetricRow copyWith({
+    String? day,
+    String? appId,
+    Channel? channel,
+    String? country,
+    String? source,
+    Value<int?> impressions = const Value.absent(),
+    Value<int?> pageViews = const Value.absent(),
+    Value<int?> downloads = const Value.absent(),
+    Value<int?> installs = const Value.absent(),
+  }) => StoreMetricRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    channel: channel ?? this.channel,
+    country: country ?? this.country,
+    source: source ?? this.source,
+    impressions: impressions.present ? impressions.value : this.impressions,
+    pageViews: pageViews.present ? pageViews.value : this.pageViews,
+    downloads: downloads.present ? downloads.value : this.downloads,
+    installs: installs.present ? installs.value : this.installs,
+  );
+  StoreMetricRow copyWithCompanion(StoreMetricsCompanion data) {
+    return StoreMetricRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      country: data.country.present ? data.country.value : this.country,
+      source: data.source.present ? data.source.value : this.source,
+      impressions: data.impressions.present ? data.impressions.value : this.impressions,
+      pageViews: data.pageViews.present ? data.pageViews.value : this.pageViews,
+      downloads: data.downloads.present ? data.downloads.value : this.downloads,
+      installs: data.installs.present ? data.installs.value : this.installs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoreMetricRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('country: $country, ')
+          ..write('source: $source, ')
+          ..write('impressions: $impressions, ')
+          ..write('pageViews: $pageViews, ')
+          ..write('downloads: $downloads, ')
+          ..write('installs: $installs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, appId, channel, country, source, impressions, pageViews, downloads, installs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoreMetricRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.channel == this.channel &&
+          other.country == this.country &&
+          other.source == this.source &&
+          other.impressions == this.impressions &&
+          other.pageViews == this.pageViews &&
+          other.downloads == this.downloads &&
+          other.installs == this.installs);
+}
+
+class StoreMetricsCompanion extends UpdateCompanion<StoreMetricRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<Channel> channel;
+  final Value<String> country;
+  final Value<String> source;
+  final Value<int?> impressions;
+  final Value<int?> pageViews;
+  final Value<int?> downloads;
+  final Value<int?> installs;
+  final Value<int> rowid;
+  const StoreMetricsCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.country = const Value.absent(),
+    this.source = const Value.absent(),
+    this.impressions = const Value.absent(),
+    this.pageViews = const Value.absent(),
+    this.downloads = const Value.absent(),
+    this.installs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StoreMetricsCompanion.insert({
+    required String day,
+    required String appId,
+    required Channel channel,
+    required String country,
+    this.source = const Value.absent(),
+    this.impressions = const Value.absent(),
+    this.pageViews = const Value.absent(),
+    this.downloads = const Value.absent(),
+    this.installs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       channel = Value(channel),
+       country = Value(country);
+  static Insertable<StoreMetricRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? channel,
+    Expression<String>? country,
+    Expression<String>? source,
+    Expression<int>? impressions,
+    Expression<int>? pageViews,
+    Expression<int>? downloads,
+    Expression<int>? installs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (channel != null) 'channel': channel,
+      if (country != null) 'country': country,
+      if (source != null) 'source': source,
+      if (impressions != null) 'impressions': impressions,
+      if (pageViews != null) 'page_views': pageViews,
+      if (downloads != null) 'downloads': downloads,
+      if (installs != null) 'installs': installs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StoreMetricsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<Channel>? channel,
+    Value<String>? country,
+    Value<String>? source,
+    Value<int?>? impressions,
+    Value<int?>? pageViews,
+    Value<int?>? downloads,
+    Value<int?>? installs,
+    Value<int>? rowid,
+  }) {
+    return StoreMetricsCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      channel: channel ?? this.channel,
+      country: country ?? this.country,
+      source: source ?? this.source,
+      impressions: impressions ?? this.impressions,
+      pageViews: pageViews ?? this.pageViews,
+      downloads: downloads ?? this.downloads,
+      installs: installs ?? this.installs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>($StoreMetricsTable.$converterchannel.toSql(channel.value));
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (impressions.present) {
+      map['impressions'] = Variable<int>(impressions.value);
+    }
+    if (pageViews.present) {
+      map['page_views'] = Variable<int>(pageViews.value);
+    }
+    if (downloads.present) {
+      map['downloads'] = Variable<int>(downloads.value);
+    }
+    if (installs.present) {
+      map['installs'] = Variable<int>(installs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoreMetricsCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('country: $country, ')
+          ..write('source: $source, ')
+          ..write('impressions: $impressions, ')
+          ..write('pageViews: $pageViews, ')
+          ..write('downloads: $downloads, ')
+          ..write('installs: $installs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RevenuesTable extends Revenues with TableInfo<$RevenuesTable, RevenueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RevenuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Channel, String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Channel>($RevenuesTable.$converterchannel);
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 2, maxTextLength: 2),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RevenueKind, String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<RevenueKind>($RevenuesTable.$converterkind);
+  static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 3, maxTextLength: 3),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitsMeta = const VerificationMeta('units');
+  @override
+  late final GeneratedColumn<int> units = GeneratedColumn<int>(
+    'units',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _grossMicrosMeta = const VerificationMeta('grossMicros');
+  @override
+  late final GeneratedColumn<int> grossMicros = GeneratedColumn<int>(
+    'gross_micros',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _proceedsMicrosMeta = const VerificationMeta('proceedsMicros');
+  @override
+  late final GeneratedColumn<int> proceedsMicros = GeneratedColumn<int>(
+    'proceeds_micros',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _proceedsCurrencyMeta = const VerificationMeta('proceedsCurrency');
+  @override
+  late final GeneratedColumn<String> proceedsCurrency = GeneratedColumn<String>(
+    'proceeds_currency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<MetricType?, String> proceedsType = GeneratedColumn<String>(
+    'proceeds_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<MetricType?>($RevenuesTable.$converterproceedsTypen);
+  static const VerificationMeta _reportCurrencyMeta = const VerificationMeta('reportCurrency');
+  @override
+  late final GeneratedColumn<String> reportCurrency = GeneratedColumn<String>(
+    'report_currency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _grossConvertedMicrosMeta = const VerificationMeta('grossConvertedMicros');
+  @override
+  late final GeneratedColumn<int> grossConvertedMicros = GeneratedColumn<int>(
+    'gross_converted_micros',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _proceedsConvertedMicrosMeta = const VerificationMeta('proceedsConvertedMicros');
+  @override
+  late final GeneratedColumn<int> proceedsConvertedMicros = GeneratedColumn<int>(
+    'proceeds_converted_micros',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    appId,
+    channel,
+    country,
+    kind,
+    currency,
+    units,
+    grossMicros,
+    proceedsMicros,
+    proceedsCurrency,
+    proceedsType,
+    reportCurrency,
+    grossConvertedMicros,
+    proceedsConvertedMicros,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'revenues';
+  @override
+  VerificationContext validateIntegrity(Insertable<RevenueRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(_currencyMeta, currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('units')) {
+      context.handle(_unitsMeta, units.isAcceptableOrUnknown(data['units']!, _unitsMeta));
+    }
+    if (data.containsKey('gross_micros')) {
+      context.handle(_grossMicrosMeta, grossMicros.isAcceptableOrUnknown(data['gross_micros']!, _grossMicrosMeta));
+    } else if (isInserting) {
+      context.missing(_grossMicrosMeta);
+    }
+    if (data.containsKey('proceeds_micros')) {
+      context.handle(
+        _proceedsMicrosMeta,
+        proceedsMicros.isAcceptableOrUnknown(data['proceeds_micros']!, _proceedsMicrosMeta),
+      );
+    }
+    if (data.containsKey('proceeds_currency')) {
+      context.handle(
+        _proceedsCurrencyMeta,
+        proceedsCurrency.isAcceptableOrUnknown(data['proceeds_currency']!, _proceedsCurrencyMeta),
+      );
+    }
+    if (data.containsKey('report_currency')) {
+      context.handle(
+        _reportCurrencyMeta,
+        reportCurrency.isAcceptableOrUnknown(data['report_currency']!, _reportCurrencyMeta),
+      );
+    }
+    if (data.containsKey('gross_converted_micros')) {
+      context.handle(
+        _grossConvertedMicrosMeta,
+        grossConvertedMicros.isAcceptableOrUnknown(data['gross_converted_micros']!, _grossConvertedMicrosMeta),
+      );
+    }
+    if (data.containsKey('proceeds_converted_micros')) {
+      context.handle(
+        _proceedsConvertedMicrosMeta,
+        proceedsConvertedMicros.isAcceptableOrUnknown(data['proceeds_converted_micros']!, _proceedsConvertedMicrosMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, channel, day, country, kind, currency};
+  @override
+  RevenueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RevenueRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      channel: $RevenuesTable.$converterchannel.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel'])!,
+      ),
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      kind: $RevenuesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ),
+      currency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}currency'])!,
+      units: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}units'])!,
+      grossMicros: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}gross_micros'])!,
+      proceedsMicros: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}proceeds_micros']),
+      proceedsCurrency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}proceeds_currency'],
+      ),
+      proceedsType: $RevenuesTable.$converterproceedsTypen.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}proceeds_type']),
+      ),
+      reportCurrency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}report_currency']),
+      grossConvertedMicros: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gross_converted_micros'],
+      ),
+      proceedsConvertedMicros: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}proceeds_converted_micros'],
+      ),
+    );
+  }
+
+  @override
+  $RevenuesTable createAlias(String alias) {
+    return $RevenuesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Channel, String, String> $converterchannel = const EnumNameConverter<Channel>(
+    Channel.values,
+  );
+  static JsonTypeConverter2<RevenueKind, String, String> $converterkind = const EnumNameConverter<RevenueKind>(
+    RevenueKind.values,
+  );
+  static JsonTypeConverter2<MetricType, String, String> $converterproceedsType = const EnumNameConverter<MetricType>(
+    MetricType.values,
+  );
+  static JsonTypeConverter2<MetricType?, String?, String?> $converterproceedsTypen = JsonTypeConverter2.asNullable(
+    $converterproceedsType,
+  );
+}
+
+class RevenueRow extends DataClass implements Insertable<RevenueRow> {
+  final String day;
+  final String appId;
+  final Channel channel;
+  final String country;
+  final RevenueKind kind;
+
+  /// Currency the customer paid in.
+  final String currency;
+  final int units;
+
+  /// What customers paid, in [currency].
+  final int grossMicros;
+
+  /// What the developer receives after store fees, in [proceedsCurrency].
+  final int? proceedsMicros;
+  final String? proceedsCurrency;
+
+  /// Whether [proceedsMicros] is the store's figure or an estimate.
+  final MetricType? proceedsType;
+  final String? reportCurrency;
+  final int? grossConvertedMicros;
+  final int? proceedsConvertedMicros;
+  const RevenueRow({
+    required this.day,
+    required this.appId,
+    required this.channel,
+    required this.country,
+    required this.kind,
+    required this.currency,
+    required this.units,
+    required this.grossMicros,
+    this.proceedsMicros,
+    this.proceedsCurrency,
+    this.proceedsType,
+    this.reportCurrency,
+    this.grossConvertedMicros,
+    this.proceedsConvertedMicros,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    {
+      map['channel'] = Variable<String>($RevenuesTable.$converterchannel.toSql(channel));
+    }
+    map['country'] = Variable<String>(country);
+    {
+      map['kind'] = Variable<String>($RevenuesTable.$converterkind.toSql(kind));
+    }
+    map['currency'] = Variable<String>(currency);
+    map['units'] = Variable<int>(units);
+    map['gross_micros'] = Variable<int>(grossMicros);
+    if (!nullToAbsent || proceedsMicros != null) {
+      map['proceeds_micros'] = Variable<int>(proceedsMicros);
+    }
+    if (!nullToAbsent || proceedsCurrency != null) {
+      map['proceeds_currency'] = Variable<String>(proceedsCurrency);
+    }
+    if (!nullToAbsent || proceedsType != null) {
+      map['proceeds_type'] = Variable<String>($RevenuesTable.$converterproceedsTypen.toSql(proceedsType));
+    }
+    if (!nullToAbsent || reportCurrency != null) {
+      map['report_currency'] = Variable<String>(reportCurrency);
+    }
+    if (!nullToAbsent || grossConvertedMicros != null) {
+      map['gross_converted_micros'] = Variable<int>(grossConvertedMicros);
+    }
+    if (!nullToAbsent || proceedsConvertedMicros != null) {
+      map['proceeds_converted_micros'] = Variable<int>(proceedsConvertedMicros);
+    }
+    return map;
+  }
+
+  RevenuesCompanion toCompanion(bool nullToAbsent) {
+    return RevenuesCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      channel: Value(channel),
+      country: Value(country),
+      kind: Value(kind),
+      currency: Value(currency),
+      units: Value(units),
+      grossMicros: Value(grossMicros),
+      proceedsMicros: proceedsMicros == null && nullToAbsent ? const Value.absent() : Value(proceedsMicros),
+      proceedsCurrency: proceedsCurrency == null && nullToAbsent ? const Value.absent() : Value(proceedsCurrency),
+      proceedsType: proceedsType == null && nullToAbsent ? const Value.absent() : Value(proceedsType),
+      reportCurrency: reportCurrency == null && nullToAbsent ? const Value.absent() : Value(reportCurrency),
+      grossConvertedMicros: grossConvertedMicros == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grossConvertedMicros),
+      proceedsConvertedMicros: proceedsConvertedMicros == null && nullToAbsent
+          ? const Value.absent()
+          : Value(proceedsConvertedMicros),
+    );
+  }
+
+  factory RevenueRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RevenueRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      channel: $RevenuesTable.$converterchannel.fromJson(serializer.fromJson<String>(json['channel'])),
+      country: serializer.fromJson<String>(json['country']),
+      kind: $RevenuesTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
+      currency: serializer.fromJson<String>(json['currency']),
+      units: serializer.fromJson<int>(json['units']),
+      grossMicros: serializer.fromJson<int>(json['grossMicros']),
+      proceedsMicros: serializer.fromJson<int?>(json['proceedsMicros']),
+      proceedsCurrency: serializer.fromJson<String?>(json['proceedsCurrency']),
+      proceedsType: $RevenuesTable.$converterproceedsTypen.fromJson(serializer.fromJson<String?>(json['proceedsType'])),
+      reportCurrency: serializer.fromJson<String?>(json['reportCurrency']),
+      grossConvertedMicros: serializer.fromJson<int?>(json['grossConvertedMicros']),
+      proceedsConvertedMicros: serializer.fromJson<int?>(json['proceedsConvertedMicros']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'channel': serializer.toJson<String>($RevenuesTable.$converterchannel.toJson(channel)),
+      'country': serializer.toJson<String>(country),
+      'kind': serializer.toJson<String>($RevenuesTable.$converterkind.toJson(kind)),
+      'currency': serializer.toJson<String>(currency),
+      'units': serializer.toJson<int>(units),
+      'grossMicros': serializer.toJson<int>(grossMicros),
+      'proceedsMicros': serializer.toJson<int?>(proceedsMicros),
+      'proceedsCurrency': serializer.toJson<String?>(proceedsCurrency),
+      'proceedsType': serializer.toJson<String?>($RevenuesTable.$converterproceedsTypen.toJson(proceedsType)),
+      'reportCurrency': serializer.toJson<String?>(reportCurrency),
+      'grossConvertedMicros': serializer.toJson<int?>(grossConvertedMicros),
+      'proceedsConvertedMicros': serializer.toJson<int?>(proceedsConvertedMicros),
+    };
+  }
+
+  RevenueRow copyWith({
+    String? day,
+    String? appId,
+    Channel? channel,
+    String? country,
+    RevenueKind? kind,
+    String? currency,
+    int? units,
+    int? grossMicros,
+    Value<int?> proceedsMicros = const Value.absent(),
+    Value<String?> proceedsCurrency = const Value.absent(),
+    Value<MetricType?> proceedsType = const Value.absent(),
+    Value<String?> reportCurrency = const Value.absent(),
+    Value<int?> grossConvertedMicros = const Value.absent(),
+    Value<int?> proceedsConvertedMicros = const Value.absent(),
+  }) => RevenueRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    channel: channel ?? this.channel,
+    country: country ?? this.country,
+    kind: kind ?? this.kind,
+    currency: currency ?? this.currency,
+    units: units ?? this.units,
+    grossMicros: grossMicros ?? this.grossMicros,
+    proceedsMicros: proceedsMicros.present ? proceedsMicros.value : this.proceedsMicros,
+    proceedsCurrency: proceedsCurrency.present ? proceedsCurrency.value : this.proceedsCurrency,
+    proceedsType: proceedsType.present ? proceedsType.value : this.proceedsType,
+    reportCurrency: reportCurrency.present ? reportCurrency.value : this.reportCurrency,
+    grossConvertedMicros: grossConvertedMicros.present ? grossConvertedMicros.value : this.grossConvertedMicros,
+    proceedsConvertedMicros: proceedsConvertedMicros.present
+        ? proceedsConvertedMicros.value
+        : this.proceedsConvertedMicros,
+  );
+  RevenueRow copyWithCompanion(RevenuesCompanion data) {
+    return RevenueRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      country: data.country.present ? data.country.value : this.country,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      units: data.units.present ? data.units.value : this.units,
+      grossMicros: data.grossMicros.present ? data.grossMicros.value : this.grossMicros,
+      proceedsMicros: data.proceedsMicros.present ? data.proceedsMicros.value : this.proceedsMicros,
+      proceedsCurrency: data.proceedsCurrency.present ? data.proceedsCurrency.value : this.proceedsCurrency,
+      proceedsType: data.proceedsType.present ? data.proceedsType.value : this.proceedsType,
+      reportCurrency: data.reportCurrency.present ? data.reportCurrency.value : this.reportCurrency,
+      grossConvertedMicros: data.grossConvertedMicros.present
+          ? data.grossConvertedMicros.value
+          : this.grossConvertedMicros,
+      proceedsConvertedMicros: data.proceedsConvertedMicros.present
+          ? data.proceedsConvertedMicros.value
+          : this.proceedsConvertedMicros,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RevenueRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('country: $country, ')
+          ..write('kind: $kind, ')
+          ..write('currency: $currency, ')
+          ..write('units: $units, ')
+          ..write('grossMicros: $grossMicros, ')
+          ..write('proceedsMicros: $proceedsMicros, ')
+          ..write('proceedsCurrency: $proceedsCurrency, ')
+          ..write('proceedsType: $proceedsType, ')
+          ..write('reportCurrency: $reportCurrency, ')
+          ..write('grossConvertedMicros: $grossConvertedMicros, ')
+          ..write('proceedsConvertedMicros: $proceedsConvertedMicros')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    day,
+    appId,
+    channel,
+    country,
+    kind,
+    currency,
+    units,
+    grossMicros,
+    proceedsMicros,
+    proceedsCurrency,
+    proceedsType,
+    reportCurrency,
+    grossConvertedMicros,
+    proceedsConvertedMicros,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RevenueRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.channel == this.channel &&
+          other.country == this.country &&
+          other.kind == this.kind &&
+          other.currency == this.currency &&
+          other.units == this.units &&
+          other.grossMicros == this.grossMicros &&
+          other.proceedsMicros == this.proceedsMicros &&
+          other.proceedsCurrency == this.proceedsCurrency &&
+          other.proceedsType == this.proceedsType &&
+          other.reportCurrency == this.reportCurrency &&
+          other.grossConvertedMicros == this.grossConvertedMicros &&
+          other.proceedsConvertedMicros == this.proceedsConvertedMicros);
+}
+
+class RevenuesCompanion extends UpdateCompanion<RevenueRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<Channel> channel;
+  final Value<String> country;
+  final Value<RevenueKind> kind;
+  final Value<String> currency;
+  final Value<int> units;
+  final Value<int> grossMicros;
+  final Value<int?> proceedsMicros;
+  final Value<String?> proceedsCurrency;
+  final Value<MetricType?> proceedsType;
+  final Value<String?> reportCurrency;
+  final Value<int?> grossConvertedMicros;
+  final Value<int?> proceedsConvertedMicros;
+  final Value<int> rowid;
+  const RevenuesCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.country = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.units = const Value.absent(),
+    this.grossMicros = const Value.absent(),
+    this.proceedsMicros = const Value.absent(),
+    this.proceedsCurrency = const Value.absent(),
+    this.proceedsType = const Value.absent(),
+    this.reportCurrency = const Value.absent(),
+    this.grossConvertedMicros = const Value.absent(),
+    this.proceedsConvertedMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RevenuesCompanion.insert({
+    required String day,
+    required String appId,
+    required Channel channel,
+    required String country,
+    required RevenueKind kind,
+    required String currency,
+    this.units = const Value.absent(),
+    required int grossMicros,
+    this.proceedsMicros = const Value.absent(),
+    this.proceedsCurrency = const Value.absent(),
+    this.proceedsType = const Value.absent(),
+    this.reportCurrency = const Value.absent(),
+    this.grossConvertedMicros = const Value.absent(),
+    this.proceedsConvertedMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       channel = Value(channel),
+       country = Value(country),
+       kind = Value(kind),
+       currency = Value(currency),
+       grossMicros = Value(grossMicros);
+  static Insertable<RevenueRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? channel,
+    Expression<String>? country,
+    Expression<String>? kind,
+    Expression<String>? currency,
+    Expression<int>? units,
+    Expression<int>? grossMicros,
+    Expression<int>? proceedsMicros,
+    Expression<String>? proceedsCurrency,
+    Expression<String>? proceedsType,
+    Expression<String>? reportCurrency,
+    Expression<int>? grossConvertedMicros,
+    Expression<int>? proceedsConvertedMicros,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (channel != null) 'channel': channel,
+      if (country != null) 'country': country,
+      if (kind != null) 'kind': kind,
+      if (currency != null) 'currency': currency,
+      if (units != null) 'units': units,
+      if (grossMicros != null) 'gross_micros': grossMicros,
+      if (proceedsMicros != null) 'proceeds_micros': proceedsMicros,
+      if (proceedsCurrency != null) 'proceeds_currency': proceedsCurrency,
+      if (proceedsType != null) 'proceeds_type': proceedsType,
+      if (reportCurrency != null) 'report_currency': reportCurrency,
+      if (grossConvertedMicros != null) 'gross_converted_micros': grossConvertedMicros,
+      if (proceedsConvertedMicros != null) 'proceeds_converted_micros': proceedsConvertedMicros,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RevenuesCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<Channel>? channel,
+    Value<String>? country,
+    Value<RevenueKind>? kind,
+    Value<String>? currency,
+    Value<int>? units,
+    Value<int>? grossMicros,
+    Value<int?>? proceedsMicros,
+    Value<String?>? proceedsCurrency,
+    Value<MetricType?>? proceedsType,
+    Value<String?>? reportCurrency,
+    Value<int?>? grossConvertedMicros,
+    Value<int?>? proceedsConvertedMicros,
+    Value<int>? rowid,
+  }) {
+    return RevenuesCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      channel: channel ?? this.channel,
+      country: country ?? this.country,
+      kind: kind ?? this.kind,
+      currency: currency ?? this.currency,
+      units: units ?? this.units,
+      grossMicros: grossMicros ?? this.grossMicros,
+      proceedsMicros: proceedsMicros ?? this.proceedsMicros,
+      proceedsCurrency: proceedsCurrency ?? this.proceedsCurrency,
+      proceedsType: proceedsType ?? this.proceedsType,
+      reportCurrency: reportCurrency ?? this.reportCurrency,
+      grossConvertedMicros: grossConvertedMicros ?? this.grossConvertedMicros,
+      proceedsConvertedMicros: proceedsConvertedMicros ?? this.proceedsConvertedMicros,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>($RevenuesTable.$converterchannel.toSql(channel.value));
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>($RevenuesTable.$converterkind.toSql(kind.value));
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (units.present) {
+      map['units'] = Variable<int>(units.value);
+    }
+    if (grossMicros.present) {
+      map['gross_micros'] = Variable<int>(grossMicros.value);
+    }
+    if (proceedsMicros.present) {
+      map['proceeds_micros'] = Variable<int>(proceedsMicros.value);
+    }
+    if (proceedsCurrency.present) {
+      map['proceeds_currency'] = Variable<String>(proceedsCurrency.value);
+    }
+    if (proceedsType.present) {
+      map['proceeds_type'] = Variable<String>($RevenuesTable.$converterproceedsTypen.toSql(proceedsType.value));
+    }
+    if (reportCurrency.present) {
+      map['report_currency'] = Variable<String>(reportCurrency.value);
+    }
+    if (grossConvertedMicros.present) {
+      map['gross_converted_micros'] = Variable<int>(grossConvertedMicros.value);
+    }
+    if (proceedsConvertedMicros.present) {
+      map['proceeds_converted_micros'] = Variable<int>(proceedsConvertedMicros.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RevenuesCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('country: $country, ')
+          ..write('kind: $kind, ')
+          ..write('currency: $currency, ')
+          ..write('units: $units, ')
+          ..write('grossMicros: $grossMicros, ')
+          ..write('proceedsMicros: $proceedsMicros, ')
+          ..write('proceedsCurrency: $proceedsCurrency, ')
+          ..write('proceedsType: $proceedsType, ')
+          ..write('reportCurrency: $reportCurrency, ')
+          ..write('grossConvertedMicros: $grossConvertedMicros, ')
+          ..write('proceedsConvertedMicros: $proceedsConvertedMicros, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AdRevenuesTable extends AdRevenues with TableInfo<$AdRevenuesTable, AdRevenueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AdRevenuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 2, maxTextLength: 2),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _earningsMicrosMeta = const VerificationMeta('earningsMicros');
+  @override
+  late final GeneratedColumn<int> earningsMicros = GeneratedColumn<int>(
+    'earnings_micros',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 3, maxTextLength: 3),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _impressionsMeta = const VerificationMeta('impressions');
+  @override
+  late final GeneratedColumn<int> impressions = GeneratedColumn<int>(
+    'impressions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _reportCurrencyMeta = const VerificationMeta('reportCurrency');
+  @override
+  late final GeneratedColumn<String> reportCurrency = GeneratedColumn<String>(
+    'report_currency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _earningsConvertedMicrosMeta = const VerificationMeta('earningsConvertedMicros');
+  @override
+  late final GeneratedColumn<int> earningsConvertedMicros = GeneratedColumn<int>(
+    'earnings_converted_micros',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    appId,
+    country,
+    earningsMicros,
+    currency,
+    impressions,
+    reportCurrency,
+    earningsConvertedMicros,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ad_revenues';
+  @override
+  VerificationContext validateIntegrity(Insertable<AdRevenueRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('earnings_micros')) {
+      context.handle(
+        _earningsMicrosMeta,
+        earningsMicros.isAcceptableOrUnknown(data['earnings_micros']!, _earningsMicrosMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_earningsMicrosMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(_currencyMeta, currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('impressions')) {
+      context.handle(_impressionsMeta, impressions.isAcceptableOrUnknown(data['impressions']!, _impressionsMeta));
+    }
+    if (data.containsKey('report_currency')) {
+      context.handle(
+        _reportCurrencyMeta,
+        reportCurrency.isAcceptableOrUnknown(data['report_currency']!, _reportCurrencyMeta),
+      );
+    }
+    if (data.containsKey('earnings_converted_micros')) {
+      context.handle(
+        _earningsConvertedMicrosMeta,
+        earningsConvertedMicros.isAcceptableOrUnknown(data['earnings_converted_micros']!, _earningsConvertedMicrosMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, day, country};
+  @override
+  AdRevenueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AdRevenueRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      earningsMicros: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}earnings_micros'])!,
+      currency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}currency'])!,
+      impressions: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}impressions'])!,
+      reportCurrency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}report_currency']),
+      earningsConvertedMicros: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}earnings_converted_micros'],
+      ),
+    );
+  }
+
+  @override
+  $AdRevenuesTable createAlias(String alias) {
+    return $AdRevenuesTable(attachedDatabase, alias);
+  }
+}
+
+class AdRevenueRow extends DataClass implements Insertable<AdRevenueRow> {
+  final String day;
+  final String appId;
+  final String country;
+  final int earningsMicros;
+  final String currency;
+  final int impressions;
+  final String? reportCurrency;
+  final int? earningsConvertedMicros;
+  const AdRevenueRow({
+    required this.day,
+    required this.appId,
+    required this.country,
+    required this.earningsMicros,
+    required this.currency,
+    required this.impressions,
+    this.reportCurrency,
+    this.earningsConvertedMicros,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    map['country'] = Variable<String>(country);
+    map['earnings_micros'] = Variable<int>(earningsMicros);
+    map['currency'] = Variable<String>(currency);
+    map['impressions'] = Variable<int>(impressions);
+    if (!nullToAbsent || reportCurrency != null) {
+      map['report_currency'] = Variable<String>(reportCurrency);
+    }
+    if (!nullToAbsent || earningsConvertedMicros != null) {
+      map['earnings_converted_micros'] = Variable<int>(earningsConvertedMicros);
+    }
+    return map;
+  }
+
+  AdRevenuesCompanion toCompanion(bool nullToAbsent) {
+    return AdRevenuesCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      country: Value(country),
+      earningsMicros: Value(earningsMicros),
+      currency: Value(currency),
+      impressions: Value(impressions),
+      reportCurrency: reportCurrency == null && nullToAbsent ? const Value.absent() : Value(reportCurrency),
+      earningsConvertedMicros: earningsConvertedMicros == null && nullToAbsent
+          ? const Value.absent()
+          : Value(earningsConvertedMicros),
+    );
+  }
+
+  factory AdRevenueRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AdRevenueRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      country: serializer.fromJson<String>(json['country']),
+      earningsMicros: serializer.fromJson<int>(json['earningsMicros']),
+      currency: serializer.fromJson<String>(json['currency']),
+      impressions: serializer.fromJson<int>(json['impressions']),
+      reportCurrency: serializer.fromJson<String?>(json['reportCurrency']),
+      earningsConvertedMicros: serializer.fromJson<int?>(json['earningsConvertedMicros']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'country': serializer.toJson<String>(country),
+      'earningsMicros': serializer.toJson<int>(earningsMicros),
+      'currency': serializer.toJson<String>(currency),
+      'impressions': serializer.toJson<int>(impressions),
+      'reportCurrency': serializer.toJson<String?>(reportCurrency),
+      'earningsConvertedMicros': serializer.toJson<int?>(earningsConvertedMicros),
+    };
+  }
+
+  AdRevenueRow copyWith({
+    String? day,
+    String? appId,
+    String? country,
+    int? earningsMicros,
+    String? currency,
+    int? impressions,
+    Value<String?> reportCurrency = const Value.absent(),
+    Value<int?> earningsConvertedMicros = const Value.absent(),
+  }) => AdRevenueRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    country: country ?? this.country,
+    earningsMicros: earningsMicros ?? this.earningsMicros,
+    currency: currency ?? this.currency,
+    impressions: impressions ?? this.impressions,
+    reportCurrency: reportCurrency.present ? reportCurrency.value : this.reportCurrency,
+    earningsConvertedMicros: earningsConvertedMicros.present
+        ? earningsConvertedMicros.value
+        : this.earningsConvertedMicros,
+  );
+  AdRevenueRow copyWithCompanion(AdRevenuesCompanion data) {
+    return AdRevenueRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      country: data.country.present ? data.country.value : this.country,
+      earningsMicros: data.earningsMicros.present ? data.earningsMicros.value : this.earningsMicros,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      impressions: data.impressions.present ? data.impressions.value : this.impressions,
+      reportCurrency: data.reportCurrency.present ? data.reportCurrency.value : this.reportCurrency,
+      earningsConvertedMicros: data.earningsConvertedMicros.present
+          ? data.earningsConvertedMicros.value
+          : this.earningsConvertedMicros,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdRevenueRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('country: $country, ')
+          ..write('earningsMicros: $earningsMicros, ')
+          ..write('currency: $currency, ')
+          ..write('impressions: $impressions, ')
+          ..write('reportCurrency: $reportCurrency, ')
+          ..write('earningsConvertedMicros: $earningsConvertedMicros')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(day, appId, country, earningsMicros, currency, impressions, reportCurrency, earningsConvertedMicros);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AdRevenueRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.country == this.country &&
+          other.earningsMicros == this.earningsMicros &&
+          other.currency == this.currency &&
+          other.impressions == this.impressions &&
+          other.reportCurrency == this.reportCurrency &&
+          other.earningsConvertedMicros == this.earningsConvertedMicros);
+}
+
+class AdRevenuesCompanion extends UpdateCompanion<AdRevenueRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<String> country;
+  final Value<int> earningsMicros;
+  final Value<String> currency;
+  final Value<int> impressions;
+  final Value<String?> reportCurrency;
+  final Value<int?> earningsConvertedMicros;
+  final Value<int> rowid;
+  const AdRevenuesCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.country = const Value.absent(),
+    this.earningsMicros = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.impressions = const Value.absent(),
+    this.reportCurrency = const Value.absent(),
+    this.earningsConvertedMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AdRevenuesCompanion.insert({
+    required String day,
+    required String appId,
+    required String country,
+    required int earningsMicros,
+    required String currency,
+    this.impressions = const Value.absent(),
+    this.reportCurrency = const Value.absent(),
+    this.earningsConvertedMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       country = Value(country),
+       earningsMicros = Value(earningsMicros),
+       currency = Value(currency);
+  static Insertable<AdRevenueRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? country,
+    Expression<int>? earningsMicros,
+    Expression<String>? currency,
+    Expression<int>? impressions,
+    Expression<String>? reportCurrency,
+    Expression<int>? earningsConvertedMicros,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (country != null) 'country': country,
+      if (earningsMicros != null) 'earnings_micros': earningsMicros,
+      if (currency != null) 'currency': currency,
+      if (impressions != null) 'impressions': impressions,
+      if (reportCurrency != null) 'report_currency': reportCurrency,
+      if (earningsConvertedMicros != null) 'earnings_converted_micros': earningsConvertedMicros,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AdRevenuesCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<String>? country,
+    Value<int>? earningsMicros,
+    Value<String>? currency,
+    Value<int>? impressions,
+    Value<String?>? reportCurrency,
+    Value<int?>? earningsConvertedMicros,
+    Value<int>? rowid,
+  }) {
+    return AdRevenuesCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      country: country ?? this.country,
+      earningsMicros: earningsMicros ?? this.earningsMicros,
+      currency: currency ?? this.currency,
+      impressions: impressions ?? this.impressions,
+      reportCurrency: reportCurrency ?? this.reportCurrency,
+      earningsConvertedMicros: earningsConvertedMicros ?? this.earningsConvertedMicros,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (earningsMicros.present) {
+      map['earnings_micros'] = Variable<int>(earningsMicros.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (impressions.present) {
+      map['impressions'] = Variable<int>(impressions.value);
+    }
+    if (reportCurrency.present) {
+      map['report_currency'] = Variable<String>(reportCurrency.value);
+    }
+    if (earningsConvertedMicros.present) {
+      map['earnings_converted_micros'] = Variable<int>(earningsConvertedMicros.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdRevenuesCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('country: $country, ')
+          ..write('earningsMicros: $earningsMicros, ')
+          ..write('currency: $currency, ')
+          ..write('impressions: $impressions, ')
+          ..write('reportCurrency: $reportCurrency, ')
+          ..write('earningsConvertedMicros: $earningsConvertedMicros, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SubscriptionMetricsTable extends SubscriptionMetrics
+    with TableInfo<$SubscriptionMetricsTable, SubscriptionMetricRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SubscriptionMetricsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Channel, String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Channel>($SubscriptionMetricsTable.$converterchannel);
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 2, maxTextLength: 2),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activePaidMeta = const VerificationMeta('activePaid');
+  @override
+  late final GeneratedColumn<int> activePaid = GeneratedColumn<int>(
+    'active_paid',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeTrialMeta = const VerificationMeta('activeTrial');
+  @override
+  late final GeneratedColumn<int> activeTrial = GeneratedColumn<int>(
+    'active_trial',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newPaidMeta = const VerificationMeta('newPaid');
+  @override
+  late final GeneratedColumn<int> newPaid = GeneratedColumn<int>(
+    'new_paid',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newTrialMeta = const VerificationMeta('newTrial');
+  @override
+  late final GeneratedColumn<int> newTrial = GeneratedColumn<int>(
+    'new_trial',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trialConvertedMeta = const VerificationMeta('trialConverted');
+  @override
+  late final GeneratedColumn<int> trialConverted = GeneratedColumn<int>(
+    'trial_converted',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cancelledMeta = const VerificationMeta('cancelled');
+  @override
+  late final GeneratedColumn<int> cancelled = GeneratedColumn<int>(
+    'cancelled',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    appId,
+    channel,
+    country,
+    activePaid,
+    activeTrial,
+    newPaid,
+    newTrial,
+    trialConverted,
+    cancelled,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'subscription_metrics';
+  @override
+  VerificationContext validateIntegrity(Insertable<SubscriptionMetricRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('active_paid')) {
+      context.handle(_activePaidMeta, activePaid.isAcceptableOrUnknown(data['active_paid']!, _activePaidMeta));
+    }
+    if (data.containsKey('active_trial')) {
+      context.handle(_activeTrialMeta, activeTrial.isAcceptableOrUnknown(data['active_trial']!, _activeTrialMeta));
+    }
+    if (data.containsKey('new_paid')) {
+      context.handle(_newPaidMeta, newPaid.isAcceptableOrUnknown(data['new_paid']!, _newPaidMeta));
+    }
+    if (data.containsKey('new_trial')) {
+      context.handle(_newTrialMeta, newTrial.isAcceptableOrUnknown(data['new_trial']!, _newTrialMeta));
+    }
+    if (data.containsKey('trial_converted')) {
+      context.handle(
+        _trialConvertedMeta,
+        trialConverted.isAcceptableOrUnknown(data['trial_converted']!, _trialConvertedMeta),
+      );
+    }
+    if (data.containsKey('cancelled')) {
+      context.handle(_cancelledMeta, cancelled.isAcceptableOrUnknown(data['cancelled']!, _cancelledMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, channel, day, country};
+  @override
+  SubscriptionMetricRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SubscriptionMetricRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      channel: $SubscriptionMetricsTable.$converterchannel.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel'])!,
+      ),
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      activePaid: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}active_paid']),
+      activeTrial: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}active_trial']),
+      newPaid: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}new_paid']),
+      newTrial: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}new_trial']),
+      trialConverted: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}trial_converted']),
+      cancelled: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}cancelled']),
+    );
+  }
+
+  @override
+  $SubscriptionMetricsTable createAlias(String alias) {
+    return $SubscriptionMetricsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Channel, String, String> $converterchannel = const EnumNameConverter<Channel>(
+    Channel.values,
+  );
+}
+
+class SubscriptionMetricRow extends DataClass implements Insertable<SubscriptionMetricRow> {
+  final String day;
+  final String appId;
+  final Channel channel;
+  final String country;
+  final int? activePaid;
+  final int? activeTrial;
+  final int? newPaid;
+  final int? newTrial;
+  final int? trialConverted;
+  final int? cancelled;
+  const SubscriptionMetricRow({
+    required this.day,
+    required this.appId,
+    required this.channel,
+    required this.country,
+    this.activePaid,
+    this.activeTrial,
+    this.newPaid,
+    this.newTrial,
+    this.trialConverted,
+    this.cancelled,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    {
+      map['channel'] = Variable<String>($SubscriptionMetricsTable.$converterchannel.toSql(channel));
+    }
+    map['country'] = Variable<String>(country);
+    if (!nullToAbsent || activePaid != null) {
+      map['active_paid'] = Variable<int>(activePaid);
+    }
+    if (!nullToAbsent || activeTrial != null) {
+      map['active_trial'] = Variable<int>(activeTrial);
+    }
+    if (!nullToAbsent || newPaid != null) {
+      map['new_paid'] = Variable<int>(newPaid);
+    }
+    if (!nullToAbsent || newTrial != null) {
+      map['new_trial'] = Variable<int>(newTrial);
+    }
+    if (!nullToAbsent || trialConverted != null) {
+      map['trial_converted'] = Variable<int>(trialConverted);
+    }
+    if (!nullToAbsent || cancelled != null) {
+      map['cancelled'] = Variable<int>(cancelled);
+    }
+    return map;
+  }
+
+  SubscriptionMetricsCompanion toCompanion(bool nullToAbsent) {
+    return SubscriptionMetricsCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      channel: Value(channel),
+      country: Value(country),
+      activePaid: activePaid == null && nullToAbsent ? const Value.absent() : Value(activePaid),
+      activeTrial: activeTrial == null && nullToAbsent ? const Value.absent() : Value(activeTrial),
+      newPaid: newPaid == null && nullToAbsent ? const Value.absent() : Value(newPaid),
+      newTrial: newTrial == null && nullToAbsent ? const Value.absent() : Value(newTrial),
+      trialConverted: trialConverted == null && nullToAbsent ? const Value.absent() : Value(trialConverted),
+      cancelled: cancelled == null && nullToAbsent ? const Value.absent() : Value(cancelled),
+    );
+  }
+
+  factory SubscriptionMetricRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SubscriptionMetricRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      channel: $SubscriptionMetricsTable.$converterchannel.fromJson(serializer.fromJson<String>(json['channel'])),
+      country: serializer.fromJson<String>(json['country']),
+      activePaid: serializer.fromJson<int?>(json['activePaid']),
+      activeTrial: serializer.fromJson<int?>(json['activeTrial']),
+      newPaid: serializer.fromJson<int?>(json['newPaid']),
+      newTrial: serializer.fromJson<int?>(json['newTrial']),
+      trialConverted: serializer.fromJson<int?>(json['trialConverted']),
+      cancelled: serializer.fromJson<int?>(json['cancelled']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'channel': serializer.toJson<String>($SubscriptionMetricsTable.$converterchannel.toJson(channel)),
+      'country': serializer.toJson<String>(country),
+      'activePaid': serializer.toJson<int?>(activePaid),
+      'activeTrial': serializer.toJson<int?>(activeTrial),
+      'newPaid': serializer.toJson<int?>(newPaid),
+      'newTrial': serializer.toJson<int?>(newTrial),
+      'trialConverted': serializer.toJson<int?>(trialConverted),
+      'cancelled': serializer.toJson<int?>(cancelled),
+    };
+  }
+
+  SubscriptionMetricRow copyWith({
+    String? day,
+    String? appId,
+    Channel? channel,
+    String? country,
+    Value<int?> activePaid = const Value.absent(),
+    Value<int?> activeTrial = const Value.absent(),
+    Value<int?> newPaid = const Value.absent(),
+    Value<int?> newTrial = const Value.absent(),
+    Value<int?> trialConverted = const Value.absent(),
+    Value<int?> cancelled = const Value.absent(),
+  }) => SubscriptionMetricRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    channel: channel ?? this.channel,
+    country: country ?? this.country,
+    activePaid: activePaid.present ? activePaid.value : this.activePaid,
+    activeTrial: activeTrial.present ? activeTrial.value : this.activeTrial,
+    newPaid: newPaid.present ? newPaid.value : this.newPaid,
+    newTrial: newTrial.present ? newTrial.value : this.newTrial,
+    trialConverted: trialConverted.present ? trialConverted.value : this.trialConverted,
+    cancelled: cancelled.present ? cancelled.value : this.cancelled,
+  );
+  SubscriptionMetricRow copyWithCompanion(SubscriptionMetricsCompanion data) {
+    return SubscriptionMetricRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      country: data.country.present ? data.country.value : this.country,
+      activePaid: data.activePaid.present ? data.activePaid.value : this.activePaid,
+      activeTrial: data.activeTrial.present ? data.activeTrial.value : this.activeTrial,
+      newPaid: data.newPaid.present ? data.newPaid.value : this.newPaid,
+      newTrial: data.newTrial.present ? data.newTrial.value : this.newTrial,
+      trialConverted: data.trialConverted.present ? data.trialConverted.value : this.trialConverted,
+      cancelled: data.cancelled.present ? data.cancelled.value : this.cancelled,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubscriptionMetricRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('country: $country, ')
+          ..write('activePaid: $activePaid, ')
+          ..write('activeTrial: $activeTrial, ')
+          ..write('newPaid: $newPaid, ')
+          ..write('newTrial: $newTrial, ')
+          ..write('trialConverted: $trialConverted, ')
+          ..write('cancelled: $cancelled')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(day, appId, channel, country, activePaid, activeTrial, newPaid, newTrial, trialConverted, cancelled);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SubscriptionMetricRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.channel == this.channel &&
+          other.country == this.country &&
+          other.activePaid == this.activePaid &&
+          other.activeTrial == this.activeTrial &&
+          other.newPaid == this.newPaid &&
+          other.newTrial == this.newTrial &&
+          other.trialConverted == this.trialConverted &&
+          other.cancelled == this.cancelled);
+}
+
+class SubscriptionMetricsCompanion extends UpdateCompanion<SubscriptionMetricRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<Channel> channel;
+  final Value<String> country;
+  final Value<int?> activePaid;
+  final Value<int?> activeTrial;
+  final Value<int?> newPaid;
+  final Value<int?> newTrial;
+  final Value<int?> trialConverted;
+  final Value<int?> cancelled;
+  final Value<int> rowid;
+  const SubscriptionMetricsCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.country = const Value.absent(),
+    this.activePaid = const Value.absent(),
+    this.activeTrial = const Value.absent(),
+    this.newPaid = const Value.absent(),
+    this.newTrial = const Value.absent(),
+    this.trialConverted = const Value.absent(),
+    this.cancelled = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SubscriptionMetricsCompanion.insert({
+    required String day,
+    required String appId,
+    required Channel channel,
+    required String country,
+    this.activePaid = const Value.absent(),
+    this.activeTrial = const Value.absent(),
+    this.newPaid = const Value.absent(),
+    this.newTrial = const Value.absent(),
+    this.trialConverted = const Value.absent(),
+    this.cancelled = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       channel = Value(channel),
+       country = Value(country);
+  static Insertable<SubscriptionMetricRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? channel,
+    Expression<String>? country,
+    Expression<int>? activePaid,
+    Expression<int>? activeTrial,
+    Expression<int>? newPaid,
+    Expression<int>? newTrial,
+    Expression<int>? trialConverted,
+    Expression<int>? cancelled,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (channel != null) 'channel': channel,
+      if (country != null) 'country': country,
+      if (activePaid != null) 'active_paid': activePaid,
+      if (activeTrial != null) 'active_trial': activeTrial,
+      if (newPaid != null) 'new_paid': newPaid,
+      if (newTrial != null) 'new_trial': newTrial,
+      if (trialConverted != null) 'trial_converted': trialConverted,
+      if (cancelled != null) 'cancelled': cancelled,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SubscriptionMetricsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<Channel>? channel,
+    Value<String>? country,
+    Value<int?>? activePaid,
+    Value<int?>? activeTrial,
+    Value<int?>? newPaid,
+    Value<int?>? newTrial,
+    Value<int?>? trialConverted,
+    Value<int?>? cancelled,
+    Value<int>? rowid,
+  }) {
+    return SubscriptionMetricsCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      channel: channel ?? this.channel,
+      country: country ?? this.country,
+      activePaid: activePaid ?? this.activePaid,
+      activeTrial: activeTrial ?? this.activeTrial,
+      newPaid: newPaid ?? this.newPaid,
+      newTrial: newTrial ?? this.newTrial,
+      trialConverted: trialConverted ?? this.trialConverted,
+      cancelled: cancelled ?? this.cancelled,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>($SubscriptionMetricsTable.$converterchannel.toSql(channel.value));
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (activePaid.present) {
+      map['active_paid'] = Variable<int>(activePaid.value);
+    }
+    if (activeTrial.present) {
+      map['active_trial'] = Variable<int>(activeTrial.value);
+    }
+    if (newPaid.present) {
+      map['new_paid'] = Variable<int>(newPaid.value);
+    }
+    if (newTrial.present) {
+      map['new_trial'] = Variable<int>(newTrial.value);
+    }
+    if (trialConverted.present) {
+      map['trial_converted'] = Variable<int>(trialConverted.value);
+    }
+    if (cancelled.present) {
+      map['cancelled'] = Variable<int>(cancelled.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubscriptionMetricsCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('country: $country, ')
+          ..write('activePaid: $activePaid, ')
+          ..write('activeTrial: $activeTrial, ')
+          ..write('newPaid: $newPaid, ')
+          ..write('newTrial: $newTrial, ')
+          ..write('trialConverted: $trialConverted, ')
+          ..write('cancelled: $cancelled, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EngagementsTable extends Engagements with TableInfo<$EngagementsTable, EngagementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EngagementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _dauMeta = const VerificationMeta('dau');
+  @override
+  late final GeneratedColumn<int> dau = GeneratedColumn<int>(
+    'dau',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _wauMeta = const VerificationMeta('wau');
+  @override
+  late final GeneratedColumn<int> wau = GeneratedColumn<int>(
+    'wau',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mauMeta = const VerificationMeta('mau');
+  @override
+  late final GeneratedColumn<int> mau = GeneratedColumn<int>(
+    'mau',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, appId, dau, wau, mau];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'engagements';
+  @override
+  VerificationContext validateIntegrity(Insertable<EngagementRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('dau')) {
+      context.handle(_dauMeta, dau.isAcceptableOrUnknown(data['dau']!, _dauMeta));
+    }
+    if (data.containsKey('wau')) {
+      context.handle(_wauMeta, wau.isAcceptableOrUnknown(data['wau']!, _wauMeta));
+    }
+    if (data.containsKey('mau')) {
+      context.handle(_mauMeta, mau.isAcceptableOrUnknown(data['mau']!, _mauMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, day};
+  @override
+  EngagementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EngagementRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      dau: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}dau']),
+      wau: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}wau']),
+      mau: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}mau']),
+    );
+  }
+
+  @override
+  $EngagementsTable createAlias(String alias) {
+    return $EngagementsTable(attachedDatabase, alias);
+  }
+}
+
+class EngagementRow extends DataClass implements Insertable<EngagementRow> {
+  final String day;
+  final String appId;
+  final int? dau;
+  final int? wau;
+  final int? mau;
+  const EngagementRow({required this.day, required this.appId, this.dau, this.wau, this.mau});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    if (!nullToAbsent || dau != null) {
+      map['dau'] = Variable<int>(dau);
+    }
+    if (!nullToAbsent || wau != null) {
+      map['wau'] = Variable<int>(wau);
+    }
+    if (!nullToAbsent || mau != null) {
+      map['mau'] = Variable<int>(mau);
+    }
+    return map;
+  }
+
+  EngagementsCompanion toCompanion(bool nullToAbsent) {
+    return EngagementsCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      dau: dau == null && nullToAbsent ? const Value.absent() : Value(dau),
+      wau: wau == null && nullToAbsent ? const Value.absent() : Value(wau),
+      mau: mau == null && nullToAbsent ? const Value.absent() : Value(mau),
+    );
+  }
+
+  factory EngagementRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EngagementRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      dau: serializer.fromJson<int?>(json['dau']),
+      wau: serializer.fromJson<int?>(json['wau']),
+      mau: serializer.fromJson<int?>(json['mau']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'dau': serializer.toJson<int?>(dau),
+      'wau': serializer.toJson<int?>(wau),
+      'mau': serializer.toJson<int?>(mau),
+    };
+  }
+
+  EngagementRow copyWith({
+    String? day,
+    String? appId,
+    Value<int?> dau = const Value.absent(),
+    Value<int?> wau = const Value.absent(),
+    Value<int?> mau = const Value.absent(),
+  }) => EngagementRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    dau: dau.present ? dau.value : this.dau,
+    wau: wau.present ? wau.value : this.wau,
+    mau: mau.present ? mau.value : this.mau,
+  );
+  EngagementRow copyWithCompanion(EngagementsCompanion data) {
+    return EngagementRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      dau: data.dau.present ? data.dau.value : this.dau,
+      wau: data.wau.present ? data.wau.value : this.wau,
+      mau: data.mau.present ? data.mau.value : this.mau,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EngagementRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('dau: $dau, ')
+          ..write('wau: $wau, ')
+          ..write('mau: $mau')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, appId, dau, wau, mau);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EngagementRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.dau == this.dau &&
+          other.wau == this.wau &&
+          other.mau == this.mau);
+}
+
+class EngagementsCompanion extends UpdateCompanion<EngagementRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<int?> dau;
+  final Value<int?> wau;
+  final Value<int?> mau;
+  final Value<int> rowid;
+  const EngagementsCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.dau = const Value.absent(),
+    this.wau = const Value.absent(),
+    this.mau = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EngagementsCompanion.insert({
+    required String day,
+    required String appId,
+    this.dau = const Value.absent(),
+    this.wau = const Value.absent(),
+    this.mau = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId);
+  static Insertable<EngagementRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<int>? dau,
+    Expression<int>? wau,
+    Expression<int>? mau,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (dau != null) 'dau': dau,
+      if (wau != null) 'wau': wau,
+      if (mau != null) 'mau': mau,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EngagementsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<int?>? dau,
+    Value<int?>? wau,
+    Value<int?>? mau,
+    Value<int>? rowid,
+  }) {
+    return EngagementsCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      dau: dau ?? this.dau,
+      wau: wau ?? this.wau,
+      mau: mau ?? this.mau,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (dau.present) {
+      map['dau'] = Variable<int>(dau.value);
+    }
+    if (wau.present) {
+      map['wau'] = Variable<int>(wau.value);
+    }
+    if (mau.present) {
+      map['mau'] = Variable<int>(mau.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EngagementsCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('dau: $dau, ')
+          ..write('wau: $wau, ')
+          ..write('mau: $mau, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RetentionsTable extends Retentions with TableInfo<$RetentionsTable, RetentionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RetentionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _cohortDayMeta = const VerificationMeta('cohortDay');
+  @override
+  late final GeneratedColumn<String> cohortDay = GeneratedColumn<String>(
+    'cohort_day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cohortSizeMeta = const VerificationMeta('cohortSize');
+  @override
+  late final GeneratedColumn<int> cohortSize = GeneratedColumn<int>(
+    'cohort_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _day1Meta = const VerificationMeta('day1');
+  @override
+  late final GeneratedColumn<int> day1 = GeneratedColumn<int>(
+    'day1',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _day7Meta = const VerificationMeta('day7');
+  @override
+  late final GeneratedColumn<int> day7 = GeneratedColumn<int>(
+    'day7',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _day30Meta = const VerificationMeta('day30');
+  @override
+  late final GeneratedColumn<int> day30 = GeneratedColumn<int>(
+    'day30',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [appId, cohortDay, cohortSize, day1, day7, day30];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'retentions';
+  @override
+  VerificationContext validateIntegrity(Insertable<RetentionRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('cohort_day')) {
+      context.handle(_cohortDayMeta, cohortDay.isAcceptableOrUnknown(data['cohort_day']!, _cohortDayMeta));
+    } else if (isInserting) {
+      context.missing(_cohortDayMeta);
+    }
+    if (data.containsKey('cohort_size')) {
+      context.handle(_cohortSizeMeta, cohortSize.isAcceptableOrUnknown(data['cohort_size']!, _cohortSizeMeta));
+    } else if (isInserting) {
+      context.missing(_cohortSizeMeta);
+    }
+    if (data.containsKey('day1')) {
+      context.handle(_day1Meta, day1.isAcceptableOrUnknown(data['day1']!, _day1Meta));
+    }
+    if (data.containsKey('day7')) {
+      context.handle(_day7Meta, day7.isAcceptableOrUnknown(data['day7']!, _day7Meta));
+    }
+    if (data.containsKey('day30')) {
+      context.handle(_day30Meta, day30.isAcceptableOrUnknown(data['day30']!, _day30Meta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, cohortDay};
+  @override
+  RetentionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RetentionRow(
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      cohortDay: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cohort_day'])!,
+      cohortSize: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}cohort_size'])!,
+      day1: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}day1']),
+      day7: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}day7']),
+      day30: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}day30']),
+    );
+  }
+
+  @override
+  $RetentionsTable createAlias(String alias) {
+    return $RetentionsTable(attachedDatabase, alias);
+  }
+}
+
+class RetentionRow extends DataClass implements Insertable<RetentionRow> {
+  final String appId;
+  final String cohortDay;
+  final int cohortSize;
+  final int? day1;
+  final int? day7;
+  final int? day30;
+  const RetentionRow({
+    required this.appId,
+    required this.cohortDay,
+    required this.cohortSize,
+    this.day1,
+    this.day7,
+    this.day30,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['app_id'] = Variable<String>(appId);
+    map['cohort_day'] = Variable<String>(cohortDay);
+    map['cohort_size'] = Variable<int>(cohortSize);
+    if (!nullToAbsent || day1 != null) {
+      map['day1'] = Variable<int>(day1);
+    }
+    if (!nullToAbsent || day7 != null) {
+      map['day7'] = Variable<int>(day7);
+    }
+    if (!nullToAbsent || day30 != null) {
+      map['day30'] = Variable<int>(day30);
+    }
+    return map;
+  }
+
+  RetentionsCompanion toCompanion(bool nullToAbsent) {
+    return RetentionsCompanion(
+      appId: Value(appId),
+      cohortDay: Value(cohortDay),
+      cohortSize: Value(cohortSize),
+      day1: day1 == null && nullToAbsent ? const Value.absent() : Value(day1),
+      day7: day7 == null && nullToAbsent ? const Value.absent() : Value(day7),
+      day30: day30 == null && nullToAbsent ? const Value.absent() : Value(day30),
+    );
+  }
+
+  factory RetentionRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RetentionRow(
+      appId: serializer.fromJson<String>(json['appId']),
+      cohortDay: serializer.fromJson<String>(json['cohortDay']),
+      cohortSize: serializer.fromJson<int>(json['cohortSize']),
+      day1: serializer.fromJson<int?>(json['day1']),
+      day7: serializer.fromJson<int?>(json['day7']),
+      day30: serializer.fromJson<int?>(json['day30']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'appId': serializer.toJson<String>(appId),
+      'cohortDay': serializer.toJson<String>(cohortDay),
+      'cohortSize': serializer.toJson<int>(cohortSize),
+      'day1': serializer.toJson<int?>(day1),
+      'day7': serializer.toJson<int?>(day7),
+      'day30': serializer.toJson<int?>(day30),
+    };
+  }
+
+  RetentionRow copyWith({
+    String? appId,
+    String? cohortDay,
+    int? cohortSize,
+    Value<int?> day1 = const Value.absent(),
+    Value<int?> day7 = const Value.absent(),
+    Value<int?> day30 = const Value.absent(),
+  }) => RetentionRow(
+    appId: appId ?? this.appId,
+    cohortDay: cohortDay ?? this.cohortDay,
+    cohortSize: cohortSize ?? this.cohortSize,
+    day1: day1.present ? day1.value : this.day1,
+    day7: day7.present ? day7.value : this.day7,
+    day30: day30.present ? day30.value : this.day30,
+  );
+  RetentionRow copyWithCompanion(RetentionsCompanion data) {
+    return RetentionRow(
+      appId: data.appId.present ? data.appId.value : this.appId,
+      cohortDay: data.cohortDay.present ? data.cohortDay.value : this.cohortDay,
+      cohortSize: data.cohortSize.present ? data.cohortSize.value : this.cohortSize,
+      day1: data.day1.present ? data.day1.value : this.day1,
+      day7: data.day7.present ? data.day7.value : this.day7,
+      day30: data.day30.present ? data.day30.value : this.day30,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RetentionRow(')
+          ..write('appId: $appId, ')
+          ..write('cohortDay: $cohortDay, ')
+          ..write('cohortSize: $cohortSize, ')
+          ..write('day1: $day1, ')
+          ..write('day7: $day7, ')
+          ..write('day30: $day30')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(appId, cohortDay, cohortSize, day1, day7, day30);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RetentionRow &&
+          other.appId == this.appId &&
+          other.cohortDay == this.cohortDay &&
+          other.cohortSize == this.cohortSize &&
+          other.day1 == this.day1 &&
+          other.day7 == this.day7 &&
+          other.day30 == this.day30);
+}
+
+class RetentionsCompanion extends UpdateCompanion<RetentionRow> {
+  final Value<String> appId;
+  final Value<String> cohortDay;
+  final Value<int> cohortSize;
+  final Value<int?> day1;
+  final Value<int?> day7;
+  final Value<int?> day30;
+  final Value<int> rowid;
+  const RetentionsCompanion({
+    this.appId = const Value.absent(),
+    this.cohortDay = const Value.absent(),
+    this.cohortSize = const Value.absent(),
+    this.day1 = const Value.absent(),
+    this.day7 = const Value.absent(),
+    this.day30 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RetentionsCompanion.insert({
+    required String appId,
+    required String cohortDay,
+    required int cohortSize,
+    this.day1 = const Value.absent(),
+    this.day7 = const Value.absent(),
+    this.day30 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : appId = Value(appId),
+       cohortDay = Value(cohortDay),
+       cohortSize = Value(cohortSize);
+  static Insertable<RetentionRow> custom({
+    Expression<String>? appId,
+    Expression<String>? cohortDay,
+    Expression<int>? cohortSize,
+    Expression<int>? day1,
+    Expression<int>? day7,
+    Expression<int>? day30,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (appId != null) 'app_id': appId,
+      if (cohortDay != null) 'cohort_day': cohortDay,
+      if (cohortSize != null) 'cohort_size': cohortSize,
+      if (day1 != null) 'day1': day1,
+      if (day7 != null) 'day7': day7,
+      if (day30 != null) 'day30': day30,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RetentionsCompanion copyWith({
+    Value<String>? appId,
+    Value<String>? cohortDay,
+    Value<int>? cohortSize,
+    Value<int?>? day1,
+    Value<int?>? day7,
+    Value<int?>? day30,
+    Value<int>? rowid,
+  }) {
+    return RetentionsCompanion(
+      appId: appId ?? this.appId,
+      cohortDay: cohortDay ?? this.cohortDay,
+      cohortSize: cohortSize ?? this.cohortSize,
+      day1: day1 ?? this.day1,
+      day7: day7 ?? this.day7,
+      day30: day30 ?? this.day30,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (cohortDay.present) {
+      map['cohort_day'] = Variable<String>(cohortDay.value);
+    }
+    if (cohortSize.present) {
+      map['cohort_size'] = Variable<int>(cohortSize.value);
+    }
+    if (day1.present) {
+      map['day1'] = Variable<int>(day1.value);
+    }
+    if (day7.present) {
+      map['day7'] = Variable<int>(day7.value);
+    }
+    if (day30.present) {
+      map['day30'] = Variable<int>(day30.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RetentionsCompanion(')
+          ..write('appId: $appId, ')
+          ..write('cohortDay: $cohortDay, ')
+          ..write('cohortSize: $cohortSize, ')
+          ..write('day1: $day1, ')
+          ..write('day7: $day7, ')
+          ..write('day30: $day30, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AcquisitionsTable extends Acquisitions with TableInfo<$AcquisitionsTable, AcquisitionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AcquisitionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mediumMeta = const VerificationMeta('medium');
+  @override
+  late final GeneratedColumn<String> medium = GeneratedColumn<String>(
+    'medium',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _campaignMeta = const VerificationMeta('campaign');
+  @override
+  late final GeneratedColumn<String> campaign = GeneratedColumn<String>(
+    'campaign',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firstOpensMeta = const VerificationMeta('firstOpens');
+  @override
+  late final GeneratedColumn<int> firstOpens = GeneratedColumn<int>(
+    'first_opens',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, appId, source, medium, campaign, firstOpens];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'acquisitions';
+  @override
+  VerificationContext validateIntegrity(Insertable<AcquisitionRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('medium')) {
+      context.handle(_mediumMeta, medium.isAcceptableOrUnknown(data['medium']!, _mediumMeta));
+    } else if (isInserting) {
+      context.missing(_mediumMeta);
+    }
+    if (data.containsKey('campaign')) {
+      context.handle(_campaignMeta, campaign.isAcceptableOrUnknown(data['campaign']!, _campaignMeta));
+    } else if (isInserting) {
+      context.missing(_campaignMeta);
+    }
+    if (data.containsKey('first_opens')) {
+      context.handle(_firstOpensMeta, firstOpens.isAcceptableOrUnknown(data['first_opens']!, _firstOpensMeta));
+    } else if (isInserting) {
+      context.missing(_firstOpensMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, day, source, medium, campaign};
+  @override
+  AcquisitionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AcquisitionRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      medium: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}medium'])!,
+      campaign: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}campaign'])!,
+      firstOpens: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}first_opens'])!,
+    );
+  }
+
+  @override
+  $AcquisitionsTable createAlias(String alias) {
+    return $AcquisitionsTable(attachedDatabase, alias);
+  }
+}
+
+class AcquisitionRow extends DataClass implements Insertable<AcquisitionRow> {
+  final String day;
+  final String appId;
+  final String source;
+  final String medium;
+  final String campaign;
+  final int firstOpens;
+  const AcquisitionRow({
+    required this.day,
+    required this.appId,
+    required this.source,
+    required this.medium,
+    required this.campaign,
+    required this.firstOpens,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    map['source'] = Variable<String>(source);
+    map['medium'] = Variable<String>(medium);
+    map['campaign'] = Variable<String>(campaign);
+    map['first_opens'] = Variable<int>(firstOpens);
+    return map;
+  }
+
+  AcquisitionsCompanion toCompanion(bool nullToAbsent) {
+    return AcquisitionsCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      source: Value(source),
+      medium: Value(medium),
+      campaign: Value(campaign),
+      firstOpens: Value(firstOpens),
+    );
+  }
+
+  factory AcquisitionRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AcquisitionRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      source: serializer.fromJson<String>(json['source']),
+      medium: serializer.fromJson<String>(json['medium']),
+      campaign: serializer.fromJson<String>(json['campaign']),
+      firstOpens: serializer.fromJson<int>(json['firstOpens']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'source': serializer.toJson<String>(source),
+      'medium': serializer.toJson<String>(medium),
+      'campaign': serializer.toJson<String>(campaign),
+      'firstOpens': serializer.toJson<int>(firstOpens),
+    };
+  }
+
+  AcquisitionRow copyWith({
+    String? day,
+    String? appId,
+    String? source,
+    String? medium,
+    String? campaign,
+    int? firstOpens,
+  }) => AcquisitionRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    source: source ?? this.source,
+    medium: medium ?? this.medium,
+    campaign: campaign ?? this.campaign,
+    firstOpens: firstOpens ?? this.firstOpens,
+  );
+  AcquisitionRow copyWithCompanion(AcquisitionsCompanion data) {
+    return AcquisitionRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      source: data.source.present ? data.source.value : this.source,
+      medium: data.medium.present ? data.medium.value : this.medium,
+      campaign: data.campaign.present ? data.campaign.value : this.campaign,
+      firstOpens: data.firstOpens.present ? data.firstOpens.value : this.firstOpens,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AcquisitionRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('source: $source, ')
+          ..write('medium: $medium, ')
+          ..write('campaign: $campaign, ')
+          ..write('firstOpens: $firstOpens')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, appId, source, medium, campaign, firstOpens);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AcquisitionRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.source == this.source &&
+          other.medium == this.medium &&
+          other.campaign == this.campaign &&
+          other.firstOpens == this.firstOpens);
+}
+
+class AcquisitionsCompanion extends UpdateCompanion<AcquisitionRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<String> source;
+  final Value<String> medium;
+  final Value<String> campaign;
+  final Value<int> firstOpens;
+  final Value<int> rowid;
+  const AcquisitionsCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.source = const Value.absent(),
+    this.medium = const Value.absent(),
+    this.campaign = const Value.absent(),
+    this.firstOpens = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AcquisitionsCompanion.insert({
+    required String day,
+    required String appId,
+    required String source,
+    required String medium,
+    required String campaign,
+    required int firstOpens,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       source = Value(source),
+       medium = Value(medium),
+       campaign = Value(campaign),
+       firstOpens = Value(firstOpens);
+  static Insertable<AcquisitionRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? source,
+    Expression<String>? medium,
+    Expression<String>? campaign,
+    Expression<int>? firstOpens,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (source != null) 'source': source,
+      if (medium != null) 'medium': medium,
+      if (campaign != null) 'campaign': campaign,
+      if (firstOpens != null) 'first_opens': firstOpens,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AcquisitionsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<String>? source,
+    Value<String>? medium,
+    Value<String>? campaign,
+    Value<int>? firstOpens,
+    Value<int>? rowid,
+  }) {
+    return AcquisitionsCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      source: source ?? this.source,
+      medium: medium ?? this.medium,
+      campaign: campaign ?? this.campaign,
+      firstOpens: firstOpens ?? this.firstOpens,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (medium.present) {
+      map['medium'] = Variable<String>(medium.value);
+    }
+    if (campaign.present) {
+      map['campaign'] = Variable<String>(campaign.value);
+    }
+    if (firstOpens.present) {
+      map['first_opens'] = Variable<int>(firstOpens.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AcquisitionsCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('source: $source, ')
+          ..write('medium: $medium, ')
+          ..write('campaign: $campaign, ')
+          ..write('firstOpens: $firstOpens, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExchangeRatesTable extends ExchangeRates with TableInfo<$ExchangeRatesTable, ExchangeRateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExchangeRatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 3, maxTextLength: 3),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _perEuroMeta = const VerificationMeta('perEuro');
+  @override
+  late final GeneratedColumn<double> perEuro = GeneratedColumn<double>(
+    'per_euro',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, currency, perEuro];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exchange_rates';
+  @override
+  VerificationContext validateIntegrity(Insertable<ExchangeRateRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(_currencyMeta, currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('per_euro')) {
+      context.handle(_perEuroMeta, perEuro.isAcceptableOrUnknown(data['per_euro']!, _perEuroMeta));
+    } else if (isInserting) {
+      context.missing(_perEuroMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day, currency};
+  @override
+  ExchangeRateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExchangeRateRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      currency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}currency'])!,
+      perEuro: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}per_euro'])!,
+    );
+  }
+
+  @override
+  $ExchangeRatesTable createAlias(String alias) {
+    return $ExchangeRatesTable(attachedDatabase, alias);
+  }
+}
+
+class ExchangeRateRow extends DataClass implements Insertable<ExchangeRateRow> {
+  final String day;
+  final String currency;
+  final double perEuro;
+  const ExchangeRateRow({required this.day, required this.currency, required this.perEuro});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['currency'] = Variable<String>(currency);
+    map['per_euro'] = Variable<double>(perEuro);
+    return map;
+  }
+
+  ExchangeRatesCompanion toCompanion(bool nullToAbsent) {
+    return ExchangeRatesCompanion(day: Value(day), currency: Value(currency), perEuro: Value(perEuro));
+  }
+
+  factory ExchangeRateRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExchangeRateRow(
+      day: serializer.fromJson<String>(json['day']),
+      currency: serializer.fromJson<String>(json['currency']),
+      perEuro: serializer.fromJson<double>(json['perEuro']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'currency': serializer.toJson<String>(currency),
+      'perEuro': serializer.toJson<double>(perEuro),
+    };
+  }
+
+  ExchangeRateRow copyWith({String? day, String? currency, double? perEuro}) =>
+      ExchangeRateRow(day: day ?? this.day, currency: currency ?? this.currency, perEuro: perEuro ?? this.perEuro);
+  ExchangeRateRow copyWithCompanion(ExchangeRatesCompanion data) {
+    return ExchangeRateRow(
+      day: data.day.present ? data.day.value : this.day,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      perEuro: data.perEuro.present ? data.perEuro.value : this.perEuro,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExchangeRateRow(')
+          ..write('day: $day, ')
+          ..write('currency: $currency, ')
+          ..write('perEuro: $perEuro')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, currency, perEuro);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExchangeRateRow &&
+          other.day == this.day &&
+          other.currency == this.currency &&
+          other.perEuro == this.perEuro);
+}
+
+class ExchangeRatesCompanion extends UpdateCompanion<ExchangeRateRow> {
+  final Value<String> day;
+  final Value<String> currency;
+  final Value<double> perEuro;
+  final Value<int> rowid;
+  const ExchangeRatesCompanion({
+    this.day = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.perEuro = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExchangeRatesCompanion.insert({
+    required String day,
+    required String currency,
+    required double perEuro,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       currency = Value(currency),
+       perEuro = Value(perEuro);
+  static Insertable<ExchangeRateRow> custom({
+    Expression<String>? day,
+    Expression<String>? currency,
+    Expression<double>? perEuro,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (currency != null) 'currency': currency,
+      if (perEuro != null) 'per_euro': perEuro,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExchangeRatesCompanion copyWith({
+    Value<String>? day,
+    Value<String>? currency,
+    Value<double>? perEuro,
+    Value<int>? rowid,
+  }) {
+    return ExchangeRatesCompanion(
+      day: day ?? this.day,
+      currency: currency ?? this.currency,
+      perEuro: perEuro ?? this.perEuro,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (perEuro.present) {
+      map['per_euro'] = Variable<double>(perEuro.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExchangeRatesCompanion(')
+          ..write('day: $day, ')
+          ..write('currency: $currency, ')
+          ..write('perEuro: $perEuro, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ImportedFilesTable extends ImportedFiles with TableInfo<$ImportedFilesTable, ImportedFileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImportedFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta('importedAt');
+  @override
+  late final GeneratedColumn<DateTime> importedAt = GeneratedColumn<DateTime>(
+    'imported_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [source, name, version, importedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'imported_files';
+  @override
+  VerificationContext validateIntegrity(Insertable<ImportedFileRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(_importedAtMeta, importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta));
+    } else if (isInserting) {
+      context.missing(_importedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {source, name};
+  @override
+  ImportedFileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImportedFileRow(
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}version'])!,
+      importedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}imported_at'])!,
+    );
+  }
+
+  @override
+  $ImportedFilesTable createAlias(String alias) {
+    return $ImportedFilesTable(attachedDatabase, alias);
+  }
+}
+
+class ImportedFileRow extends DataClass implements Insertable<ImportedFileRow> {
+  final String source;
+  final String name;
+
+  /// Changes when the file changes, like a Cloud Storage generation.
+  final String version;
+  final DateTime importedAt;
+  const ImportedFileRow({required this.source, required this.name, required this.version, required this.importedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source'] = Variable<String>(source);
+    map['name'] = Variable<String>(name);
+    map['version'] = Variable<String>(version);
+    map['imported_at'] = Variable<DateTime>(importedAt);
+    return map;
+  }
+
+  ImportedFilesCompanion toCompanion(bool nullToAbsent) {
+    return ImportedFilesCompanion(
+      source: Value(source),
+      name: Value(name),
+      version: Value(version),
+      importedAt: Value(importedAt),
+    );
+  }
+
+  factory ImportedFileRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImportedFileRow(
+      source: serializer.fromJson<String>(json['source']),
+      name: serializer.fromJson<String>(json['name']),
+      version: serializer.fromJson<String>(json['version']),
+      importedAt: serializer.fromJson<DateTime>(json['importedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'source': serializer.toJson<String>(source),
+      'name': serializer.toJson<String>(name),
+      'version': serializer.toJson<String>(version),
+      'importedAt': serializer.toJson<DateTime>(importedAt),
+    };
+  }
+
+  ImportedFileRow copyWith({String? source, String? name, String? version, DateTime? importedAt}) => ImportedFileRow(
+    source: source ?? this.source,
+    name: name ?? this.name,
+    version: version ?? this.version,
+    importedAt: importedAt ?? this.importedAt,
+  );
+  ImportedFileRow copyWithCompanion(ImportedFilesCompanion data) {
+    return ImportedFileRow(
+      source: data.source.present ? data.source.value : this.source,
+      name: data.name.present ? data.name.value : this.name,
+      version: data.version.present ? data.version.value : this.version,
+      importedAt: data.importedAt.present ? data.importedAt.value : this.importedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImportedFileRow(')
+          ..write('source: $source, ')
+          ..write('name: $name, ')
+          ..write('version: $version, ')
+          ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(source, name, version, importedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImportedFileRow &&
+          other.source == this.source &&
+          other.name == this.name &&
+          other.version == this.version &&
+          other.importedAt == this.importedAt);
+}
+
+class ImportedFilesCompanion extends UpdateCompanion<ImportedFileRow> {
+  final Value<String> source;
+  final Value<String> name;
+  final Value<String> version;
+  final Value<DateTime> importedAt;
+  final Value<int> rowid;
+  const ImportedFilesCompanion({
+    this.source = const Value.absent(),
+    this.name = const Value.absent(),
+    this.version = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ImportedFilesCompanion.insert({
+    required String source,
+    required String name,
+    required String version,
+    required DateTime importedAt,
+    this.rowid = const Value.absent(),
+  }) : source = Value(source),
+       name = Value(name),
+       version = Value(version),
+       importedAt = Value(importedAt);
+  static Insertable<ImportedFileRow> custom({
+    Expression<String>? source,
+    Expression<String>? name,
+    Expression<String>? version,
+    Expression<DateTime>? importedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (source != null) 'source': source,
+      if (name != null) 'name': name,
+      if (version != null) 'version': version,
+      if (importedAt != null) 'imported_at': importedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ImportedFilesCompanion copyWith({
+    Value<String>? source,
+    Value<String>? name,
+    Value<String>? version,
+    Value<DateTime>? importedAt,
+    Value<int>? rowid,
+  }) {
+    return ImportedFilesCompanion(
+      source: source ?? this.source,
+      name: name ?? this.name,
+      version: version ?? this.version,
+      importedAt: importedAt ?? this.importedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<DateTime>(importedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImportedFilesCompanion(')
+          ..write('source: $source, ')
+          ..write('name: $name, ')
+          ..write('version: $version, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -2741,6 +6429,15 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $RawResponsesTable rawResponses = $RawResponsesTable(this);
   late final $KeywordRelevancesTable keywordRelevances = $KeywordRelevancesTable(this);
   late final $MetadataChangesTable metadataChanges = $MetadataChangesTable(this);
+  late final $StoreMetricsTable storeMetrics = $StoreMetricsTable(this);
+  late final $RevenuesTable revenues = $RevenuesTable(this);
+  late final $AdRevenuesTable adRevenues = $AdRevenuesTable(this);
+  late final $SubscriptionMetricsTable subscriptionMetrics = $SubscriptionMetricsTable(this);
+  late final $EngagementsTable engagements = $EngagementsTable(this);
+  late final $RetentionsTable retentions = $RetentionsTable(this);
+  late final $AcquisitionsTable acquisitions = $AcquisitionsTable(this);
+  late final $ExchangeRatesTable exchangeRates = $ExchangeRatesTable(this);
+  late final $ImportedFilesTable importedFiles = $ImportedFilesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -2753,6 +6450,15 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     rawResponses,
     keywordRelevances,
     metadataChanges,
+    storeMetrics,
+    revenues,
+    adRevenues,
+    subscriptionMetrics,
+    engagements,
+    retentions,
+    acquisitions,
+    exchangeRates,
+    importedFiles,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2779,6 +6485,34 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('metadata_changes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('store_metrics', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('revenues', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('ad_revenues', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('subscription_metrics', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('engagements', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('retentions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('acquisitions', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -2845,6 +6579,98 @@ final class $$AppsTableReferences extends BaseReferences<_$KestrelDatabase, $App
     ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_metadataChangesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$StoreMetricsTable, List<StoreMetricRow>> _storeMetricsRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.storeMetrics, aliasName: 'apps__id__store_metrics__app_id');
+
+  $$StoreMetricsTableProcessedTableManager get storeMetricsRefs {
+    final manager = $$StoreMetricsTableTableManager(
+      $_db,
+      $_db.storeMetrics,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_storeMetricsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$RevenuesTable, List<RevenueRow>> _revenuesRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.revenues, aliasName: 'apps__id__revenues__app_id');
+
+  $$RevenuesTableProcessedTableManager get revenuesRefs {
+    final manager = $$RevenuesTableTableManager(
+      $_db,
+      $_db.revenues,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_revenuesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$AdRevenuesTable, List<AdRevenueRow>> _adRevenuesRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.adRevenues, aliasName: 'apps__id__ad_revenues__app_id');
+
+  $$AdRevenuesTableProcessedTableManager get adRevenuesRefs {
+    final manager = $$AdRevenuesTableTableManager(
+      $_db,
+      $_db.adRevenues,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_adRevenuesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$SubscriptionMetricsTable, List<SubscriptionMetricRow>> _subscriptionMetricsRefsTable(
+    _$KestrelDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.subscriptionMetrics, aliasName: 'apps__id__subscription_metrics__app_id');
+
+  $$SubscriptionMetricsTableProcessedTableManager get subscriptionMetricsRefs {
+    final manager = $$SubscriptionMetricsTableTableManager(
+      $_db,
+      $_db.subscriptionMetrics,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_subscriptionMetricsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$EngagementsTable, List<EngagementRow>> _engagementsRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.engagements, aliasName: 'apps__id__engagements__app_id');
+
+  $$EngagementsTableProcessedTableManager get engagementsRefs {
+    final manager = $$EngagementsTableTableManager(
+      $_db,
+      $_db.engagements,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_engagementsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$RetentionsTable, List<RetentionRow>> _retentionsRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.retentions, aliasName: 'apps__id__retentions__app_id');
+
+  $$RetentionsTableProcessedTableManager get retentionsRefs {
+    final manager = $$RetentionsTableTableManager(
+      $_db,
+      $_db.retentions,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_retentionsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$AcquisitionsTable, List<AcquisitionRow>> _acquisitionsRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.acquisitions, aliasName: 'apps__id__acquisitions__app_id');
+
+  $$AcquisitionsTableProcessedTableManager get acquisitionsRefs {
+    final manager = $$AcquisitionsTableTableManager(
+      $_db,
+      $_db.acquisitions,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_acquisitionsRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
@@ -2919,6 +6745,132 @@ class $$AppsTableFilterComposer extends Composer<_$KestrelDatabase, $AppsTable> 
           $$MetadataChangesTableFilterComposer(
             $db: $db,
             $table: $db.metadataChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> storeMetricsRefs(Expression<bool> Function($$StoreMetricsTableFilterComposer f) f) {
+    final $$StoreMetricsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.storeMetrics,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$StoreMetricsTableFilterComposer(
+            $db: $db,
+            $table: $db.storeMetrics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> revenuesRefs(Expression<bool> Function($$RevenuesTableFilterComposer f) f) {
+    final $$RevenuesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.revenues,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$RevenuesTableFilterComposer(
+            $db: $db,
+            $table: $db.revenues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> adRevenuesRefs(Expression<bool> Function($$AdRevenuesTableFilterComposer f) f) {
+    final $$AdRevenuesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.adRevenues,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AdRevenuesTableFilterComposer(
+            $db: $db,
+            $table: $db.adRevenues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> subscriptionMetricsRefs(Expression<bool> Function($$SubscriptionMetricsTableFilterComposer f) f) {
+    final $$SubscriptionMetricsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.subscriptionMetrics,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SubscriptionMetricsTableFilterComposer(
+            $db: $db,
+            $table: $db.subscriptionMetrics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> engagementsRefs(Expression<bool> Function($$EngagementsTableFilterComposer f) f) {
+    final $$EngagementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.engagements,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$EngagementsTableFilterComposer(
+            $db: $db,
+            $table: $db.engagements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> retentionsRefs(Expression<bool> Function($$RetentionsTableFilterComposer f) f) {
+    final $$RetentionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.retentions,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$RetentionsTableFilterComposer(
+            $db: $db,
+            $table: $db.retentions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> acquisitionsRefs(Expression<bool> Function($$AcquisitionsTableFilterComposer f) f) {
+    final $$AcquisitionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.acquisitions,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AcquisitionsTableFilterComposer(
+            $db: $db,
+            $table: $db.acquisitions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -3032,6 +6984,134 @@ class $$AppsTableAnnotationComposer extends Composer<_$KestrelDatabase, $AppsTab
     );
     return f(composer);
   }
+
+  Expression<T> storeMetricsRefs<T extends Object>(Expression<T> Function($$StoreMetricsTableAnnotationComposer a) f) {
+    final $$StoreMetricsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.storeMetrics,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$StoreMetricsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.storeMetrics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> revenuesRefs<T extends Object>(Expression<T> Function($$RevenuesTableAnnotationComposer a) f) {
+    final $$RevenuesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.revenues,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$RevenuesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.revenues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> adRevenuesRefs<T extends Object>(Expression<T> Function($$AdRevenuesTableAnnotationComposer a) f) {
+    final $$AdRevenuesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.adRevenues,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AdRevenuesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.adRevenues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> subscriptionMetricsRefs<T extends Object>(
+    Expression<T> Function($$SubscriptionMetricsTableAnnotationComposer a) f,
+  ) {
+    final $$SubscriptionMetricsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.subscriptionMetrics,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SubscriptionMetricsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.subscriptionMetrics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> engagementsRefs<T extends Object>(Expression<T> Function($$EngagementsTableAnnotationComposer a) f) {
+    final $$EngagementsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.engagements,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$EngagementsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.engagements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> retentionsRefs<T extends Object>(Expression<T> Function($$RetentionsTableAnnotationComposer a) f) {
+    final $$RetentionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.retentions,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$RetentionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.retentions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> acquisitionsRefs<T extends Object>(Expression<T> Function($$AcquisitionsTableAnnotationComposer a) f) {
+    final $$AcquisitionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.acquisitions,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AcquisitionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.acquisitions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AppsTableTableManager
@@ -3047,7 +7127,18 @@ class $$AppsTableTableManager
           $$AppsTableUpdateCompanionBuilder,
           (AppRow, $$AppsTableReferences),
           AppRow,
-          PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs, bool metadataChangesRefs})
+          PrefetchHooks Function({
+            bool rankingsRefs,
+            bool keywordRelevancesRefs,
+            bool metadataChangesRefs,
+            bool storeMetricsRefs,
+            bool revenuesRefs,
+            bool adRevenuesRefs,
+            bool subscriptionMetricsRefs,
+            bool engagementsRefs,
+            bool retentionsRefs,
+            bool acquisitionsRefs,
+          })
         > {
   $$AppsTableTableManager(_$KestrelDatabase db, $AppsTable table)
     : super(
@@ -3095,53 +7186,145 @@ class $$AppsTableTableManager
               ),
           withReferenceMapper: (p0) =>
               p0.map((e) => (e.readTable<$AppsTable, AppRow>(table), $$AppsTableReferences(db, table, e))).toList(),
-          prefetchHooksCallback: ({rankingsRefs = false, keywordRelevancesRefs = false, metadataChangesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (rankingsRefs) db.rankings,
-                if (keywordRelevancesRefs) db.keywordRelevances,
-                if (metadataChangesRefs) db.metadataChanges,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (rankingsRefs)
-                    await $_getPrefetchedDataByColumns<AppRow, $AppsTable, RankingRow, $RankingsTable>(
-                      currentTable: table,
-                      referencedTable: $$AppsTableReferences._rankingsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).rankingsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'app_id',
-                      typedResults: items,
-                    ),
-                  if (keywordRelevancesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      AppRow,
-                      $AppsTable,
-                      KeywordRelevanceRow,
-                      $KeywordRelevancesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$AppsTableReferences._keywordRelevancesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).keywordRelevancesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'app_id',
-                      typedResults: items,
-                    ),
-                  if (metadataChangesRefs)
-                    await $_getPrefetchedDataByColumns<AppRow, $AppsTable, MetadataChangeRow, $MetadataChangesTable>(
-                      currentTable: table,
-                      referencedTable: $$AppsTableReferences._metadataChangesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).metadataChangesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'app_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                rankingsRefs = false,
+                keywordRelevancesRefs = false,
+                metadataChangesRefs = false,
+                storeMetricsRefs = false,
+                revenuesRefs = false,
+                adRevenuesRefs = false,
+                subscriptionMetricsRefs = false,
+                engagementsRefs = false,
+                retentionsRefs = false,
+                acquisitionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (rankingsRefs) db.rankings,
+                    if (keywordRelevancesRefs) db.keywordRelevances,
+                    if (metadataChangesRefs) db.metadataChanges,
+                    if (storeMetricsRefs) db.storeMetrics,
+                    if (revenuesRefs) db.revenues,
+                    if (adRevenuesRefs) db.adRevenues,
+                    if (subscriptionMetricsRefs) db.subscriptionMetrics,
+                    if (engagementsRefs) db.engagements,
+                    if (retentionsRefs) db.retentions,
+                    if (acquisitionsRefs) db.acquisitions,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (rankingsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, RankingRow, $RankingsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._rankingsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).rankingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (keywordRelevancesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AppRow,
+                          $AppsTable,
+                          KeywordRelevanceRow,
+                          $KeywordRelevancesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._keywordRelevancesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).keywordRelevancesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (metadataChangesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AppRow,
+                          $AppsTable,
+                          MetadataChangeRow,
+                          $MetadataChangesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._metadataChangesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).metadataChangesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (storeMetricsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, StoreMetricRow, $StoreMetricsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._storeMetricsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).storeMetricsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (revenuesRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, RevenueRow, $RevenuesTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._revenuesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).revenuesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (adRevenuesRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, AdRevenueRow, $AdRevenuesTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._adRevenuesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).adRevenuesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (subscriptionMetricsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AppRow,
+                          $AppsTable,
+                          SubscriptionMetricRow,
+                          $SubscriptionMetricsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._subscriptionMetricsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).subscriptionMetricsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (engagementsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, EngagementRow, $EngagementsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._engagementsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).engagementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (retentionsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, RetentionRow, $RetentionsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._retentionsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).retentionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (acquisitionsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, AcquisitionRow, $AcquisitionsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._acquisitionsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).acquisitionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -3158,7 +7341,18 @@ typedef $$AppsTableProcessedTableManager =
       $$AppsTableUpdateCompanionBuilder,
       (AppRow, $$AppsTableReferences),
       AppRow,
-      PrefetchHooks Function({bool rankingsRefs, bool keywordRelevancesRefs, bool metadataChangesRefs})
+      PrefetchHooks Function({
+        bool rankingsRefs,
+        bool keywordRelevancesRefs,
+        bool metadataChangesRefs,
+        bool storeMetricsRefs,
+        bool revenuesRefs,
+        bool adRevenuesRefs,
+        bool subscriptionMetricsRefs,
+        bool engagementsRefs,
+        bool retentionsRefs,
+        bool acquisitionsRefs,
+      })
     >;
 typedef $$KeywordsTableCreateCompanionBuilder = KeywordsCompanion Function({
   Value<int> id,
@@ -5098,6 +9292,2411 @@ typedef $$MetadataChangesTableProcessedTableManager =
       MetadataChangeRow,
       PrefetchHooks Function({bool appId})
     >;
+typedef $$StoreMetricsTableCreateCompanionBuilder = StoreMetricsCompanion Function({
+  required String day,
+  required String appId,
+  required Channel channel,
+  required String country,
+  Value<String> source,
+  Value<int?> impressions,
+  Value<int?> pageViews,
+  Value<int?> downloads,
+  Value<int?> installs,
+  Value<int> rowid,
+});
+typedef $$StoreMetricsTableUpdateCompanionBuilder = StoreMetricsCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<Channel> channel,
+  Value<String> country,
+  Value<String> source,
+  Value<int?> impressions,
+  Value<int?> pageViews,
+  Value<int?> downloads,
+  Value<int?> installs,
+  Value<int> rowid,
+});
+
+final class $$StoreMetricsTableReferences
+    extends BaseReferences<_$KestrelDatabase, $StoreMetricsTable, StoreMetricRow> {
+  $$StoreMetricsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('store_metrics__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$StoreMetricsTableFilterComposer extends Composer<_$KestrelDatabase, $StoreMetricsTable> {
+  $$StoreMetricsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Channel, Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get pageViews =>
+      $composableBuilder(column: $table.pageViews, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get downloads =>
+      $composableBuilder(column: $table.downloads, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get installs =>
+      $composableBuilder(column: $table.installs, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StoreMetricsTableOrderingComposer extends Composer<_$KestrelDatabase, $StoreMetricsTable> {
+  $$StoreMetricsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pageViews =>
+      $composableBuilder(column: $table.pageViews, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get downloads =>
+      $composableBuilder(column: $table.downloads, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get installs =>
+      $composableBuilder(column: $table.installs, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StoreMetricsTableAnnotationComposer extends Composer<_$KestrelDatabase, $StoreMetricsTable> {
+  $$StoreMetricsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get impressions => $composableBuilder(column: $table.impressions, builder: (column) => column);
+
+  GeneratedColumn<int> get pageViews => $composableBuilder(column: $table.pageViews, builder: (column) => column);
+
+  GeneratedColumn<int> get downloads => $composableBuilder(column: $table.downloads, builder: (column) => column);
+
+  GeneratedColumn<int> get installs => $composableBuilder(column: $table.installs, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StoreMetricsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $StoreMetricsTable,
+          StoreMetricRow,
+          $$StoreMetricsTableFilterComposer,
+          $$StoreMetricsTableOrderingComposer,
+          $$StoreMetricsTableAnnotationComposer,
+          $$StoreMetricsTableCreateCompanionBuilder,
+          $$StoreMetricsTableUpdateCompanionBuilder,
+          (StoreMetricRow, $$StoreMetricsTableReferences),
+          StoreMetricRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$StoreMetricsTableTableManager(_$KestrelDatabase db, $StoreMetricsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$StoreMetricsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$StoreMetricsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$StoreMetricsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<Channel> channel = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<int?> impressions = const Value.absent(),
+                Value<int?> pageViews = const Value.absent(),
+                Value<int?> downloads = const Value.absent(),
+                Value<int?> installs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StoreMetricsCompanion(
+                day: day,
+                appId: appId,
+                channel: channel,
+                country: country,
+                source: source,
+                impressions: impressions,
+                pageViews: pageViews,
+                downloads: downloads,
+                installs: installs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required Channel channel,
+                required String country,
+                Value<String> source = const Value.absent(),
+                Value<int?> impressions = const Value.absent(),
+                Value<int?> pageViews = const Value.absent(),
+                Value<int?> downloads = const Value.absent(),
+                Value<int?> installs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StoreMetricsCompanion.insert(
+                day: day,
+                appId: appId,
+                channel: channel,
+                country: country,
+                source: source,
+                impressions: impressions,
+                pageViews: pageViews,
+                downloads: downloads,
+                installs: installs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StoreMetricsTable, StoreMetricRow>(table),
+                  $$StoreMetricsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$StoreMetricsTableReferences._appIdTable(db),
+                        referencedColumn: $$StoreMetricsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StoreMetricsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $StoreMetricsTable,
+      StoreMetricRow,
+      $$StoreMetricsTableFilterComposer,
+      $$StoreMetricsTableOrderingComposer,
+      $$StoreMetricsTableAnnotationComposer,
+      $$StoreMetricsTableCreateCompanionBuilder,
+      $$StoreMetricsTableUpdateCompanionBuilder,
+      (StoreMetricRow, $$StoreMetricsTableReferences),
+      StoreMetricRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$RevenuesTableCreateCompanionBuilder = RevenuesCompanion Function({
+  required String day,
+  required String appId,
+  required Channel channel,
+  required String country,
+  required RevenueKind kind,
+  required String currency,
+  Value<int> units,
+  required int grossMicros,
+  Value<int?> proceedsMicros,
+  Value<String?> proceedsCurrency,
+  Value<MetricType?> proceedsType,
+  Value<String?> reportCurrency,
+  Value<int?> grossConvertedMicros,
+  Value<int?> proceedsConvertedMicros,
+  Value<int> rowid,
+});
+typedef $$RevenuesTableUpdateCompanionBuilder = RevenuesCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<Channel> channel,
+  Value<String> country,
+  Value<RevenueKind> kind,
+  Value<String> currency,
+  Value<int> units,
+  Value<int> grossMicros,
+  Value<int?> proceedsMicros,
+  Value<String?> proceedsCurrency,
+  Value<MetricType?> proceedsType,
+  Value<String?> reportCurrency,
+  Value<int?> grossConvertedMicros,
+  Value<int?> proceedsConvertedMicros,
+  Value<int> rowid,
+});
+
+final class $$RevenuesTableReferences extends BaseReferences<_$KestrelDatabase, $RevenuesTable, RevenueRow> {
+  $$RevenuesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('revenues__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$RevenuesTableFilterComposer extends Composer<_$KestrelDatabase, $RevenuesTable> {
+  $$RevenuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Channel, Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RevenueKind, RevenueKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get units => $composableBuilder(column: $table.units, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get grossMicros =>
+      $composableBuilder(column: $table.grossMicros, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get proceedsMicros =>
+      $composableBuilder(column: $table.proceedsMicros, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get proceedsCurrency =>
+      $composableBuilder(column: $table.proceedsCurrency, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<MetricType?, MetricType, String> get proceedsType =>
+      $composableBuilder(column: $table.proceedsType, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get grossConvertedMicros =>
+      $composableBuilder(column: $table.grossConvertedMicros, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get proceedsConvertedMicros =>
+      $composableBuilder(column: $table.proceedsConvertedMicros, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RevenuesTableOrderingComposer extends Composer<_$KestrelDatabase, $RevenuesTable> {
+  $$RevenuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get units =>
+      $composableBuilder(column: $table.units, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get grossMicros =>
+      $composableBuilder(column: $table.grossMicros, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get proceedsMicros =>
+      $composableBuilder(column: $table.proceedsMicros, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get proceedsCurrency =>
+      $composableBuilder(column: $table.proceedsCurrency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get proceedsType =>
+      $composableBuilder(column: $table.proceedsType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get grossConvertedMicros =>
+      $composableBuilder(column: $table.grossConvertedMicros, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get proceedsConvertedMicros =>
+      $composableBuilder(column: $table.proceedsConvertedMicros, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RevenuesTableAnnotationComposer extends Composer<_$KestrelDatabase, $RevenuesTable> {
+  $$RevenuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RevenueKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get currency => $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get units => $composableBuilder(column: $table.units, builder: (column) => column);
+
+  GeneratedColumn<int> get grossMicros => $composableBuilder(column: $table.grossMicros, builder: (column) => column);
+
+  GeneratedColumn<int> get proceedsMicros =>
+      $composableBuilder(column: $table.proceedsMicros, builder: (column) => column);
+
+  GeneratedColumn<String> get proceedsCurrency =>
+      $composableBuilder(column: $table.proceedsCurrency, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MetricType?, String> get proceedsType =>
+      $composableBuilder(column: $table.proceedsType, builder: (column) => column);
+
+  GeneratedColumn<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => column);
+
+  GeneratedColumn<int> get grossConvertedMicros =>
+      $composableBuilder(column: $table.grossConvertedMicros, builder: (column) => column);
+
+  GeneratedColumn<int> get proceedsConvertedMicros =>
+      $composableBuilder(column: $table.proceedsConvertedMicros, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RevenuesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $RevenuesTable,
+          RevenueRow,
+          $$RevenuesTableFilterComposer,
+          $$RevenuesTableOrderingComposer,
+          $$RevenuesTableAnnotationComposer,
+          $$RevenuesTableCreateCompanionBuilder,
+          $$RevenuesTableUpdateCompanionBuilder,
+          (RevenueRow, $$RevenuesTableReferences),
+          RevenueRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$RevenuesTableTableManager(_$KestrelDatabase db, $RevenuesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$RevenuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$RevenuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$RevenuesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<Channel> channel = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<RevenueKind> kind = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> units = const Value.absent(),
+                Value<int> grossMicros = const Value.absent(),
+                Value<int?> proceedsMicros = const Value.absent(),
+                Value<String?> proceedsCurrency = const Value.absent(),
+                Value<MetricType?> proceedsType = const Value.absent(),
+                Value<String?> reportCurrency = const Value.absent(),
+                Value<int?> grossConvertedMicros = const Value.absent(),
+                Value<int?> proceedsConvertedMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RevenuesCompanion(
+                day: day,
+                appId: appId,
+                channel: channel,
+                country: country,
+                kind: kind,
+                currency: currency,
+                units: units,
+                grossMicros: grossMicros,
+                proceedsMicros: proceedsMicros,
+                proceedsCurrency: proceedsCurrency,
+                proceedsType: proceedsType,
+                reportCurrency: reportCurrency,
+                grossConvertedMicros: grossConvertedMicros,
+                proceedsConvertedMicros: proceedsConvertedMicros,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required Channel channel,
+                required String country,
+                required RevenueKind kind,
+                required String currency,
+                Value<int> units = const Value.absent(),
+                required int grossMicros,
+                Value<int?> proceedsMicros = const Value.absent(),
+                Value<String?> proceedsCurrency = const Value.absent(),
+                Value<MetricType?> proceedsType = const Value.absent(),
+                Value<String?> reportCurrency = const Value.absent(),
+                Value<int?> grossConvertedMicros = const Value.absent(),
+                Value<int?> proceedsConvertedMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RevenuesCompanion.insert(
+                day: day,
+                appId: appId,
+                channel: channel,
+                country: country,
+                kind: kind,
+                currency: currency,
+                units: units,
+                grossMicros: grossMicros,
+                proceedsMicros: proceedsMicros,
+                proceedsCurrency: proceedsCurrency,
+                proceedsType: proceedsType,
+                reportCurrency: reportCurrency,
+                grossConvertedMicros: grossConvertedMicros,
+                proceedsConvertedMicros: proceedsConvertedMicros,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$RevenuesTable, RevenueRow>(table), $$RevenuesTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$RevenuesTableReferences._appIdTable(db),
+                        referencedColumn: $$RevenuesTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RevenuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $RevenuesTable,
+      RevenueRow,
+      $$RevenuesTableFilterComposer,
+      $$RevenuesTableOrderingComposer,
+      $$RevenuesTableAnnotationComposer,
+      $$RevenuesTableCreateCompanionBuilder,
+      $$RevenuesTableUpdateCompanionBuilder,
+      (RevenueRow, $$RevenuesTableReferences),
+      RevenueRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$AdRevenuesTableCreateCompanionBuilder = AdRevenuesCompanion Function({
+  required String day,
+  required String appId,
+  required String country,
+  required int earningsMicros,
+  required String currency,
+  Value<int> impressions,
+  Value<String?> reportCurrency,
+  Value<int?> earningsConvertedMicros,
+  Value<int> rowid,
+});
+typedef $$AdRevenuesTableUpdateCompanionBuilder = AdRevenuesCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<String> country,
+  Value<int> earningsMicros,
+  Value<String> currency,
+  Value<int> impressions,
+  Value<String?> reportCurrency,
+  Value<int?> earningsConvertedMicros,
+  Value<int> rowid,
+});
+
+final class $$AdRevenuesTableReferences extends BaseReferences<_$KestrelDatabase, $AdRevenuesTable, AdRevenueRow> {
+  $$AdRevenuesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('ad_revenues__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AdRevenuesTableFilterComposer extends Composer<_$KestrelDatabase, $AdRevenuesTable> {
+  $$AdRevenuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get earningsMicros =>
+      $composableBuilder(column: $table.earningsMicros, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get earningsConvertedMicros =>
+      $composableBuilder(column: $table.earningsConvertedMicros, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AdRevenuesTableOrderingComposer extends Composer<_$KestrelDatabase, $AdRevenuesTable> {
+  $$AdRevenuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get earningsMicros =>
+      $composableBuilder(column: $table.earningsMicros, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get earningsConvertedMicros =>
+      $composableBuilder(column: $table.earningsConvertedMicros, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AdRevenuesTableAnnotationComposer extends Composer<_$KestrelDatabase, $AdRevenuesTable> {
+  $$AdRevenuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<int> get earningsMicros =>
+      $composableBuilder(column: $table.earningsMicros, builder: (column) => column);
+
+  GeneratedColumn<String> get currency => $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get impressions => $composableBuilder(column: $table.impressions, builder: (column) => column);
+
+  GeneratedColumn<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => column);
+
+  GeneratedColumn<int> get earningsConvertedMicros =>
+      $composableBuilder(column: $table.earningsConvertedMicros, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AdRevenuesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $AdRevenuesTable,
+          AdRevenueRow,
+          $$AdRevenuesTableFilterComposer,
+          $$AdRevenuesTableOrderingComposer,
+          $$AdRevenuesTableAnnotationComposer,
+          $$AdRevenuesTableCreateCompanionBuilder,
+          $$AdRevenuesTableUpdateCompanionBuilder,
+          (AdRevenueRow, $$AdRevenuesTableReferences),
+          AdRevenueRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$AdRevenuesTableTableManager(_$KestrelDatabase db, $AdRevenuesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$AdRevenuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$AdRevenuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$AdRevenuesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<int> earningsMicros = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> impressions = const Value.absent(),
+                Value<String?> reportCurrency = const Value.absent(),
+                Value<int?> earningsConvertedMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AdRevenuesCompanion(
+                day: day,
+                appId: appId,
+                country: country,
+                earningsMicros: earningsMicros,
+                currency: currency,
+                impressions: impressions,
+                reportCurrency: reportCurrency,
+                earningsConvertedMicros: earningsConvertedMicros,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required String country,
+                required int earningsMicros,
+                required String currency,
+                Value<int> impressions = const Value.absent(),
+                Value<String?> reportCurrency = const Value.absent(),
+                Value<int?> earningsConvertedMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AdRevenuesCompanion.insert(
+                day: day,
+                appId: appId,
+                country: country,
+                earningsMicros: earningsMicros,
+                currency: currency,
+                impressions: impressions,
+                reportCurrency: reportCurrency,
+                earningsConvertedMicros: earningsConvertedMicros,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (e.readTable<$AdRevenuesTable, AdRevenueRow>(table), $$AdRevenuesTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$AdRevenuesTableReferences._appIdTable(db),
+                        referencedColumn: $$AdRevenuesTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AdRevenuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $AdRevenuesTable,
+      AdRevenueRow,
+      $$AdRevenuesTableFilterComposer,
+      $$AdRevenuesTableOrderingComposer,
+      $$AdRevenuesTableAnnotationComposer,
+      $$AdRevenuesTableCreateCompanionBuilder,
+      $$AdRevenuesTableUpdateCompanionBuilder,
+      (AdRevenueRow, $$AdRevenuesTableReferences),
+      AdRevenueRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$SubscriptionMetricsTableCreateCompanionBuilder = SubscriptionMetricsCompanion Function({
+  required String day,
+  required String appId,
+  required Channel channel,
+  required String country,
+  Value<int?> activePaid,
+  Value<int?> activeTrial,
+  Value<int?> newPaid,
+  Value<int?> newTrial,
+  Value<int?> trialConverted,
+  Value<int?> cancelled,
+  Value<int> rowid,
+});
+typedef $$SubscriptionMetricsTableUpdateCompanionBuilder = SubscriptionMetricsCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<Channel> channel,
+  Value<String> country,
+  Value<int?> activePaid,
+  Value<int?> activeTrial,
+  Value<int?> newPaid,
+  Value<int?> newTrial,
+  Value<int?> trialConverted,
+  Value<int?> cancelled,
+  Value<int> rowid,
+});
+
+final class $$SubscriptionMetricsTableReferences
+    extends BaseReferences<_$KestrelDatabase, $SubscriptionMetricsTable, SubscriptionMetricRow> {
+  $$SubscriptionMetricsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('subscription_metrics__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$SubscriptionMetricsTableFilterComposer extends Composer<_$KestrelDatabase, $SubscriptionMetricsTable> {
+  $$SubscriptionMetricsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Channel, Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get activePaid =>
+      $composableBuilder(column: $table.activePaid, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get activeTrial =>
+      $composableBuilder(column: $table.activeTrial, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get newPaid =>
+      $composableBuilder(column: $table.newPaid, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get newTrial =>
+      $composableBuilder(column: $table.newTrial, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get trialConverted =>
+      $composableBuilder(column: $table.trialConverted, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get cancelled =>
+      $composableBuilder(column: $table.cancelled, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SubscriptionMetricsTableOrderingComposer extends Composer<_$KestrelDatabase, $SubscriptionMetricsTable> {
+  $$SubscriptionMetricsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get activePaid =>
+      $composableBuilder(column: $table.activePaid, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get activeTrial =>
+      $composableBuilder(column: $table.activeTrial, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get newPaid =>
+      $composableBuilder(column: $table.newPaid, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get newTrial =>
+      $composableBuilder(column: $table.newTrial, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get trialConverted =>
+      $composableBuilder(column: $table.trialConverted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get cancelled =>
+      $composableBuilder(column: $table.cancelled, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SubscriptionMetricsTableAnnotationComposer extends Composer<_$KestrelDatabase, $SubscriptionMetricsTable> {
+  $$SubscriptionMetricsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<int> get activePaid => $composableBuilder(column: $table.activePaid, builder: (column) => column);
+
+  GeneratedColumn<int> get activeTrial => $composableBuilder(column: $table.activeTrial, builder: (column) => column);
+
+  GeneratedColumn<int> get newPaid => $composableBuilder(column: $table.newPaid, builder: (column) => column);
+
+  GeneratedColumn<int> get newTrial => $composableBuilder(column: $table.newTrial, builder: (column) => column);
+
+  GeneratedColumn<int> get trialConverted =>
+      $composableBuilder(column: $table.trialConverted, builder: (column) => column);
+
+  GeneratedColumn<int> get cancelled => $composableBuilder(column: $table.cancelled, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SubscriptionMetricsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $SubscriptionMetricsTable,
+          SubscriptionMetricRow,
+          $$SubscriptionMetricsTableFilterComposer,
+          $$SubscriptionMetricsTableOrderingComposer,
+          $$SubscriptionMetricsTableAnnotationComposer,
+          $$SubscriptionMetricsTableCreateCompanionBuilder,
+          $$SubscriptionMetricsTableUpdateCompanionBuilder,
+          (SubscriptionMetricRow, $$SubscriptionMetricsTableReferences),
+          SubscriptionMetricRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$SubscriptionMetricsTableTableManager(_$KestrelDatabase db, $SubscriptionMetricsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SubscriptionMetricsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SubscriptionMetricsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SubscriptionMetricsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<Channel> channel = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<int?> activePaid = const Value.absent(),
+                Value<int?> activeTrial = const Value.absent(),
+                Value<int?> newPaid = const Value.absent(),
+                Value<int?> newTrial = const Value.absent(),
+                Value<int?> trialConverted = const Value.absent(),
+                Value<int?> cancelled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubscriptionMetricsCompanion(
+                day: day,
+                appId: appId,
+                channel: channel,
+                country: country,
+                activePaid: activePaid,
+                activeTrial: activeTrial,
+                newPaid: newPaid,
+                newTrial: newTrial,
+                trialConverted: trialConverted,
+                cancelled: cancelled,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required Channel channel,
+                required String country,
+                Value<int?> activePaid = const Value.absent(),
+                Value<int?> activeTrial = const Value.absent(),
+                Value<int?> newPaid = const Value.absent(),
+                Value<int?> newTrial = const Value.absent(),
+                Value<int?> trialConverted = const Value.absent(),
+                Value<int?> cancelled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubscriptionMetricsCompanion.insert(
+                day: day,
+                appId: appId,
+                channel: channel,
+                country: country,
+                activePaid: activePaid,
+                activeTrial: activeTrial,
+                newPaid: newPaid,
+                newTrial: newTrial,
+                trialConverted: trialConverted,
+                cancelled: cancelled,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SubscriptionMetricsTable, SubscriptionMetricRow>(table),
+                  $$SubscriptionMetricsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$SubscriptionMetricsTableReferences._appIdTable(db),
+                        referencedColumn: $$SubscriptionMetricsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SubscriptionMetricsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $SubscriptionMetricsTable,
+      SubscriptionMetricRow,
+      $$SubscriptionMetricsTableFilterComposer,
+      $$SubscriptionMetricsTableOrderingComposer,
+      $$SubscriptionMetricsTableAnnotationComposer,
+      $$SubscriptionMetricsTableCreateCompanionBuilder,
+      $$SubscriptionMetricsTableUpdateCompanionBuilder,
+      (SubscriptionMetricRow, $$SubscriptionMetricsTableReferences),
+      SubscriptionMetricRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$EngagementsTableCreateCompanionBuilder = EngagementsCompanion Function({
+  required String day,
+  required String appId,
+  Value<int?> dau,
+  Value<int?> wau,
+  Value<int?> mau,
+  Value<int> rowid,
+});
+typedef $$EngagementsTableUpdateCompanionBuilder = EngagementsCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<int?> dau,
+  Value<int?> wau,
+  Value<int?> mau,
+  Value<int> rowid,
+});
+
+final class $$EngagementsTableReferences extends BaseReferences<_$KestrelDatabase, $EngagementsTable, EngagementRow> {
+  $$EngagementsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('engagements__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$EngagementsTableFilterComposer extends Composer<_$KestrelDatabase, $EngagementsTable> {
+  $$EngagementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get dau => $composableBuilder(column: $table.dau, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get wau => $composableBuilder(column: $table.wau, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get mau => $composableBuilder(column: $table.mau, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EngagementsTableOrderingComposer extends Composer<_$KestrelDatabase, $EngagementsTable> {
+  $$EngagementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get dau => $composableBuilder(column: $table.dau, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get wau => $composableBuilder(column: $table.wau, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get mau => $composableBuilder(column: $table.mau, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EngagementsTableAnnotationComposer extends Composer<_$KestrelDatabase, $EngagementsTable> {
+  $$EngagementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get dau => $composableBuilder(column: $table.dau, builder: (column) => column);
+
+  GeneratedColumn<int> get wau => $composableBuilder(column: $table.wau, builder: (column) => column);
+
+  GeneratedColumn<int> get mau => $composableBuilder(column: $table.mau, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EngagementsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $EngagementsTable,
+          EngagementRow,
+          $$EngagementsTableFilterComposer,
+          $$EngagementsTableOrderingComposer,
+          $$EngagementsTableAnnotationComposer,
+          $$EngagementsTableCreateCompanionBuilder,
+          $$EngagementsTableUpdateCompanionBuilder,
+          (EngagementRow, $$EngagementsTableReferences),
+          EngagementRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$EngagementsTableTableManager(_$KestrelDatabase db, $EngagementsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$EngagementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$EngagementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$EngagementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> day = const Value.absent(),
+            Value<String> appId = const Value.absent(),
+            Value<int?> dau = const Value.absent(),
+            Value<int?> wau = const Value.absent(),
+            Value<int?> mau = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => EngagementsCompanion(day: day, appId: appId, dau: dau, wau: wau, mau: mau, rowid: rowid),
+          createCompanionCallback: ({
+            required String day,
+            required String appId,
+            Value<int?> dau = const Value.absent(),
+            Value<int?> wau = const Value.absent(),
+            Value<int?> mau = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => EngagementsCompanion.insert(day: day, appId: appId, dau: dau, wau: wau, mau: mau, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable<$EngagementsTable, EngagementRow>(table), $$EngagementsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$EngagementsTableReferences._appIdTable(db),
+                        referencedColumn: $$EngagementsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EngagementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $EngagementsTable,
+      EngagementRow,
+      $$EngagementsTableFilterComposer,
+      $$EngagementsTableOrderingComposer,
+      $$EngagementsTableAnnotationComposer,
+      $$EngagementsTableCreateCompanionBuilder,
+      $$EngagementsTableUpdateCompanionBuilder,
+      (EngagementRow, $$EngagementsTableReferences),
+      EngagementRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$RetentionsTableCreateCompanionBuilder = RetentionsCompanion Function({
+  required String appId,
+  required String cohortDay,
+  required int cohortSize,
+  Value<int?> day1,
+  Value<int?> day7,
+  Value<int?> day30,
+  Value<int> rowid,
+});
+typedef $$RetentionsTableUpdateCompanionBuilder = RetentionsCompanion Function({
+  Value<String> appId,
+  Value<String> cohortDay,
+  Value<int> cohortSize,
+  Value<int?> day1,
+  Value<int?> day7,
+  Value<int?> day30,
+  Value<int> rowid,
+});
+
+final class $$RetentionsTableReferences extends BaseReferences<_$KestrelDatabase, $RetentionsTable, RetentionRow> {
+  $$RetentionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('retentions__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$RetentionsTableFilterComposer extends Composer<_$KestrelDatabase, $RetentionsTable> {
+  $$RetentionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cohortDay =>
+      $composableBuilder(column: $table.cohortDay, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get cohortSize =>
+      $composableBuilder(column: $table.cohortSize, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get day1 => $composableBuilder(column: $table.day1, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get day7 => $composableBuilder(column: $table.day7, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get day30 => $composableBuilder(column: $table.day30, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RetentionsTableOrderingComposer extends Composer<_$KestrelDatabase, $RetentionsTable> {
+  $$RetentionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cohortDay =>
+      $composableBuilder(column: $table.cohortDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get cohortSize =>
+      $composableBuilder(column: $table.cohortSize, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get day1 =>
+      $composableBuilder(column: $table.day1, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get day7 =>
+      $composableBuilder(column: $table.day7, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get day30 =>
+      $composableBuilder(column: $table.day30, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RetentionsTableAnnotationComposer extends Composer<_$KestrelDatabase, $RetentionsTable> {
+  $$RetentionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cohortDay => $composableBuilder(column: $table.cohortDay, builder: (column) => column);
+
+  GeneratedColumn<int> get cohortSize => $composableBuilder(column: $table.cohortSize, builder: (column) => column);
+
+  GeneratedColumn<int> get day1 => $composableBuilder(column: $table.day1, builder: (column) => column);
+
+  GeneratedColumn<int> get day7 => $composableBuilder(column: $table.day7, builder: (column) => column);
+
+  GeneratedColumn<int> get day30 => $composableBuilder(column: $table.day30, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RetentionsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $RetentionsTable,
+          RetentionRow,
+          $$RetentionsTableFilterComposer,
+          $$RetentionsTableOrderingComposer,
+          $$RetentionsTableAnnotationComposer,
+          $$RetentionsTableCreateCompanionBuilder,
+          $$RetentionsTableUpdateCompanionBuilder,
+          (RetentionRow, $$RetentionsTableReferences),
+          RetentionRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$RetentionsTableTableManager(_$KestrelDatabase db, $RetentionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$RetentionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$RetentionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$RetentionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> appId = const Value.absent(),
+                Value<String> cohortDay = const Value.absent(),
+                Value<int> cohortSize = const Value.absent(),
+                Value<int?> day1 = const Value.absent(),
+                Value<int?> day7 = const Value.absent(),
+                Value<int?> day30 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RetentionsCompanion(
+                appId: appId,
+                cohortDay: cohortDay,
+                cohortSize: cohortSize,
+                day1: day1,
+                day7: day7,
+                day30: day30,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String appId,
+                required String cohortDay,
+                required int cohortSize,
+                Value<int?> day1 = const Value.absent(),
+                Value<int?> day7 = const Value.absent(),
+                Value<int?> day30 = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RetentionsCompanion.insert(
+                appId: appId,
+                cohortDay: cohortDay,
+                cohortSize: cohortSize,
+                day1: day1,
+                day7: day7,
+                day30: day30,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (e.readTable<$RetentionsTable, RetentionRow>(table), $$RetentionsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$RetentionsTableReferences._appIdTable(db),
+                        referencedColumn: $$RetentionsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RetentionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $RetentionsTable,
+      RetentionRow,
+      $$RetentionsTableFilterComposer,
+      $$RetentionsTableOrderingComposer,
+      $$RetentionsTableAnnotationComposer,
+      $$RetentionsTableCreateCompanionBuilder,
+      $$RetentionsTableUpdateCompanionBuilder,
+      (RetentionRow, $$RetentionsTableReferences),
+      RetentionRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$AcquisitionsTableCreateCompanionBuilder = AcquisitionsCompanion Function({
+  required String day,
+  required String appId,
+  required String source,
+  required String medium,
+  required String campaign,
+  required int firstOpens,
+  Value<int> rowid,
+});
+typedef $$AcquisitionsTableUpdateCompanionBuilder = AcquisitionsCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<String> source,
+  Value<String> medium,
+  Value<String> campaign,
+  Value<int> firstOpens,
+  Value<int> rowid,
+});
+
+final class $$AcquisitionsTableReferences
+    extends BaseReferences<_$KestrelDatabase, $AcquisitionsTable, AcquisitionRow> {
+  $$AcquisitionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('acquisitions__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AcquisitionsTableFilterComposer extends Composer<_$KestrelDatabase, $AcquisitionsTable> {
+  $$AcquisitionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get medium =>
+      $composableBuilder(column: $table.medium, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get campaign =>
+      $composableBuilder(column: $table.campaign, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get firstOpens =>
+      $composableBuilder(column: $table.firstOpens, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AcquisitionsTableOrderingComposer extends Composer<_$KestrelDatabase, $AcquisitionsTable> {
+  $$AcquisitionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get medium =>
+      $composableBuilder(column: $table.medium, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get campaign =>
+      $composableBuilder(column: $table.campaign, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get firstOpens =>
+      $composableBuilder(column: $table.firstOpens, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AcquisitionsTableAnnotationComposer extends Composer<_$KestrelDatabase, $AcquisitionsTable> {
+  $$AcquisitionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get medium => $composableBuilder(column: $table.medium, builder: (column) => column);
+
+  GeneratedColumn<String> get campaign => $composableBuilder(column: $table.campaign, builder: (column) => column);
+
+  GeneratedColumn<int> get firstOpens => $composableBuilder(column: $table.firstOpens, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AcquisitionsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $AcquisitionsTable,
+          AcquisitionRow,
+          $$AcquisitionsTableFilterComposer,
+          $$AcquisitionsTableOrderingComposer,
+          $$AcquisitionsTableAnnotationComposer,
+          $$AcquisitionsTableCreateCompanionBuilder,
+          $$AcquisitionsTableUpdateCompanionBuilder,
+          (AcquisitionRow, $$AcquisitionsTableReferences),
+          AcquisitionRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$AcquisitionsTableTableManager(_$KestrelDatabase db, $AcquisitionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$AcquisitionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$AcquisitionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$AcquisitionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> medium = const Value.absent(),
+                Value<String> campaign = const Value.absent(),
+                Value<int> firstOpens = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AcquisitionsCompanion(
+                day: day,
+                appId: appId,
+                source: source,
+                medium: medium,
+                campaign: campaign,
+                firstOpens: firstOpens,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required String source,
+                required String medium,
+                required String campaign,
+                required int firstOpens,
+                Value<int> rowid = const Value.absent(),
+              }) => AcquisitionsCompanion.insert(
+                day: day,
+                appId: appId,
+                source: source,
+                medium: medium,
+                campaign: campaign,
+                firstOpens: firstOpens,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AcquisitionsTable, AcquisitionRow>(table),
+                  $$AcquisitionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$AcquisitionsTableReferences._appIdTable(db),
+                        referencedColumn: $$AcquisitionsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AcquisitionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $AcquisitionsTable,
+      AcquisitionRow,
+      $$AcquisitionsTableFilterComposer,
+      $$AcquisitionsTableOrderingComposer,
+      $$AcquisitionsTableAnnotationComposer,
+      $$AcquisitionsTableCreateCompanionBuilder,
+      $$AcquisitionsTableUpdateCompanionBuilder,
+      (AcquisitionRow, $$AcquisitionsTableReferences),
+      AcquisitionRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$ExchangeRatesTableCreateCompanionBuilder = ExchangeRatesCompanion Function({
+  required String day,
+  required String currency,
+  required double perEuro,
+  Value<int> rowid,
+});
+typedef $$ExchangeRatesTableUpdateCompanionBuilder = ExchangeRatesCompanion Function({
+  Value<String> day,
+  Value<String> currency,
+  Value<double> perEuro,
+  Value<int> rowid,
+});
+
+class $$ExchangeRatesTableFilterComposer extends Composer<_$KestrelDatabase, $ExchangeRatesTable> {
+  $$ExchangeRatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get perEuro =>
+      $composableBuilder(column: $table.perEuro, builder: (column) => ColumnFilters(column));
+}
+
+class $$ExchangeRatesTableOrderingComposer extends Composer<_$KestrelDatabase, $ExchangeRatesTable> {
+  $$ExchangeRatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get perEuro =>
+      $composableBuilder(column: $table.perEuro, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ExchangeRatesTableAnnotationComposer extends Composer<_$KestrelDatabase, $ExchangeRatesTable> {
+  $$ExchangeRatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get currency => $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<double> get perEuro => $composableBuilder(column: $table.perEuro, builder: (column) => column);
+}
+
+class $$ExchangeRatesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $ExchangeRatesTable,
+          ExchangeRateRow,
+          $$ExchangeRatesTableFilterComposer,
+          $$ExchangeRatesTableOrderingComposer,
+          $$ExchangeRatesTableAnnotationComposer,
+          $$ExchangeRatesTableCreateCompanionBuilder,
+          $$ExchangeRatesTableUpdateCompanionBuilder,
+          (ExchangeRateRow, BaseReferences<_$KestrelDatabase, $ExchangeRatesTable, ExchangeRateRow>),
+          ExchangeRateRow,
+          PrefetchHooks Function()
+        > {
+  $$ExchangeRatesTableTableManager(_$KestrelDatabase db, $ExchangeRatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ExchangeRatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ExchangeRatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ExchangeRatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> day = const Value.absent(),
+            Value<String> currency = const Value.absent(),
+            Value<double> perEuro = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => ExchangeRatesCompanion(day: day, currency: currency, perEuro: perEuro, rowid: rowid),
+          createCompanionCallback: ({
+            required String day,
+            required String currency,
+            required double perEuro,
+            Value<int> rowid = const Value.absent(),
+          }) => ExchangeRatesCompanion.insert(day: day, currency: currency, perEuro: perEuro, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExchangeRatesTable, ExchangeRateRow>(table),
+                  BaseReferences<_$KestrelDatabase, $ExchangeRatesTable, ExchangeRateRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExchangeRatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $ExchangeRatesTable,
+      ExchangeRateRow,
+      $$ExchangeRatesTableFilterComposer,
+      $$ExchangeRatesTableOrderingComposer,
+      $$ExchangeRatesTableAnnotationComposer,
+      $$ExchangeRatesTableCreateCompanionBuilder,
+      $$ExchangeRatesTableUpdateCompanionBuilder,
+      (ExchangeRateRow, BaseReferences<_$KestrelDatabase, $ExchangeRatesTable, ExchangeRateRow>),
+      ExchangeRateRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ImportedFilesTableCreateCompanionBuilder = ImportedFilesCompanion Function({
+  required String source,
+  required String name,
+  required String version,
+  required DateTime importedAt,
+  Value<int> rowid,
+});
+typedef $$ImportedFilesTableUpdateCompanionBuilder = ImportedFilesCompanion Function({
+  Value<String> source,
+  Value<String> name,
+  Value<String> version,
+  Value<DateTime> importedAt,
+  Value<int> rowid,
+});
+
+class $$ImportedFilesTableFilterComposer extends Composer<_$KestrelDatabase, $ImportedFilesTable> {
+  $$ImportedFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get importedAt =>
+      $composableBuilder(column: $table.importedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ImportedFilesTableOrderingComposer extends Composer<_$KestrelDatabase, $ImportedFilesTable> {
+  $$ImportedFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get importedAt =>
+      $composableBuilder(column: $table.importedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ImportedFilesTableAnnotationComposer extends Composer<_$KestrelDatabase, $ImportedFilesTable> {
+  $$ImportedFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get version => $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get importedAt =>
+      $composableBuilder(column: $table.importedAt, builder: (column) => column);
+}
+
+class $$ImportedFilesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $ImportedFilesTable,
+          ImportedFileRow,
+          $$ImportedFilesTableFilterComposer,
+          $$ImportedFilesTableOrderingComposer,
+          $$ImportedFilesTableAnnotationComposer,
+          $$ImportedFilesTableCreateCompanionBuilder,
+          $$ImportedFilesTableUpdateCompanionBuilder,
+          (ImportedFileRow, BaseReferences<_$KestrelDatabase, $ImportedFilesTable, ImportedFileRow>),
+          ImportedFileRow,
+          PrefetchHooks Function()
+        > {
+  $$ImportedFilesTableTableManager(_$KestrelDatabase db, $ImportedFilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ImportedFilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ImportedFilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ImportedFilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> source = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> version = const Value.absent(),
+                Value<DateTime> importedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ImportedFilesCompanion(
+                source: source,
+                name: name,
+                version: version,
+                importedAt: importedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String source,
+                required String name,
+                required String version,
+                required DateTime importedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ImportedFilesCompanion.insert(
+                source: source,
+                name: name,
+                version: version,
+                importedAt: importedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ImportedFilesTable, ImportedFileRow>(table),
+                  BaseReferences<_$KestrelDatabase, $ImportedFilesTable, ImportedFileRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ImportedFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $ImportedFilesTable,
+      ImportedFileRow,
+      $$ImportedFilesTableFilterComposer,
+      $$ImportedFilesTableOrderingComposer,
+      $$ImportedFilesTableAnnotationComposer,
+      $$ImportedFilesTableCreateCompanionBuilder,
+      $$ImportedFilesTableUpdateCompanionBuilder,
+      (ImportedFileRow, BaseReferences<_$KestrelDatabase, $ImportedFilesTable, ImportedFileRow>),
+      ImportedFileRow,
+      PrefetchHooks Function()
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -5113,4 +11712,14 @@ class $KestrelDatabaseManager {
       $$KeywordRelevancesTableTableManager(_db, _db.keywordRelevances);
   $$MetadataChangesTableTableManager get metadataChanges =>
       $$MetadataChangesTableTableManager(_db, _db.metadataChanges);
+  $$StoreMetricsTableTableManager get storeMetrics => $$StoreMetricsTableTableManager(_db, _db.storeMetrics);
+  $$RevenuesTableTableManager get revenues => $$RevenuesTableTableManager(_db, _db.revenues);
+  $$AdRevenuesTableTableManager get adRevenues => $$AdRevenuesTableTableManager(_db, _db.adRevenues);
+  $$SubscriptionMetricsTableTableManager get subscriptionMetrics =>
+      $$SubscriptionMetricsTableTableManager(_db, _db.subscriptionMetrics);
+  $$EngagementsTableTableManager get engagements => $$EngagementsTableTableManager(_db, _db.engagements);
+  $$RetentionsTableTableManager get retentions => $$RetentionsTableTableManager(_db, _db.retentions);
+  $$AcquisitionsTableTableManager get acquisitions => $$AcquisitionsTableTableManager(_db, _db.acquisitions);
+  $$ExchangeRatesTableTableManager get exchangeRates => $$ExchangeRatesTableTableManager(_db, _db.exchangeRates);
+  $$ImportedFilesTableTableManager get importedFiles => $$ImportedFilesTableTableManager(_db, _db.importedFiles);
 }

@@ -1,0 +1,7 @@
+Date	App Name	App Apple Identifier	Event	Page Type	Source Type	Engagement Type	Device	Platform Version	Territory	Counts	Unique Counts
+2026-12-01	Cards	111	Impression	Product page	App Store search		iPhone	iOS 26.1	US	900	700
+2026-12-01	Cards	111	Impression	Product page	App Store browse		iPad	iOS 26.1	US	100	90
+2026-12-01	Cards	111	Page view	Product page	App Store search		iPhone	iOS 26.1	US	130	120
+2026-12-01	Cards	111	Page view	Store sheet	App referrer		iPhone	iOS 26.1	US	40	30
+2026-12-01	Cards	111	Page view	Product page	Web referrer		iPhone	iOS 26.1	BR	25	20
+2026-12-01	Other	999	Impression	Product page	App Store search		iPhone	iOS 26.1	US	5	5

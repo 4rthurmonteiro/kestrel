@@ -46,6 +46,7 @@ class AppConfig {
     required this.model,
     this.monetization = const {},
     this.appStoreId,
+    this.appStoreSku,
     this.playPackage,
     this.admobAppIds = const [],
     this.ga4Property,
@@ -63,6 +64,11 @@ class AppConfig {
 
   /// Numeric App Store id, kept as a string.
   final String? appStoreId;
+
+  /// The SKU set in App Store Connect. Sales reports name in-app purchases
+  /// by their app's SKU, so this links them to the app. Kestrel also learns
+  /// it from the app's own rows in the reports.
+  final String? appStoreSku;
 
   /// Google Play package name, like `com.example.app`.
   final String? playPackage;

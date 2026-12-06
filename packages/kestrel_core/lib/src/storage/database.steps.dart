@@ -681,9 +681,804 @@ i1.GeneratedColumn<String> _column_32(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema4 extends i0.VersionedSchema {
+  Schema4({required super.database}) : super(version: 4);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    apps,
+    keywords,
+    keywordSnapshots,
+    rankings,
+    competitors,
+    rawResponses,
+    keywordRelevances,
+    metadataChanges,
+    storeMetrics,
+    revenues,
+    adRevenues,
+    subscriptionMetrics,
+    engagements,
+    retentions,
+    acquisitions,
+    exchangeRates,
+    importedFiles,
+  ];
+  late final Shape0 apps = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'apps',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 keywords = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'keywords',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(keyword, country, channel)'],
+      columns: [_column_6, _column_7, _column_8, _column_9, _column_10],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 keywordSnapshots = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'keyword_snapshots',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(keyword_id, day)'],
+      columns: [
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 rankings = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'rankings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(app_id, keyword_id, day)',
+        'CHECK(position IS NULL OR position BETWEEN 1 AND 200)',
+      ],
+      columns: [_column_11, _column_17, _column_12, _column_18, _column_31],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 competitors = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'competitors',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(keyword_id, day, rank)'],
+      columns: [
+        _column_11,
+        _column_12,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 rawResponses = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'raw_responses',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_6,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 keywordRelevances = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'keyword_relevances',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, keyword)'],
+      columns: [_column_17, _column_7, _column_30, _column_5],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 metadataChanges = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'metadata_changes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_6,
+        _column_17,
+        _column_9,
+        _column_11,
+        _column_32,
+        _column_10,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 storeMetrics = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'store_metrics',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, channel, day, country, source)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_9,
+        _column_8,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 revenues = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'revenues',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(app_id, channel, day, country, kind, currency)',
+      ],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_9,
+        _column_8,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 adRevenues = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'ad_revenues',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, day, country)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_8,
+        _column_48,
+        _column_39,
+        _column_49,
+        _column_45,
+        _column_50,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 subscriptionMetrics = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'subscription_metrics',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, channel, day, country)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_9,
+        _column_8,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 engagements = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'engagements',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, day)'],
+      columns: [_column_11, _column_17, _column_57, _column_58, _column_59],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 retentions = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'retentions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, cohort_day)'],
+      columns: [
+        _column_17,
+        _column_60,
+        _column_61,
+        _column_62,
+        _column_63,
+        _column_64,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 acquisitions = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'acquisitions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(app_id, day, source, medium, campaign)'],
+      columns: [
+        _column_11,
+        _column_17,
+        _column_25,
+        _column_65,
+        _column_66,
+        _column_67,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 exchangeRates = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'exchange_rates',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(day, currency)'],
+      columns: [_column_11, _column_39, _column_68],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 importedFiles = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'imported_files',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source, name)'],
+      columns: [_column_25, _column_1, _column_69, _column_70],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get channel =>
+      columnsByName['channel']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get country =>
+      columnsByName['country']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get impressions =>
+      columnsByName['impressions']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pageViews =>
+      columnsByName['page_views']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get downloads =>
+      columnsByName['downloads']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get installs =>
+      columnsByName['installs']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_33(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'source',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL DEFAULT \'\'',
+      defaultValue: const i1.CustomExpression('\'\''),
+    );
+i1.GeneratedColumn<int> _column_34(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'impressions',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_35(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'page_views',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_36(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'downloads',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_37(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'installs',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape10 extends i0.VersionedTable {
+  Shape10({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get channel =>
+      columnsByName['channel']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get country =>
+      columnsByName['country']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get kind =>
+      columnsByName['kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get currency =>
+      columnsByName['currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get units =>
+      columnsByName['units']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get grossMicros =>
+      columnsByName['gross_micros']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get proceedsMicros =>
+      columnsByName['proceeds_micros']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get proceedsCurrency =>
+      columnsByName['proceeds_currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get proceedsType =>
+      columnsByName['proceeds_type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get reportCurrency =>
+      columnsByName['report_currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get grossConvertedMicros =>
+      columnsByName['gross_converted_micros']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get proceedsConvertedMicros =>
+      columnsByName['proceeds_converted_micros']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_38(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'kind',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_39(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'currency',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_40(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'units',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0',
+      defaultValue: const i1.CustomExpression('0'),
+    );
+i1.GeneratedColumn<int> _column_41(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'gross_micros',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_42(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'proceeds_micros',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_43(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'proceeds_currency',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_44(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'proceeds_type',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_45(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'report_currency',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_46(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'gross_converted_micros',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_47(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'proceeds_converted_micros',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape11 extends i0.VersionedTable {
+  Shape11({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get country =>
+      columnsByName['country']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get earningsMicros =>
+      columnsByName['earnings_micros']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get currency =>
+      columnsByName['currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get impressions =>
+      columnsByName['impressions']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get reportCurrency =>
+      columnsByName['report_currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get earningsConvertedMicros =>
+      columnsByName['earnings_converted_micros']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_48(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'earnings_micros',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_49(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'impressions',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0',
+      defaultValue: const i1.CustomExpression('0'),
+    );
+i1.GeneratedColumn<int> _column_50(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'earnings_converted_micros',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape12 extends i0.VersionedTable {
+  Shape12({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get channel =>
+      columnsByName['channel']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get country =>
+      columnsByName['country']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get activePaid =>
+      columnsByName['active_paid']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get activeTrial =>
+      columnsByName['active_trial']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get newPaid =>
+      columnsByName['new_paid']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get newTrial =>
+      columnsByName['new_trial']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get trialConverted =>
+      columnsByName['trial_converted']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get cancelled =>
+      columnsByName['cancelled']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_51(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'active_paid',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_52(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'active_trial',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_53(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'new_paid',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_54(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'new_trial',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_55(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'trial_converted',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_56(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'cancelled',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape13 extends i0.VersionedTable {
+  Shape13({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get dau =>
+      columnsByName['dau']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get wau =>
+      columnsByName['wau']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get mau =>
+      columnsByName['mau']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_57(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'dau',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_58(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'wau',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_59(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'mau',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape14 extends i0.VersionedTable {
+  Shape14({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cohortDay =>
+      columnsByName['cohort_day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get cohortSize =>
+      columnsByName['cohort_size']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get day1 =>
+      columnsByName['day1']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get day7 =>
+      columnsByName['day7']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get day30 =>
+      columnsByName['day30']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_60(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'cohort_day',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_61(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'cohort_size',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_62(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'day1',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_63(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'day7',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_64(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'day30',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape15 extends i0.VersionedTable {
+  Shape15({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get appId =>
+      columnsByName['app_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get medium =>
+      columnsByName['medium']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get campaign =>
+      columnsByName['campaign']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get firstOpens =>
+      columnsByName['first_opens']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_65(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'medium',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_66(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'campaign',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_67(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'first_opens',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
+
+class Shape16 extends i0.VersionedTable {
+  Shape16({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get day =>
+      columnsByName['day']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get currency =>
+      columnsByName['currency']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get perEuro =>
+      columnsByName['per_euro']! as i1.GeneratedColumn<double>;
+}
+
+i1.GeneratedColumn<double> _column_68(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'per_euro',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL',
+    );
+
+class Shape17 extends i0.VersionedTable {
+  Shape17({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get version =>
+      columnsByName['version']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get importedAt =>
+      columnsByName['imported_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_69(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'version',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_70(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'imported_at',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -697,6 +1492,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from2To3(migrator, schema);
         return 3;
+      case 3:
+        final schema = Schema4(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from3To4(migrator, schema);
+        return 4;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -706,6 +1506,11 @@ i0.MigrationStepWithVersion migrationSteps({
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
+  step: migrationSteps(
+    from1To2: from1To2,
+    from2To3: from2To3,
+    from3To4: from3To4,
+  ),
 );

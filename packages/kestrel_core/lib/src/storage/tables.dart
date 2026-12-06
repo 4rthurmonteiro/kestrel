@@ -126,3 +126,153 @@ class MetadataChanges extends Table {
   TextColumn get note => text()();
   DateTimeColumn get createdAt => dateTime()();
 }
+
+// Performance tables, added in v4. Amounts are integer micros (1 unit of
+// currency = 1,000,000) so sums never drift. Every revenue amount keeps its
+// original currency; converted columns hold the same amount in the report
+// currency named next to them, filled by `kestrel sync`.
+
+/// Store funnel per app, store, day, country and traffic source. An empty
+/// [source] is the total over every source.
+@DataClassName('StoreMetricRow')
+class StoreMetrics extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get channel => textEnum<Channel>()();
+  TextColumn get country => text().withLength(min: 2, max: 2)();
+  TextColumn get source => text().withDefault(const Constant(''))();
+  IntColumn get impressions => integer().nullable()();
+  IntColumn get pageViews => integer().nullable()();
+  IntColumn get downloads => integer().nullable()();
+
+  /// Every new install, store listing or not. Google Play only.
+  IntColumn get installs => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, channel, day, country, source};
+}
+
+/// Store sales per app, store, day, country, kind and customer currency.
+@DataClassName('RevenueRow')
+class Revenues extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get channel => textEnum<Channel>()();
+  TextColumn get country => text().withLength(min: 2, max: 2)();
+  TextColumn get kind => textEnum<RevenueKind>()();
+
+  /// Currency the customer paid in.
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  IntColumn get units => integer().withDefault(const Constant(0))();
+
+  /// What customers paid, in [currency].
+  IntColumn get grossMicros => integer()();
+
+  /// What the developer receives after store fees, in [proceedsCurrency].
+  IntColumn get proceedsMicros => integer().nullable()();
+  TextColumn get proceedsCurrency => text().nullable()();
+
+  /// Whether [proceedsMicros] is the store's figure or an estimate.
+  TextColumn get proceedsType => textEnum<MetricType>().nullable()();
+
+  TextColumn get reportCurrency => text().nullable()();
+  IntColumn get grossConvertedMicros => integer().nullable()();
+  IntColumn get proceedsConvertedMicros => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, channel, day, country, kind, currency};
+}
+
+/// AdMob estimated earnings and impressions per app, day and country.
+@DataClassName('AdRevenueRow')
+class AdRevenues extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get country => text().withLength(min: 2, max: 2)();
+  IntColumn get earningsMicros => integer()();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  IntColumn get impressions => integer().withDefault(const Constant(0))();
+  TextColumn get reportCurrency => text().nullable()();
+  IntColumn get earningsConvertedMicros => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, day, country};
+}
+
+/// Subscription counts per app, store, day and country. A null count means
+/// the store does not report it.
+@DataClassName('SubscriptionMetricRow')
+class SubscriptionMetrics extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get channel => textEnum<Channel>()();
+  TextColumn get country => text().withLength(min: 2, max: 2)();
+  IntColumn get activePaid => integer().nullable()();
+  IntColumn get activeTrial => integer().nullable()();
+  IntColumn get newPaid => integer().nullable()();
+  IntColumn get newTrial => integer().nullable()();
+  IntColumn get trialConverted => integer().nullable()();
+  IntColumn get cancelled => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, channel, day, country};
+}
+
+/// Active users per app and day, from GA4. [mau] is GA4's 28-day count.
+@DataClassName('EngagementRow')
+class Engagements extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  IntColumn get dau => integer().nullable()();
+  IntColumn get wau => integer().nullable()();
+  IntColumn get mau => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, day};
+}
+
+/// Users of a first-open cohort still active N days later, from GA4.
+@DataClassName('RetentionRow')
+class Retentions extends Table {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get cohortDay => text().withLength(min: 10, max: 10)();
+  IntColumn get cohortSize => integer()();
+  IntColumn get day1 => integer().nullable()();
+  IntColumn get day7 => integer().nullable()();
+  IntColumn get day30 => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, cohortDay};
+}
+
+/// `first_open` events per app, day, source, medium and campaign, from GA4.
+@DataClassName('AcquisitionRow')
+class Acquisitions extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get source => text()();
+  TextColumn get medium => text()();
+  TextColumn get campaign => text()();
+  IntColumn get firstOpens => integer()();
+
+  @override
+  Set<Column> get primaryKey => {appId, day, source, medium, campaign};
+}
+
+/// ECB reference rates: units of [currency] per euro, per publishing day.
+@DataClassName('ExchangeRateRow')
+class ExchangeRates extends Table with _Daily {
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  RealColumn get perEuro => real()();
+
+  @override
+  Set<Column> get primaryKey => {day, currency};
+}
+
+/// Report files already imported, so a sync skips unchanged ones.
+@DataClassName('ImportedFileRow')
+class ImportedFiles extends Table {
+  TextColumn get source => text()();
+  TextColumn get name => text()();
+
+  /// Changes when the file changes, like a Cloud Storage generation.
+  TextColumn get version => text()();
+  DateTimeColumn get importedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {source, name};
+}

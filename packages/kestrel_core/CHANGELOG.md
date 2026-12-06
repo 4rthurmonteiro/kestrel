@@ -1,3 +1,12 @@
+## 0.4.0
+
+- App performance sources: App Store Connect analytics reports, sales and subscription reports; Google Play Console reports from Cloud Storage; AdMob network reports; GA4 active users, retention and `first_open` acquisition. Fixtures for these are synthetic, written from the services' documentation.
+- Auth: ES256 and RS256 JWTs, Google service accounts, OAuth refresh tokens and the installed-app flow with PKCE.
+- Currency conversion with ECB reference rates, cached per day.
+- `PerformanceSyncJob`, `ConfiguredSyncs`, `PerformanceReport` with terminal, HTML, CSV and JSON rendering, and daily series for charts.
+- Schema v4: store metrics, revenues, ad revenues, subscriptions, engagement, retention, acquisitions, exchange rates and imported files.
+- Config: optional `app_store_sku`. Credentials: `app_store_connect.vendor_number`.
+
 ## 0.3.0
 
 - Rank tracking: `RankTracker`, `RankingSource` for the App Store and Google Play, and `track` keywords per app in config.

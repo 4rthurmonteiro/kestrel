@@ -87,10 +87,17 @@ Per app, per country, per day, per traffic source where the store provides it (s
 | Page views | Product page views (unique devices) | Store listing visitors | Official |
 | Downloads | First-time downloads | Store listing acquisitions | Official |
 | Conversion rate | downloads / page views | acquisitions / visitors | Derived |
+| Installs | not available | Installs from every source, by country | Official |
+
+Sources: the App Store Connect Analytics Reports API (App Store Discovery and Engagement, App Downloads) and the Google Play statistics files exported to Cloud Storage (store performance by country and by traffic source, installs by country). Traffic sources are stored per source, and a total row per country and day carries the funnel. Google Play reports source totals without a country, stored under country `zz`.
 
 ## 3. Revenue
 
 All revenue is stored in the original currency and converted to `report_currency` using the daily exchange rate of the day of the transaction. Store fees are kept separately so gross and net can both be shown.
+
+**Exchange rates.** Kestrel uses the euro reference rates of the European Central Bank (`data-api.ecb.europa.eu`): free, no account, published once per working day around 16:00 CET, and what most accounting uses. A conversion between two currencies goes through the euro. Weekends and holidays use the last publication up to 7 days earlier. Rates are cached per day in the `exchange_rates` table and only missing days are fetched. The ECB covers about 30 currencies; an amount in any other currency keeps its original value, has no converted value, is left out of money totals, and the report says how many rows that affects.
+
+**Store fees.** App Store sales reports give proceeds per unit, so App Store net revenue is Official. Google Play sales reports give the charged price only, so Google Play net revenue is gross × 0.85, labeled Estimated (the 15% fee applies to the first USD 1M a year and to subscriptions; larger developers pay more).
 
 ### Paid apps
 
@@ -98,14 +105,14 @@ All revenue is stored in the original currency and converted to `report_currency
 |---|---|---|
 | Units | paid downloads | Official |
 | Gross revenue | units × price paid | Official |
-| Net revenue | gross revenue − store fees | Official |
+| Net revenue | gross revenue − store fees | Official on the App Store, Estimated on Google Play |
 | Purchase conversion | units / page views | Derived |
 
 ### Free apps: ads
 
 | Metric | Definition | Type |
 |---|---|---|
-| Ad revenue | estimated earnings from AdMob | Official (AdMob estimate) |
+| Ad revenue | estimated earnings from AdMob, in the AdMob account currency | Official (AdMob estimate) |
 | Impressions | ad impressions | Official |
 | eCPM | ad revenue / impressions × 1,000 | Derived |
 | Ad ARPDAU | ad revenue / daily active users | Derived |
@@ -115,7 +122,8 @@ All revenue is stored in the original currency and converted to `report_currency
 | Metric | Definition | Type |
 |---|---|---|
 | New subscriptions | started subscriptions (trials counted separately) | Official |
-| Trial conversion | trials that became paid / trials that ended | Derived |
+| New trials | started free trials (App Store subscription events) | Official |
+| Trial conversion | trials converted to paid in the period / trials started in the period | Estimated |
 | Active subscriptions | paying subscriptions at the end of the day | Official |
 | Churn | subscriptions cancelled or expired in the period / active at the start | Derived |
 | Subscription revenue | gross and net, as for paid apps | Official |
@@ -129,12 +137,16 @@ revenue per install (30 days) = revenue from users installed in a period, over t
 
 Revenue per install needs revenue tied to install date, which only analytics events can give. First version: approximate with the period's revenue over the period's installs, labeled Estimated.
 
+Trial conversion is Estimated because neither store reports when a trial ends: trials started late in a period convert in the next one. Over several weeks the two counts line up.
+
 ## 4. Engagement (Firebase Analytics / GA4)
 
 | Metric | Definition | Type |
 |---|---|---|
-| DAU, WAU, MAU | active users per day, week, month | Official |
+| DAU, WAU, MAU | `activeUsers`, `active7DayUsers` and `active28DayUsers` per day; GA4's month is 28 days | Official |
 | Retention D1, D7, D30 | share of users who return 1, 7 and 30 days after first open | Official (GA4 cohorts) |
+
+GA4 figures are per app, not per country. A cohort's day N stays empty until day N is complete, so recent cohorts fill in over later syncs.
 | Acquisition source | source and campaign of `first_open` | Official |
 
 ## 5. Campaigns
@@ -159,5 +171,5 @@ Per query and page, per day: impressions, clicks, CTR (clicks / impressions) and
 
 1. Calibration of autocomplete popularity against Apple Search Ads.
 2. Difficulty weights, and installs vs ratings on Google Play.
-3. Exchange rate source for currency conversion.
+3. ~~Exchange rate source for currency conversion.~~ Answered: ECB reference rates, see Revenue.
 4. How far back each service lets us import history on the first sync.

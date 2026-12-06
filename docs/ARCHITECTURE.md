@@ -39,9 +39,11 @@ lib/src/
 ├── config/         kestrel.yaml parsing and validation
 ├── credentials/    reading credentials from the local credentials file
 ├── storage/        SQLite database, migrations, repositories
+├── auth/           JWT signing (ES256, RS256), service accounts, OAuth
 ├── sources/        one folder per external service (see Integrations)
+├── currency/       ECB exchange rates and conversion
 ├── metrics/        formulas from docs/METRICS.md
-├── jobs/           collection jobs: keywords, rankings, performance
+├── performance/    performance syncs, the sync job, the performance report
 └── reports/        report models, plus HTML, CSV and JSON renderers
 ```
 
@@ -59,21 +61,27 @@ kestrel keywords track           record today's rankings for tracked keywords
 kestrel metadata record <app>    record a title, subtitle or keywords change
 kestrel metadata compare <n>     compare rankings before and after a change
 kestrel sync                     pull performance data from every connected service
-kestrel report [app]             build a report
+kestrel report <app>             performance for a period, from synced data
+kestrel auth admob               sign in to AdMob in a browser
 kestrel campaign link <name>     generate tracked store links
 kestrel doctor                   check config, credentials and connectivity
 ```
 
-`kestrel sync` is what a daily cron job (or Task Scheduler on Windows) runs. No process has to stay alive. Until it exists, schedule `kestrel keywords track`: it never prompts, a second run on the same day updates that day's rows, and a lock file (`~/.kestrel/track.lock`, ignored after 2 hours) stops two runs from overlapping. It exits 1 only when every search failed.
+`kestrel sync` and `kestrel keywords track` are what a daily cron job (or Task Scheduler on Windows) runs. No process has to stay alive. Neither prompts, and a second run on the same day updates that day's rows. `keywords track` holds a lock file (`~/.kestrel/track.lock`, ignored after 2 hours) so two runs never overlap, and exits 1 only when every search failed.
+
+`kestrel sync` downloads the last 7 days by default (`--days`, or `--from` and `--to`), since stores revise recent days. It runs each configured service on its own: a service whose credentials are missing is listed as skipped with the missing keys, a service that fails is listed as failed, and the others still run. Then it converts revenue to `report_currency`. It exits 1 only when no service succeeded. Files already imported (App Store report instances, Google Play files by generation) are not downloaded again.
 
 ```
 # crontab: every day at 07:17
-17 7 * * * cd ~/kestrel-config && kestrel keywords track --quiet >> ~/.kestrel/track.log 2>&1
+17 7 * * * cd ~/kestrel-config && kestrel sync --quiet >> ~/.kestrel/sync.log 2>&1
+19 7 * * * cd ~/kestrel-config && kestrel keywords track --quiet >> ~/.kestrel/track.log 2>&1
 ```
+
+`kestrel report <app>` reads only the database. Every number carries its source and type (Official, Derived or Estimated) in every format, and estimated values are marked with `~` in the terminal.
 
 ### kestrel_app
 
-Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
+Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, and performance dashboards per app with date range and country filters. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
 
 ## Storage
 
@@ -82,7 +90,7 @@ Flutter desktop app for exploring the same data visually: keyword tables, rankin
 - Everything is stored with a date, so every metric has history.
 - Raw responses from external services are kept for a limited time (useful to recompute metrics after a formula change and to debug a source that changed format).
 
-Main tables (first draft):
+Main tables (campaign tables are a draft):
 
 | Table | Holds |
 |---|---|
@@ -93,9 +101,15 @@ Main tables (first draft):
 | `competitors` | top results per keyword per day |
 | `keyword_relevances` | core, related or irrelevant, per app and keyword |
 | `metadata_changes` | store metadata changes per app, with the day they went live |
-| `store_metrics` | impressions, page views, downloads, by source, per day |
-| `revenue` | sales, subscriptions and ad revenue per day, per country, in original currency and in the report currency |
-| `engagement` | active users and retention per day |
+| `store_metrics` | impressions, page views, downloads and installs per store, day, country and traffic source (empty source is the total) |
+| `revenues` | units, gross and proceeds per store, day, country, kind (app, in-app, subscription) and currency, plus the amounts in the report currency |
+| `ad_revenues` | AdMob earnings and impressions per day and country, original and converted |
+| `subscription_metrics` | active, new, trial and cancelled subscriptions per store, day and country |
+| `engagements` | DAU, WAU and MAU per day |
+| `retentions` | GA4 cohort size and returning users on day 1, 7 and 30 |
+| `acquisitions` | `first_open` per day, source, medium and campaign |
+| `exchange_rates` | ECB rates per day, units per euro |
+| `imported_files` | report files already imported, with their version |
 | `campaigns` | campaign name, links, tokens |
 | `campaign_results` | page views, downloads and revenue per campaign per day |
 
@@ -112,6 +126,7 @@ apps:
     name: Interregnum Roguelike
     model: paid
     app_store_id: "0000000000"
+    app_store_sku: ROGUE01          # optional: links in-app sales to the app
     play_package: com.example.roguelike
     seeds: [roguelike, card game, deckbuilder]
     track: [roguelike, card game]   # rankings recorded by `kestrel keywords track`
@@ -136,6 +151,15 @@ website:
 - Later: the operating system keychain (macOS Keychain, Windows Credential Manager, libsecret on Linux), behind the same interface.
 - `kestrel doctor` reports which credentials are missing or expired, without printing them.
 
+Keys per service (each is needed only when an app in `kestrel.yaml` uses the service):
+
+| Service | Keys |
+|---|---|
+| App Store Connect | `app_store_connect.issuer_id`, `key_id`, `private_key_path` (the `.p8` file), `vendor_number` (for sales and subscriptions) |
+| Google Play Console | `google_play.service_account_path` (JSON key with read access to the bucket), `reports_bucket` (`pubsite_prod_rev_...`, with or without `gs://`) |
+| AdMob | `admob.oauth_client_id`, `oauth_client_secret` (a "Desktop app" OAuth client), `publisher_id`, and `refresh_token`, stored by `kestrel auth admob` |
+| Google Analytics | `google_analytics.service_account_path`, a service account added to the GA4 property as a Viewer |
+
 ## Integrations
 
 | Service | Used for | Access | Status |
@@ -146,10 +170,11 @@ website:
 | Google autocomplete | web keyword discovery | public endpoint | built |
 | Apple Search Ads | official App Store keyword popularity | your account | to validate |
 | Google Ads Keyword Planner | Google search volume | Google Ads API, developer token | to validate |
-| App Store Connect API | impressions, page views, downloads by source, sales, subscriptions, campaigns | API key (`.p8`) | to build |
-| Google Play Console | installs, store listing visitors and conversion, sales, subscriptions | reports exported to a Google Cloud Storage bucket, service account | to build |
-| AdMob API | ad revenue, impressions, eCPM | OAuth | to build |
-| Google Analytics Data API | active users, retention, acquisition source (Firebase Analytics is a GA4 property) | service account | to build |
+| App Store Connect API | impressions, page views, downloads by source, sales, subscriptions | API key (`.p8`), Analytics Reports API and sales reports | built, tested with fixtures written from Apple's documentation |
+| Google Play Console | installs, store listing visitors and conversion, sales, subscriptions | reports exported to a Google Cloud Storage bucket, service account | built, tested with fixtures written from Google's documentation |
+| AdMob API | ad revenue, impressions, eCPM | OAuth, installed-app flow on a loopback address | built, tested with fixtures written from Google's documentation |
+| Google Analytics Data API | active users, retention, acquisition source (Firebase Analytics is a GA4 property) | service account | built, tested with fixtures written from Google's documentation |
+| European Central Bank | exchange rates | public data API | built, tested with a recorded response |
 | Google Search Console API | website queries, clicks, positions | service account | to build |
 
 "To validate" means the access path still has to be confirmed in practice before it goes into a phase plan.

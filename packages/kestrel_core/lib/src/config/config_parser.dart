@@ -50,7 +50,7 @@ class ConfigParser {
 
   static const _topKeys = {'report_currency', 'countries', 'apps', 'website', 'storage'};
   static const _appKeys = {
-    'id', 'name', 'model', 'monetization', 'app_store_id', 'play_package', //
+    'id', 'name', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
     'admob_app_ids', 'ga4_property', 'seeds', 'track',
   };
   static const _websiteKeys = {'search_console_property'};
@@ -251,6 +251,7 @@ class ConfigParser {
       );
     }
 
+    final sku = ctx.optionalString(node, 'app_store_sku', '$path.app_store_sku');
     final ga4 = ctx.optionalString(node, 'ga4_property', '$path.ga4_property');
     if (ga4 != null && !_ga4Property.hasMatch(ga4)) {
       ctx.add('$path.ga4_property', 'expected the numeric GA4 property id', node.nodes['ga4_property']);
@@ -281,6 +282,7 @@ class ConfigParser {
       model: model!,
       monetization: Set.unmodifiable(monetization),
       appStoreId: appStoreId,
+      appStoreSku: sku,
       playPackage: playPackage,
       admobAppIds: List.unmodifiable(admob),
       ga4Property: ga4,

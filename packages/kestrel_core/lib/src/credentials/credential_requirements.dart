@@ -57,7 +57,12 @@ final credentialRequirements = <CredentialRequirement>[
   CredentialRequirement(
     service: 'app_store_connect',
     label: 'App Store Connect API',
-    keys: const ['app_store_connect.issuer_id', 'app_store_connect.key_id', 'app_store_connect.private_key_path'],
+    keys: const [
+      'app_store_connect.issuer_id',
+      'app_store_connect.key_id',
+      'app_store_connect.private_key_path',
+      'app_store_connect.vendor_number',
+    ],
     phase: 3,
     appliesTo: (c) => c.apps.any((a) => a.onAppStore),
   ),

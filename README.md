@@ -56,11 +56,13 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [x] Keyword table and ranking history chart in the desktop app
 
 ### Phase 3: App performance
-- [ ] App Store Connect API: impressions, page views, downloads, sales, subscriptions
-- [ ] Google Play Console reports: visitors, installs, sales, subscriptions
-- [ ] AdMob API: ad revenue
-- [ ] Google Analytics Data API (Firebase Analytics): active users, retention, acquisition
-- [ ] Desktop app dashboards (macOS, Linux, Windows)
+- [x] App Store Connect API: impressions, page views, downloads, sales, subscriptions
+- [x] Google Play Console reports: visitors, installs, sales, subscriptions
+- [x] AdMob API: ad revenue
+- [x] Google Analytics Data API (Firebase Analytics): active users, retention, acquisition
+- [x] Currency conversion with ECB rates
+- [x] `kestrel sync` and `kestrel report`
+- [x] Desktop app dashboards (macOS, Linux, Windows)
 
 ### Phase 4: Campaigns
 - [ ] Generate tracked links (`ct=` for the App Store, UTM for Google Play)

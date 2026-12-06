@@ -5,10 +5,13 @@ import 'package:args/command_runner.dart';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:path/path.dart' as p;
 
+import 'commands/auth_command.dart';
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
 import 'commands/keywords_command.dart';
 import 'commands/metadata_command.dart';
+import 'commands/report_command.dart';
+import 'commands/sync_command.dart';
 import 'context.dart';
 
 /// Exit codes, following sysexits where one fits.
@@ -28,6 +31,9 @@ class KestrelRunner extends CommandRunner<int> {
     addCommand(DoctorCommand());
     addCommand(KeywordsCommand());
     addCommand(MetadataCommand());
+    addCommand(SyncCommand());
+    addCommand(ReportCommand());
+    addCommand(AuthCommand());
   }
 
   final CliContext context;

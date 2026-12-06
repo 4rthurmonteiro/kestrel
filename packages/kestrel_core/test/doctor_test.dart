@@ -60,10 +60,11 @@ void main() {
     await credentials.write('app_store_connect.issuer_id', const Secret('TOP-SECRET-1'));
     await credentials.write('app_store_connect.key_id', const Secret('TOP-SECRET-2'));
     await credentials.write('app_store_connect.private_key_path', const Secret('TOP-SECRET-3'));
+    await credentials.write('app_store_connect.vendor_number', const Secret('TOP-SECRET-4'));
     final results = await run();
     final text = results.map((r) => '${r.message} ${r.hint}').join('\n');
     expect(text, isNot(contains('TOP-SECRET')));
-    expect(text, contains('App Store Connect API: all 3 keys set'));
+    expect(text, contains('App Store Connect API: all 4 keys set'));
   });
 
   test('reports unreachable services', () async {

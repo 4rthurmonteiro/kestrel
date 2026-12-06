@@ -25,6 +25,18 @@ class SourceHttpException implements Exception {
   String toString() => '$source answered HTTP $statusCode.';
 }
 
+/// Thrown when a source fails for a reason the user can fix, like missing
+/// access. The message says what to check.
+class SourceException implements Exception {
+  SourceException(this.source, this.message);
+
+  final String source;
+  final String message;
+
+  @override
+  String toString() => '$source: $message';
+}
+
 /// Keyword suggestions as a user types, in one channel.
 abstract interface class AutocompleteSource {
   Channel get channel;
