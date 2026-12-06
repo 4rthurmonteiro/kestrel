@@ -337,6 +337,18 @@ void main() {
       expect(row.grossConvertedMicros, 6000000);
     });
 
+    test('with no service to run, nothing is fetched to convert', () async {
+      final client = KestrelHttpClient(inner: MockClient((r) async => fail('asked ${r.url}')));
+      final report = await PerformanceSyncJob(
+        db: db,
+        syncs: ConfiguredSyncs(const [], const [SkippedService('AdMob', 'missing admob.refresh_token')]),
+        converter: CurrencyConverter(db: db, source: EcbRateSource(client)),
+        reportCurrency: 'BRL',
+      ).run(const SyncWindow(apps: [], from: '2026-12-01', to: '2026-12-01'));
+      expect(report.outcomes, isEmpty);
+      expect(report.skipped, hasLength(1));
+    });
+
     test('normalizes bucket names', () {
       expect(ConfiguredSyncs.bucketName('gs://pubsite_prod_rev_1/'), 'pubsite_prod_rev_1');
       expect(ConfiguredSyncs.bucketName(' pubsite_prod_rev_1 '), 'pubsite_prod_rev_1');

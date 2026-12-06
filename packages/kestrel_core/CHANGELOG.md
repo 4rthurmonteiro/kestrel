@@ -1,3 +1,10 @@
+## 0.7.0
+
+- Automation: `ScheduleTime`, crontab block and Task Scheduler helpers, `RunStatusStore` and `RunLog`. `Doctor` reports the last scheduled runs.
+- `ContentPlanner` suggestions from Search Console opportunities and Google keyword gaps, with renderers, and `buildContentDraft` for Markdown drafts marked for review.
+- Config: optional `website.drafts_dir`.
+- `PerformanceSyncJob` skips currency conversion when no service ran.
+
 ## 0.6.0
 
 - `SearchConsoleSync`: website impressions, clicks and positions per query, page, country and day, from the Search Console API. Fixture is synthetic, written from Google's documentation.

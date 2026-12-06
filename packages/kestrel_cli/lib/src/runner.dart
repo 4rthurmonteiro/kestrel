@@ -7,11 +7,14 @@ import 'package:path/path.dart' as p;
 
 import 'commands/auth_command.dart';
 import 'commands/campaign_command.dart';
+import 'commands/content_command.dart';
+import 'commands/daily_command.dart';
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
 import 'commands/keywords_command.dart';
 import 'commands/metadata_command.dart';
 import 'commands/report_command.dart';
+import 'commands/schedule_command.dart';
 import 'commands/sync_command.dart';
 import 'commands/website_command.dart';
 import 'context.dart';
@@ -37,10 +40,45 @@ class KestrelRunner extends CommandRunner<int> {
     addCommand(ReportCommand());
     addCommand(CampaignCommand());
     addCommand(WebsiteCommand());
+    addCommand(ContentCommand());
+    addCommand(DailyCommand());
+    addCommand(ScheduleCommand());
     addCommand(AuthCommand());
   }
 
   final CliContext context;
+
+  /// Short lines a job command leaves for its run status, like
+  /// `ok AdMob: 12 row(s)`. See [recordedJobs].
+  final runSummary = <String>[];
+
+  /// Commands whose last run is saved for `kestrel doctor`, by job name.
+  static const recordedJobs = {'sync': 'sync', 'keywords track': 'track'};
+
+  static String? _jobOf(ArgResults top) {
+    final names = <String>[];
+    for (var c = top.command; c != null; c = c.command) {
+      names.add(c.name!);
+    }
+    return recordedJobs[names.join(' ')];
+  }
+
+  Future<void> _record(String job, DateTime started, int exitCode, List<String> summary) async {
+    try {
+      await RunStatusStore.inHome(kestrelHome(environment: context.environment)).record(
+        JobRun(
+          job: job,
+          startedAt: started,
+          finishedAt: context.clock(),
+          exitCode: exitCode,
+          summary: summary.take(12).toList(),
+        ),
+      );
+    } on Object catch (e) {
+      // The job itself is what matters; say so and go on.
+      context.err.writeln('Could not save the run status: $e');
+    }
+  }
 
   @override
   Future<int> run(Iterable<String> args) async {
@@ -67,13 +105,31 @@ class KestrelRunner extends CommandRunner<int> {
       context.out.writeln('kestrel $kestrelVersion');
       return ExitCode.ok;
     }
-    return super.runCommand(topLevelResults);
+    final job = _jobOf(topLevelResults);
+    if (job == null) return super.runCommand(topLevelResults);
+    final started = context.clock();
+    runSummary.clear();
+    final int code;
+    try {
+      code = await super.runCommand(topLevelResults) ?? ExitCode.ok;
+    } on CommandFailure catch (e) {
+      await _record(job, started, ExitCode.failure, [e.message]);
+      rethrow;
+    } on ConfigException catch (e) {
+      await _record(job, started, ExitCode.failure, ['$e'.split('\n').first]);
+      rethrow;
+    }
+    await _record(job, started, code, runSummary);
+    return code;
   }
 }
 
 /// Shared helpers for Kestrel commands.
 abstract class KestrelCommand extends Command<int> {
   CliContext get context => (runner as KestrelRunner).context;
+
+  /// Lines for this run's status, when the command is a recorded job.
+  List<String> get runSummary => (runner as KestrelRunner).runSummary;
 
   /// The config path from `--config`, relative to the working directory.
   String get configPath {

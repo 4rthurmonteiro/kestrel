@@ -196,6 +196,20 @@ Research on the Google channel uses Google autocomplete for popularity (section 
 
 Keyword Planner volumes (section 1) are not used yet: that access path is still to validate.
 
+## 7. Content suggestions
+
+`kestrel content suggest` turns data Kestrel already has into a short list of pages to improve and posts to write, for a person to judge. Type: Derived.
+
+| Kind | When | Score |
+|---|---|---|
+| Improve page | a Search Console content opportunity (section 6) at position 10.5 or better: the page shows up on page one and is not chosen | 25 × log10(impressions), 0 to 100 |
+| New post | a content opportunity at a position worse than 10.5 | 25 × log10(impressions), 0 to 100 |
+| New post | a Google keyword from research with opportunity 30 or more that the website has no Search Console impressions for | the keyword's opportunity |
+
+Search Console data is the last 28 stored days. Keywords marked `irrelevant` for any app are left out. A keyword appears once per country, with its best suggestion.
+
+A draft (`kestrel content draft <keyword>`) lists the related searches Kestrel knows: Search Console queries and researched keywords that contain every word of the keyword, most impressions first. Those that start with a question word (how, what, why, como, qual...) become FAQ headings, the others outline sections.
+
 ## Open questions
 
 1. Calibration of autocomplete popularity against Apple Search Ads.

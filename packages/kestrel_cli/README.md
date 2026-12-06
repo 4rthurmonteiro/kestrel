@@ -31,7 +31,26 @@ kestrel campaign delete my-app black-friday
 kestrel website report                     # last 28 days of Search Console data
 kestrel website report --opportunities --country br
 kestrel keywords research "card game" --channel google --country br
+
+kestrel content suggest                    # pages to improve and posts to write
+kestrel content draft "card game rules" --country br
+kestrel content list
+
+kestrel schedule install --time 07:17      # cron on macOS and Linux, Task Scheduler on Windows
+kestrel schedule show
+kestrel schedule remove
+kestrel daily                              # what the schedule runs: sync, then keywords track
 ```
+
+`schedule install` runs `kestrel daily` every day. Its output goes to
+`~/.kestrel/logs/daily.log`, and `kestrel doctor` shows how the last run of
+`daily`, `sync` and `keywords track` went. Nothing stays running between
+runs, and `--dry-run` prints the schedule to set it up by hand.
+
+`content suggest` reads only saved data: Search Console content opportunities
+and Google keywords the website gets no impressions for. `content draft`
+saves a Markdown outline marked `status: draft` for you to write and publish
+yourself. Kestrel never publishes.
 
 `campaign link` prints an App Store link (`pt` and `ct`) and a Google Play
 link (UTM parameters in `referrer`) and saves the campaign. App Store links

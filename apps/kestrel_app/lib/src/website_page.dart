@@ -26,6 +26,7 @@ class _WebsitePageState extends State<WebsitePage> {
   int _days = 28;
   bool _onlyOpportunities = false;
   SearchConsoleReport? _report;
+  List<ContentSuggestion> _suggestions = const [];
   bool _loading = true;
   Object? _error;
 
@@ -43,10 +44,12 @@ class _WebsitePageState extends State<WebsitePage> {
       final property = properties.contains(_property) ? _property : properties.firstOrNull;
       var countries = const <String>[];
       SearchConsoleReport? report;
+      var suggestions = const <ContentSuggestion>[];
       if (property != null) {
         countries = await SearchConsoleReport.countries(db, property);
         final country = countries.contains(_country) ? _country : null;
         report = await SearchConsoleReport.recent(db, property, country: country, days: _days);
+        suggestions = await ContentPlanner(db).suggest(property: property, country: country, limit: 10);
       }
       if (!mounted) return;
       setState(() {
@@ -55,6 +58,7 @@ class _WebsitePageState extends State<WebsitePage> {
         _countries = countries;
         if (!countries.contains(_country)) _country = null;
         _report = report;
+        _suggestions = suggestions;
         _error = null;
         _loading = false;
       });
@@ -127,6 +131,16 @@ class _WebsitePageState extends State<WebsitePage> {
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
+              const SizedBox(height: 24),
+              Text('Content suggestions', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                'From the last 28 days of Search Console data and Google keyword research. '
+                'Save a draft to review with "kestrel content draft <keyword>". Kestrel never publishes.',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 8),
+              SuggestionList(suggestions: _suggestions),
               const SizedBox(height: 12),
               Text(
                 '! content opportunity: at least ${report.minImpressions} impressions, and no clicks or a CTR under '
@@ -270,6 +284,42 @@ class QueryTable extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Pages to improve and posts to write, best first.
+class SuggestionList extends StatelessWidget {
+  const SuggestionList({super.key, required this.suggestions});
+
+  final List<ContentSuggestion> suggestions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (suggestions.isEmpty) {
+      return Text('No content suggestions for this period.', style: theme.textTheme.bodyMedium);
+    }
+    return Column(
+      key: const Key('suggestions'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final s in suggestions)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Tooltip(
+              message: 'Score, 0 to 100',
+              child: CircleAvatar(
+                backgroundColor: theme.colorScheme.tertiaryContainer,
+                foregroundColor: theme.colorScheme.onTertiaryContainer,
+                child: Text('${s.score}'),
+              ),
+            ),
+            title: Text('${s.kind.label}: ${s.keyword}${s.country == null ? '' : ' (${s.country!.toUpperCase()})'}'),
+            subtitle: Text('${s.reason}\n${s.source}'),
+            isThreeLine: true,
+          ),
+      ],
     );
   }
 }

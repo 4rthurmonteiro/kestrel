@@ -252,7 +252,8 @@ class SyncReport {
 }
 
 /// Runs every configured service, then converts revenue to the report
-/// currency. One failing service never stops the others.
+/// currency. One failing service never stops the others. With no service
+/// to run, nothing is converted.
 class PerformanceSyncJob {
   PerformanceSyncJob({required this.db, required this.syncs, required this.converter, required this.reportCurrency});
 
@@ -272,6 +273,10 @@ class PerformanceSyncJob {
       }
     }
     var unconverted = 0;
+    // Nothing ran, so nothing new to convert.
+    if (syncs.syncs.isEmpty) {
+      return SyncReport(window: window, outcomes: outcomes, skipped: syncs.skipped, unconverted: 0);
+    }
     try {
       onProgress?.call('Converting revenue to $reportCurrency');
       unconverted = await converter.convertStored(reportCurrency, window.from, window.to);

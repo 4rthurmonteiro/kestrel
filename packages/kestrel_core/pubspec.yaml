@@ -1,6 +1,6 @@
 name: kestrel_core
 description: Core library for Kestrel, an ASO and SEO toolkit. Data sources, metrics, storage and config.
-version: 0.6.0
+version: 0.7.0
 repository: https://github.com/4rthurmonteiro/kestrel
 resolution: workspace
 

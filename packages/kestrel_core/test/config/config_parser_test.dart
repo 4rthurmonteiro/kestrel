@@ -26,6 +26,7 @@ apps:
 
 website:
   search_console_property: sc-domain:example.com
+  drafts_dir: blog/drafts
 ''';
 
 List<ConfigIssue> _issues(String yaml) {
@@ -63,6 +64,7 @@ void main() {
     expect(free.onAppStore, isFalse);
 
     expect(config.website!.searchConsoleProperty, 'sc-domain:example.com');
+    expect(config.website!.draftsDir, 'blog/drafts');
     expect(config.storage.databasePath, isNull);
     expect(config.storage.rawResponseRetentionDays, 30);
   });

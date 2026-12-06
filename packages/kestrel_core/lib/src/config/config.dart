@@ -96,10 +96,16 @@ class AppConfig {
 
 @immutable
 class WebsiteConfig {
-  const WebsiteConfig({this.searchConsoleProperty});
+  const WebsiteConfig({this.searchConsoleProperty, this.draftsDir});
 
   /// Like `sc-domain:example.com` or `https://example.com/`.
   final String? searchConsoleProperty;
+
+  /// Where `kestrel content draft` saves drafts, relative to kestrel.yaml.
+  /// Defaults to [defaultDraftsDir].
+  final String? draftsDir;
+
+  static const defaultDraftsDir = 'content/drafts';
 }
 
 @immutable

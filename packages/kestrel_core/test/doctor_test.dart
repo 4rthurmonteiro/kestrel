@@ -35,7 +35,13 @@ void main() {
     await credentials.create();
     final results = await run(client: MockClient((_) async => http.Response('', 200)));
     expect(withStatus(results, CheckStatus.error), isEmpty);
-    expect(results.map((r) => r.section).toSet(), {'Config', 'Credentials', 'Storage', 'Connectivity'});
+    expect(results.map((r) => r.section).toSet(), {
+      'Config',
+      'Credentials',
+      'Storage',
+      'Scheduled runs',
+      'Connectivity',
+    });
     expect(results.where((r) => r.message.contains('App Store Connect API: missing')), hasLength(1));
   });
 
