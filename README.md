@@ -13,6 +13,7 @@
 ---
 
 > **Status:** early planning. The roadmap below is the plan; code lands phase by phase.
+> Read [Architecture](docs/ARCHITECTURE.md) and [Metrics](docs/METRICS.md) for the details.
 
 ## Why
 
@@ -29,7 +30,7 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 
 - **Keyword research** for the App Store, Google Play and Google Search: popularity, difficulty and an opportunity score per channel.
 - **Ranking tracking** for your own apps on the keywords you choose, over time.
-- **App performance** from App Store Connect and Google Play Console: impressions, conversion and downloads by source.
+- **App performance** for paid apps and for free apps with ads and subscriptions: impressions, conversion and downloads by source from the stores, ad revenue from AdMob, subscriptions from the stores, and retention from Firebase Analytics.
 - **Campaign tracking** with generated App Store campaign links and UTM links, so you can see which post, video or partner actually brought installs.
 - **Website search data** from Google Search Console.
 - **Reports** that put all of the above in one place.
@@ -37,7 +38,7 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 ## Roadmap
 
 ### Phase 0: Foundations
-- [ ] Project structure (Dart CLI, core library)
+- [ ] Monorepo with pub workspaces: `kestrel_core`, `kestrel_cli`, `kestrel_app` (Flutter desktop)
 - [ ] Storage for history (local first)
 - [ ] Configuration for apps, countries and credentials
 
@@ -54,8 +55,11 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [ ] Compare rankings before and after a metadata change
 
 ### Phase 3: App performance
-- [ ] App Store Connect API
-- [ ] Google Play Console reports
+- [ ] App Store Connect API: impressions, page views, downloads, sales, subscriptions
+- [ ] Google Play Console reports: visitors, installs, sales, subscriptions
+- [ ] AdMob API: ad revenue
+- [ ] Google Analytics Data API (Firebase Analytics): active users, retention, acquisition
+- [ ] Desktop app dashboards (macOS, Linux, Windows)
 
 ### Phase 4: Campaigns
 - [ ] Generate tracked links (`ct=` for the App Store, UTM for Google Play)
@@ -74,7 +78,7 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - **Free to run.** Public endpoints and your own developer accounts. No paid APIs required.
 - **Your data stays with you.** Kestrel runs on your machine or your own server.
 - **Honest numbers.** Estimates are labeled as estimates, and every metric says where it came from.
-- **Dart all the way.** One language from the CLI to a future Flutter dashboard.
+- **Dart all the way.** One core library shared by the CLI and the Flutter desktop app.
 
 ## License
 

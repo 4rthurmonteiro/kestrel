@@ -1,0 +1,149 @@
+# Metrics
+
+How every number in Kestrel is calculated. Formulas are discussed and agreed here before they are coded. When a formula changes, this file changes in the same pull request.
+
+Each metric is marked:
+
+- **Official**: reported by the store or service itself.
+- **Derived**: calculated from official numbers.
+- **Estimated**: Kestrel's own approximation. Reports always label these.
+
+## 1. Keywords
+
+All keyword metrics are per keyword, per country, per channel (App Store, Google Play, Google), per day.
+
+### Popularity (0 to 100)
+
+| Channel | Source | Type |
+|---|---|---|
+| App Store | Apple Search Ads search popularity (5 to 100) | Official, when available |
+| App Store, Google Play, Google | Autocomplete depth (below) | Estimated |
+| Google | Keyword Planner average monthly searches, mapped to 0 to 100 on a log scale | Official (ranges) |
+
+**Autocomplete depth.** Type the keyword one character at a time and record the first prefix length at which it appears in the suggestions, and its position in that list.
+
+```
+depth     = characters typed until the keyword appears (null if never)
+position  = its index in the suggestion list at that moment (0 = first)
+length    = characters in the keyword
+
+popularity = clamp(100 × (1 − (depth − 1) / length) − 2 × position, 5, 100)
+popularity = 5 when depth is null
+```
+
+Open question: calibrate this estimate against Apple Search Ads popularity on the App Store, then reuse the calibration for Google Play, where no official number exists.
+
+### Difficulty (0 to 100), stores only
+
+Based on the top 10 results for the keyword.
+
+```
+strength_i  = clamp(log10(ratings_i + 1) / 6, 0, 1)     1,000,000 ratings = 1
+strength    = average of strength_i
+title_match = share of the top 10 whose title contains every word of the keyword
+
+difficulty  = round(100 × (0.7 × strength + 0.3 × title_match))
+```
+
+Type: Estimated. Open questions: weight app age and recent update date; use installs on Google Play instead of ratings.
+
+### Relevance
+
+Set by you per keyword and app: `core`, `related` or `irrelevant`. A popular, easy keyword that has nothing to do with the app is not an opportunity. Kestrel suggests, you decide.
+
+### Opportunity (0 to 100)
+
+```
+opportunity = popularity × (100 − difficulty) / 100
+```
+
+On Google, where there is no difficulty yet, opportunity equals popularity. Keywords marked `irrelevant` are hidden from opportunity lists.
+
+### Ranking
+
+Position of your app in the store search results for a keyword, 1 to 200, or "not ranked". Type: Official (observed from public search results).
+
+## 2. Store performance
+
+Per app, per country, per day, per traffic source where the store provides it (search, browse, web referrer, app referrer, campaign).
+
+| Metric | App Store | Google Play | Type |
+|---|---|---|---|
+| Impressions | Impressions | not available | Official |
+| Page views | Product page views (unique devices) | Store listing visitors | Official |
+| Downloads | First-time downloads | Store listing acquisitions | Official |
+| Conversion rate | downloads / page views | acquisitions / visitors | Derived |
+
+## 3. Revenue
+
+All revenue is stored in the original currency and converted to `report_currency` using the daily exchange rate of the day of the transaction. Store fees are kept separately so gross and net can both be shown.
+
+### Paid apps
+
+| Metric | Definition | Type |
+|---|---|---|
+| Units | paid downloads | Official |
+| Gross revenue | units × price paid | Official |
+| Net revenue | gross revenue − store fees | Official |
+| Purchase conversion | units / page views | Derived |
+
+### Free apps: ads
+
+| Metric | Definition | Type |
+|---|---|---|
+| Ad revenue | estimated earnings from AdMob | Official (AdMob estimate) |
+| Impressions | ad impressions | Official |
+| eCPM | ad revenue / impressions × 1,000 | Derived |
+| Ad ARPDAU | ad revenue / daily active users | Derived |
+
+### Free apps: subscriptions
+
+| Metric | Definition | Type |
+|---|---|---|
+| New subscriptions | started subscriptions (trials counted separately) | Official |
+| Trial conversion | trials that became paid / trials that ended | Derived |
+| Active subscriptions | paying subscriptions at the end of the day | Official |
+| Churn | subscriptions cancelled or expired in the period / active at the start | Derived |
+| Subscription revenue | gross and net, as for paid apps | Official |
+
+### Combined, free apps
+
+```
+ARPDAU      = (ad revenue + subscription revenue) / daily active users
+revenue per install (30 days) = revenue from users installed in a period, over their first 30 days / installs in that period
+```
+
+Revenue per install needs revenue tied to install date, which only analytics events can give. First version: approximate with the period's revenue over the period's installs, labeled Estimated.
+
+## 4. Engagement (Firebase Analytics / GA4)
+
+| Metric | Definition | Type |
+|---|---|---|
+| DAU, WAU, MAU | active users per day, week, month | Official |
+| Retention D1, D7, D30 | share of users who return 1, 7 and 30 days after first open | Official (GA4 cohorts) |
+| Acquisition source | source and campaign of `first_open` | Official |
+
+## 5. Campaigns
+
+Each campaign gets a name and tracked links:
+
+- **App Store:** `https://apps.apple.com/app/id<ID>?pt=<provider token>&ct=<campaign>`. App Store Connect reports page views, downloads and sales per campaign.
+- **Google Play:** `https://play.google.com/store/apps/details?id=<package>&referrer=utm_source%3D<source>%26utm_medium%3D<medium>%26utm_campaign%3D<campaign>`. Firebase Analytics attributes `first_open` to the campaign.
+
+| Metric | Definition | Type |
+|---|---|---|
+| Page views | per campaign | Official (App Store) |
+| Downloads / installs | per campaign | Official |
+| Conversion | downloads / page views | Derived |
+| Revenue | revenue from users acquired by the campaign | Official where the service reports it, otherwise Estimated |
+
+## 6. Website (Search Console)
+
+Per query and page, per day: impressions, clicks, CTR (clicks / impressions) and average position. Type: Official.
+
+## Open questions
+
+1. Calibration of autocomplete popularity against Apple Search Ads.
+2. Difficulty weights, and installs vs ratings on Google Play.
+3. Exchange rate source for currency conversion.
+4. How far back each service lets us import history on the first sync.
