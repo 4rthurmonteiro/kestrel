@@ -45,7 +45,7 @@ void main() {
         'search_queries',
       ]),
     );
-    expect(db.schemaVersion, 6);
+    expect(db.schemaVersion, 7);
   });
 
   test('foreign keys are enforced', () async {

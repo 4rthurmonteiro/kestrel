@@ -42,17 +42,18 @@ List<int> _fixed(BigInt v, int length) {
   return out;
 }
 
-String _pem(List<int> der) {
+String _pem(List<int> der, [String label = 'PRIVATE KEY']) {
   final b64 = base64.encode(der);
   final lines = [for (var i = 0; i < b64.length; i += 64) b64.substring(i, min(i + 64, b64.length))];
-  return '-----BEGIN PRIVATE KEY-----\n${lines.join('\n')}\n-----END PRIVATE KEY-----\n';
+  return '-----BEGIN $label-----\n${lines.join('\n')}\n-----END $label-----\n';
 }
 
 const _ecOid = [0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01];
 const _p256Oid = [0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07];
 const _rsaOid = [0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
 
-(String pem, ECPublicKey public) ecKeyPem() {
+/// [sec1] gives the `BEGIN EC PRIVATE KEY` form that openssl writes.
+(String pem, ECPublicKey public) ecKeyPem({bool sec1 = false}) {
   final gen = ECKeyGenerator()
     ..init(ParametersWithRandom(ECKeyGeneratorParameters(ECDomainParameters('prime256v1')), _random()));
   final pair = gen.generateKeyPair();
@@ -63,7 +64,7 @@ const _rsaOid = [0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0
     ..._tlv(0x30, [..._ecOid, ..._p256Oid]),
     ..._tlv(0x04, ecKey),
   ]);
-  return (_pem(der), pair.publicKey);
+  return (sec1 ? _pem(ecKey, 'EC PRIVATE KEY') : _pem(der), pair.publicKey);
 }
 
 (String pem, RSAPublicKey public) rsaKeyPem() {

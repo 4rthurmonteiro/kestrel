@@ -58,7 +58,7 @@ void main() {
     final lines = csv.split('\r\n');
     expect(lines.first, startsWith('keyword,country,channel,popularity,popularity_type'));
     expect(lines, hasLength(4)); // header, 2 rows, trailing empty
-    expect(lines[1], startsWith('card game,br,appStore,76,estimated,App Store autocomplete depth,35,estimated'));
+    expect(lines[1], startsWith('card game,br,appStore,76,estimated,App Store autocomplete depth,,,35,estimated'));
     expect(lines[1], contains('"\'=HYPERLINK(""http://evil"")'));
     expect(lines[2], contains(',,,')); // no difficulty on Google
   });

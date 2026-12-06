@@ -45,6 +45,13 @@ class KeywordSnapshots extends Table with _Daily {
   IntColumn get difficulty => integer().nullable()();
   IntColumn get opportunity => integer().nullable()();
 
+  /// Kestrel's autocomplete estimate, kept when [popularity] is official so
+  /// the estimate can be calibrated against it. Added in v7.
+  IntColumn get estimatedPopularity => integer().nullable()();
+
+  /// Google Ads Keyword Planner average monthly searches. Added in v7.
+  IntColumn get searchVolume => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {keywordId, day};
 }

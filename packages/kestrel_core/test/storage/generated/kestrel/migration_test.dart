@@ -15,6 +15,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -207,6 +208,38 @@ void main() {
             "INSERT INTO search_queries (property, day, query, page, country, impressions, clicks, position) "
             "VALUES ('sc-domain:example.com', '2026-12-02', 'card game', 'https://example.com/', 'br', 120, 3, 8.5)",
           );
+        },
+      );
+    },
+  );
+
+  test(
+    'migration from v6 to v7 keeps snapshots and adds calibration columns',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 6,
+        newVersion: 7,
+        createOld: v6.DatabaseAtV6.new,
+        createNew: v7.DatabaseAtV7.new,
+        openTestedDatabase: KestrelDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.customStatement(
+            "INSERT INTO keywords (keyword, country, channel, created_at) VALUES ('roguelike', 'br', 'appStore', '2026-12-01T00:00:00.000')",
+          );
+          batch.customStatement(
+            "INSERT INTO keyword_snapshots (keyword_id, day, popularity, popularity_type, opportunity) "
+            "VALUES (1, '2026-12-01', 40, 'estimated', 30)",
+          );
+        },
+        validateItems: (newDb) async {
+          final rows = await newDb
+              .customSelect(
+                'SELECT popularity, estimated_popularity, search_volume FROM keyword_snapshots',
+              )
+              .get();
+          expect(rows.single.read<int>('popularity'), 40);
+          expect(rows.single.read<int?>('estimated_popularity'), isNull);
+          expect(rows.single.read<int?>('search_volume'), isNull);
         },
       );
     },

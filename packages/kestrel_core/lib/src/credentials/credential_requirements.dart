@@ -26,32 +26,39 @@ class CredentialRequirement {
   final bool Function(KestrelConfig config) appliesTo;
 }
 
+/// Apple Ads Platform API keys, from Account Settings, API in Apple Ads.
+const appleAdsKeys = [
+  'apple_ads.client_id',
+  'apple_ads.team_id',
+  'apple_ads.key_id',
+  'apple_ads.private_key_path',
+  'apple_ads.ad_account_id',
+];
+
+/// Google Ads API keys. `google_ads.login_customer_id` (a manager account)
+/// and `google_ads.developer_token` are optional.
+const googleAdsKeys = [
+  'google_ads.customer_id',
+  'google_ads.oauth_client_id',
+  'google_ads.oauth_client_secret',
+  'google_ads.refresh_token',
+];
+
 /// Every service that needs credentials, from docs/ARCHITECTURE.md,
 /// section Integrations. Public endpoints need none and are not listed.
 final credentialRequirements = <CredentialRequirement>[
   CredentialRequirement(
-    service: 'apple_search_ads',
-    label: 'Apple Search Ads',
-    keys: const [
-      'apple_search_ads.client_id',
-      'apple_search_ads.team_id',
-      'apple_search_ads.key_id',
-      'apple_search_ads.private_key_path',
-    ],
-    phase: 1,
+    service: 'apple_ads',
+    label: 'Apple Ads search popularity',
+    keys: appleAdsKeys,
+    phase: 7,
     appliesTo: (c) => c.apps.any((a) => a.onAppStore),
   ),
   CredentialRequirement(
     service: 'google_ads',
     label: 'Google Ads Keyword Planner',
-    keys: const [
-      'google_ads.developer_token',
-      'google_ads.customer_id',
-      'google_ads.oauth_client_id',
-      'google_ads.oauth_client_secret',
-      'google_ads.refresh_token',
-    ],
-    phase: 1,
+    keys: googleAdsKeys,
+    phase: 7,
     appliesTo: (c) => true,
   ),
   CredentialRequirement(

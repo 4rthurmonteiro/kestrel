@@ -1,2 +1,2 @@
 /// The Kestrel version, shared by the CLI and the desktop app.
-const kestrelVersion = '0.7.0';
+const kestrelVersion = '0.8.0';

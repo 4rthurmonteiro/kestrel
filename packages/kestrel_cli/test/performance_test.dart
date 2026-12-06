@@ -191,4 +191,33 @@ apps:
     expect(code, 1);
     expect(err, contains('Missing admob.oauth_client_id'));
   });
+
+  test('auth google-ads asks Google for the Ads scope and names its own keys', () async {
+    final (code, _, err) = await run(['auth', 'google-ads']);
+    expect(code, 1);
+    expect(err, contains('Missing google_ads.oauth_client_id'));
+
+    await store().write('google_ads.oauth_client_id', const Secret('id.apps.googleusercontent.com'));
+    await store().write('google_ads.oauth_client_secret', const Secret('client-secret'));
+    final out = StringBuffer();
+    final done = run(['auth', 'google-ads', '--timeout', '1'], out: out);
+    Uri? url;
+    for (var i = 0; i < 100 && url == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final line = '$out'.split('\n').where((l) => l.startsWith('https://accounts.google.com/')).firstOrNull;
+      if (line != null) url = Uri.parse(line.trim());
+    }
+    expect(url!.queryParameters['scope'], KeywordPlannerSource.scope);
+    final redirect = Uri.parse(url.queryParameters['redirect_uri']!);
+    final browser = HttpClient();
+    final response = await (await browser.getUrl(
+      redirect.replace(queryParameters: {'code': 'the-code', 'state': url.queryParameters['state']}),
+    )).close();
+    expect(await response.transform(utf8.decoder).join(), contains('signed in to Google Ads'));
+    browser.close();
+    final (doneCode, text, doneErr) = await done;
+    expect(doneCode, 0, reason: doneErr);
+    expect(text, contains('Saved google_ads.refresh_token'));
+    expect((await store().read('google_ads.refresh_token'))!.reveal(), 'new-refresh');
+  });
 }

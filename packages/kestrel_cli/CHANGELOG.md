@@ -1,3 +1,9 @@
+## 0.8.0
+
+- `keywords research` uses official popularity when set up: Apple Ads on the App Store, Keyword Planner on Google. `--no-official` uses estimates only.
+- `kestrel keywords calibration` compares the estimate with official numbers.
+- `kestrel auth google-ads` signs in to Google Ads.
+
 ## 0.7.0
 
 - `kestrel daily`, `kestrel schedule install`, `show` and `remove`.

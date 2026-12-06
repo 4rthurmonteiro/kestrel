@@ -142,7 +142,7 @@ void main() {
       await run(['init']);
       final store = FileCredentialStore(credentialsFile().path);
       await store.write('app_store_connect.issuer_id', const Secret('LEAK-CHECK-1'));
-      await store.write('apple_search_ads.client_id', const Secret('LEAK-CHECK-2'));
+      await store.write('apple_ads.client_id', const Secret('LEAK-CHECK-2'));
       final r = await run(['doctor', '--offline']);
       expect('${r.out}${r.err}', isNot(contains('LEAK-CHECK')));
       expect(r.out, contains('app_store_connect.key_id'));

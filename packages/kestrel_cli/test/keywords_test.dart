@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kestrel_cli/kestrel_cli.dart';
+import 'package:kestrel_core/kestrel_core.dart' show FileCredentialStore, Secret;
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -181,6 +182,136 @@ apps:
       expect((await run(['keywords', 'relevance', 'set', 'cards', 'maybe', 'x'])).$1, 64);
       expect((await run(['keywords', 'relevance', 'set', 'cards', 'core'])).$1, 64);
       expect((await run(['keywords', 'relevance', 'list', 'nope'])).$1, 1);
+    });
+  });
+
+  group('official popularity', () {
+    // Synthetic Google answers in the documented formats; no real account.
+    final googleAds = <http.Request>[];
+    Future<http.Response> withGoogleAds(http.Request r) async {
+      switch (r.url.host) {
+        case 'oauth2.googleapis.com':
+          return http.Response(jsonEncode({'access_token': 'ya29.test', 'expires_in': 3600}), 200);
+        case 'googleads.googleapis.com':
+          googleAds.add(r);
+          return http.Response(
+            jsonEncode({
+              'results': [
+                {
+                  'text': 'card game',
+                  'keywordMetrics': {'avgMonthlySearches': '1000'},
+                },
+              ],
+            }),
+            200,
+          );
+      }
+      return _services(r);
+    }
+
+    Future<(int, String, String)> runWithAds(
+      List<String> args, {
+      Future<http.Response> Function(http.Request)? handler,
+    }) async {
+      final out = StringBuffer();
+      final err = StringBuffer();
+      final code = await KestrelRunner(
+        CliContext(
+          out: out,
+          err: err,
+          environment: env,
+          workingDirectory: dir.path,
+          hasTerminal: false,
+          httpClient: () => MockClient(handler ?? withGoogleAds),
+          sleep: (_) async {},
+        ),
+      ).run(args);
+      return (code, '$out', '$err');
+    }
+
+    setUp(() async {
+      googleAds.clear();
+      final store = FileCredentialStore(p.join(dir.path, 'home', 'credentials.yaml'));
+      await store.create();
+      for (final (k, v) in [
+        ('google_ads.customer_id', '123-456-7890'),
+        ('google_ads.oauth_client_id', 'client-id'),
+        ('google_ads.oauth_client_secret', 'client-secret'),
+        ('google_ads.refresh_token', 'refresh-token'),
+      ]) {
+        await store.write(k, Secret(v));
+      }
+    });
+
+    test('Keyword Planner replaces the Google estimate, and calibration compares them', () async {
+      final (code, out, err) = await runWithAds([
+        'keywords',
+        'research',
+        'card game',
+        '--country',
+        'br',
+        '--channel',
+        'google,app-store',
+      ]);
+      expect(code, 0, reason: err);
+      expect(googleAds, hasLength(1));
+      expect(googleAds.single.headers['authorization'], 'Bearer ya29.test');
+      expect(err, contains('Official popularity, Apple Ads: not set up'));
+      expect(out, contains('Searches/mo'));
+      expect(out, contains('Pop without * is official: Google Ads Keyword Planner'));
+      expect('$out$err', isNot(contains('refresh-token')));
+
+      final (_, calibration, _) = await run(['keywords', 'calibration']);
+      expect(calibration, contains('Google: 1 keyword(s) with both numbers'));
+      final (_, json, _) = await run(['keywords', 'calibration', '-f', 'json']);
+      expect((jsonDecode(json) as Map)['pairs'], [
+        {
+          'keyword': 'card game',
+          'country': 'br',
+          'channel': 'google',
+          'day': isA<String>(),
+          'estimate': isA<int>(),
+          'official': 60,
+          'monthly_searches': 1000,
+        },
+      ]);
+    });
+
+    test('--no-official uses estimates only', () async {
+      final (code, out, _) = await runWithAds([
+        'keywords',
+        'research',
+        'card game',
+        '--country',
+        'br',
+        '--channel',
+        'google',
+        '--no-official',
+      ]);
+      expect(code, 0);
+      expect(googleAds, isEmpty);
+      expect(out, isNot(contains('Searches/mo')));
+    });
+
+    test('a refused Google Ads account still gives estimated results', () async {
+      final (code, out, _) = await runWithAds(
+        ['keywords', 'research', 'card game', '--country', 'br', '--channel', 'google', '-f', 'json'],
+        handler: (r) async => r.url.host == 'googleads.googleapis.com'
+            ? http.Response(
+                jsonEncode({
+                  'error': {'code': 403, 'status': 'PERMISSION_DENIED', 'message': 'denied'},
+                }),
+                403,
+              )
+            : withGoogleAds(r),
+      );
+      expect(code, 0);
+      final report = jsonDecode(out) as Map;
+      expect((report['results'] as List).every((r) => (r as Map)['popularity']['type'] == 'estimated'), isTrue);
+      expect(
+        (report['errors'] as List).single['message'],
+        allOf(contains('unavailable, using estimates'), contains('PERMISSION_DENIED')),
+      );
     });
   });
 }
