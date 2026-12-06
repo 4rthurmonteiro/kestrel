@@ -716,8 +716,35 @@ class $KeywordSnapshotsTable extends KeywordSnapshots with TableInfo<$KeywordSna
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _estimatedPopularityMeta = const VerificationMeta('estimatedPopularity');
   @override
-  List<GeneratedColumn> get $columns => [day, keywordId, popularity, popularityType, difficulty, opportunity];
+  late final GeneratedColumn<int> estimatedPopularity = GeneratedColumn<int>(
+    'estimated_popularity',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _searchVolumeMeta = const VerificationMeta('searchVolume');
+  @override
+  late final GeneratedColumn<int> searchVolume = GeneratedColumn<int>(
+    'search_volume',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    keywordId,
+    popularity,
+    popularityType,
+    difficulty,
+    opportunity,
+    estimatedPopularity,
+    searchVolume,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -746,6 +773,15 @@ class $KeywordSnapshotsTable extends KeywordSnapshots with TableInfo<$KeywordSna
     if (data.containsKey('opportunity')) {
       context.handle(_opportunityMeta, opportunity.isAcceptableOrUnknown(data['opportunity']!, _opportunityMeta));
     }
+    if (data.containsKey('estimated_popularity')) {
+      context.handle(
+        _estimatedPopularityMeta,
+        estimatedPopularity.isAcceptableOrUnknown(data['estimated_popularity']!, _estimatedPopularityMeta),
+      );
+    }
+    if (data.containsKey('search_volume')) {
+      context.handle(_searchVolumeMeta, searchVolume.isAcceptableOrUnknown(data['search_volume']!, _searchVolumeMeta));
+    }
     return context;
   }
 
@@ -763,6 +799,11 @@ class $KeywordSnapshotsTable extends KeywordSnapshots with TableInfo<$KeywordSna
       ),
       difficulty: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}difficulty']),
       opportunity: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}opportunity']),
+      estimatedPopularity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}estimated_popularity'],
+      ),
+      searchVolume: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}search_volume']),
     );
   }
 
@@ -786,6 +827,13 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
   final MetricType? popularityType;
   final int? difficulty;
   final int? opportunity;
+
+  /// Kestrel's autocomplete estimate, kept when [popularity] is official so
+  /// the estimate can be calibrated against it. Added in v7.
+  final int? estimatedPopularity;
+
+  /// Google Ads Keyword Planner average monthly searches. Added in v7.
+  final int? searchVolume;
   const KeywordSnapshotRow({
     required this.day,
     required this.keywordId,
@@ -793,6 +841,8 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
     this.popularityType,
     this.difficulty,
     this.opportunity,
+    this.estimatedPopularity,
+    this.searchVolume,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -811,6 +861,12 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
     if (!nullToAbsent || opportunity != null) {
       map['opportunity'] = Variable<int>(opportunity);
     }
+    if (!nullToAbsent || estimatedPopularity != null) {
+      map['estimated_popularity'] = Variable<int>(estimatedPopularity);
+    }
+    if (!nullToAbsent || searchVolume != null) {
+      map['search_volume'] = Variable<int>(searchVolume);
+    }
     return map;
   }
 
@@ -822,6 +878,10 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
       popularityType: popularityType == null && nullToAbsent ? const Value.absent() : Value(popularityType),
       difficulty: difficulty == null && nullToAbsent ? const Value.absent() : Value(difficulty),
       opportunity: opportunity == null && nullToAbsent ? const Value.absent() : Value(opportunity),
+      estimatedPopularity: estimatedPopularity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(estimatedPopularity),
+      searchVolume: searchVolume == null && nullToAbsent ? const Value.absent() : Value(searchVolume),
     );
   }
 
@@ -836,6 +896,8 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
       ),
       difficulty: serializer.fromJson<int?>(json['difficulty']),
       opportunity: serializer.fromJson<int?>(json['opportunity']),
+      estimatedPopularity: serializer.fromJson<int?>(json['estimatedPopularity']),
+      searchVolume: serializer.fromJson<int?>(json['searchVolume']),
     );
   }
   @override
@@ -850,6 +912,8 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
       ),
       'difficulty': serializer.toJson<int?>(difficulty),
       'opportunity': serializer.toJson<int?>(opportunity),
+      'estimatedPopularity': serializer.toJson<int?>(estimatedPopularity),
+      'searchVolume': serializer.toJson<int?>(searchVolume),
     };
   }
 
@@ -860,6 +924,8 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
     Value<MetricType?> popularityType = const Value.absent(),
     Value<int?> difficulty = const Value.absent(),
     Value<int?> opportunity = const Value.absent(),
+    Value<int?> estimatedPopularity = const Value.absent(),
+    Value<int?> searchVolume = const Value.absent(),
   }) => KeywordSnapshotRow(
     day: day ?? this.day,
     keywordId: keywordId ?? this.keywordId,
@@ -867,6 +933,8 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
     popularityType: popularityType.present ? popularityType.value : this.popularityType,
     difficulty: difficulty.present ? difficulty.value : this.difficulty,
     opportunity: opportunity.present ? opportunity.value : this.opportunity,
+    estimatedPopularity: estimatedPopularity.present ? estimatedPopularity.value : this.estimatedPopularity,
+    searchVolume: searchVolume.present ? searchVolume.value : this.searchVolume,
   );
   KeywordSnapshotRow copyWithCompanion(KeywordSnapshotsCompanion data) {
     return KeywordSnapshotRow(
@@ -876,6 +944,8 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
       popularityType: data.popularityType.present ? data.popularityType.value : this.popularityType,
       difficulty: data.difficulty.present ? data.difficulty.value : this.difficulty,
       opportunity: data.opportunity.present ? data.opportunity.value : this.opportunity,
+      estimatedPopularity: data.estimatedPopularity.present ? data.estimatedPopularity.value : this.estimatedPopularity,
+      searchVolume: data.searchVolume.present ? data.searchVolume.value : this.searchVolume,
     );
   }
 
@@ -887,13 +957,24 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
           ..write('popularity: $popularity, ')
           ..write('popularityType: $popularityType, ')
           ..write('difficulty: $difficulty, ')
-          ..write('opportunity: $opportunity')
+          ..write('opportunity: $opportunity, ')
+          ..write('estimatedPopularity: $estimatedPopularity, ')
+          ..write('searchVolume: $searchVolume')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(day, keywordId, popularity, popularityType, difficulty, opportunity);
+  int get hashCode => Object.hash(
+    day,
+    keywordId,
+    popularity,
+    popularityType,
+    difficulty,
+    opportunity,
+    estimatedPopularity,
+    searchVolume,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -903,7 +984,9 @@ class KeywordSnapshotRow extends DataClass implements Insertable<KeywordSnapshot
           other.popularity == this.popularity &&
           other.popularityType == this.popularityType &&
           other.difficulty == this.difficulty &&
-          other.opportunity == this.opportunity);
+          other.opportunity == this.opportunity &&
+          other.estimatedPopularity == this.estimatedPopularity &&
+          other.searchVolume == this.searchVolume);
 }
 
 class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
@@ -913,6 +996,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
   final Value<MetricType?> popularityType;
   final Value<int?> difficulty;
   final Value<int?> opportunity;
+  final Value<int?> estimatedPopularity;
+  final Value<int?> searchVolume;
   final Value<int> rowid;
   const KeywordSnapshotsCompanion({
     this.day = const Value.absent(),
@@ -921,6 +1006,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
     this.popularityType = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.opportunity = const Value.absent(),
+    this.estimatedPopularity = const Value.absent(),
+    this.searchVolume = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   KeywordSnapshotsCompanion.insert({
@@ -930,6 +1017,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
     this.popularityType = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.opportunity = const Value.absent(),
+    this.estimatedPopularity = const Value.absent(),
+    this.searchVolume = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : day = Value(day),
        keywordId = Value(keywordId);
@@ -940,6 +1029,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
     Expression<String>? popularityType,
     Expression<int>? difficulty,
     Expression<int>? opportunity,
+    Expression<int>? estimatedPopularity,
+    Expression<int>? searchVolume,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -949,6 +1040,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
       if (popularityType != null) 'popularity_type': popularityType,
       if (difficulty != null) 'difficulty': difficulty,
       if (opportunity != null) 'opportunity': opportunity,
+      if (estimatedPopularity != null) 'estimated_popularity': estimatedPopularity,
+      if (searchVolume != null) 'search_volume': searchVolume,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -960,6 +1053,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
     Value<MetricType?>? popularityType,
     Value<int?>? difficulty,
     Value<int?>? opportunity,
+    Value<int?>? estimatedPopularity,
+    Value<int?>? searchVolume,
     Value<int>? rowid,
   }) {
     return KeywordSnapshotsCompanion(
@@ -969,6 +1064,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
       popularityType: popularityType ?? this.popularityType,
       difficulty: difficulty ?? this.difficulty,
       opportunity: opportunity ?? this.opportunity,
+      estimatedPopularity: estimatedPopularity ?? this.estimatedPopularity,
+      searchVolume: searchVolume ?? this.searchVolume,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -996,6 +1093,12 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
     if (opportunity.present) {
       map['opportunity'] = Variable<int>(opportunity.value);
     }
+    if (estimatedPopularity.present) {
+      map['estimated_popularity'] = Variable<int>(estimatedPopularity.value);
+    }
+    if (searchVolume.present) {
+      map['search_volume'] = Variable<int>(searchVolume.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1011,6 +1114,8 @@ class KeywordSnapshotsCompanion extends UpdateCompanion<KeywordSnapshotRow> {
           ..write('popularityType: $popularityType, ')
           ..write('difficulty: $difficulty, ')
           ..write('opportunity: $opportunity, ')
+          ..write('estimatedPopularity: $estimatedPopularity, ')
+          ..write('searchVolume: $searchVolume, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9265,6 +9370,8 @@ typedef $$KeywordSnapshotsTableCreateCompanionBuilder = KeywordSnapshotsCompanio
   Value<MetricType?> popularityType,
   Value<int?> difficulty,
   Value<int?> opportunity,
+  Value<int?> estimatedPopularity,
+  Value<int?> searchVolume,
   Value<int> rowid,
 });
 typedef $$KeywordSnapshotsTableUpdateCompanionBuilder = KeywordSnapshotsCompanion Function({
@@ -9274,6 +9381,8 @@ typedef $$KeywordSnapshotsTableUpdateCompanionBuilder = KeywordSnapshotsCompanio
   Value<MetricType?> popularityType,
   Value<int?> difficulty,
   Value<int?> opportunity,
+  Value<int?> estimatedPopularity,
+  Value<int?> searchVolume,
   Value<int> rowid,
 });
 
@@ -9315,6 +9424,12 @@ class $$KeywordSnapshotsTableFilterComposer extends Composer<_$KestrelDatabase, 
 
   ColumnFilters<int> get opportunity =>
       $composableBuilder(column: $table.opportunity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get estimatedPopularity =>
+      $composableBuilder(column: $table.estimatedPopularity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get searchVolume =>
+      $composableBuilder(column: $table.searchVolume, builder: (column) => ColumnFilters(column));
 
   $$KeywordsTableFilterComposer get keywordId {
     final $$KeywordsTableFilterComposer composer = $composerBuilder(
@@ -9358,6 +9473,12 @@ class $$KeywordSnapshotsTableOrderingComposer extends Composer<_$KestrelDatabase
   ColumnOrderings<int> get opportunity =>
       $composableBuilder(column: $table.opportunity, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get estimatedPopularity =>
+      $composableBuilder(column: $table.estimatedPopularity, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get searchVolume =>
+      $composableBuilder(column: $table.searchVolume, builder: (column) => ColumnOrderings(column));
+
   $$KeywordsTableOrderingComposer get keywordId {
     final $$KeywordsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9395,6 +9516,11 @@ class $$KeywordSnapshotsTableAnnotationComposer extends Composer<_$KestrelDataba
   GeneratedColumn<int> get difficulty => $composableBuilder(column: $table.difficulty, builder: (column) => column);
 
   GeneratedColumn<int> get opportunity => $composableBuilder(column: $table.opportunity, builder: (column) => column);
+
+  GeneratedColumn<int> get estimatedPopularity =>
+      $composableBuilder(column: $table.estimatedPopularity, builder: (column) => column);
+
+  GeneratedColumn<int> get searchVolume => $composableBuilder(column: $table.searchVolume, builder: (column) => column);
 
   $$KeywordsTableAnnotationComposer get keywordId {
     final $$KeywordsTableAnnotationComposer composer = $composerBuilder(
@@ -9446,6 +9572,8 @@ class $$KeywordSnapshotsTableTableManager
                 Value<MetricType?> popularityType = const Value.absent(),
                 Value<int?> difficulty = const Value.absent(),
                 Value<int?> opportunity = const Value.absent(),
+                Value<int?> estimatedPopularity = const Value.absent(),
+                Value<int?> searchVolume = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KeywordSnapshotsCompanion(
                 day: day,
@@ -9454,6 +9582,8 @@ class $$KeywordSnapshotsTableTableManager
                 popularityType: popularityType,
                 difficulty: difficulty,
                 opportunity: opportunity,
+                estimatedPopularity: estimatedPopularity,
+                searchVolume: searchVolume,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9464,6 +9594,8 @@ class $$KeywordSnapshotsTableTableManager
                 Value<MetricType?> popularityType = const Value.absent(),
                 Value<int?> difficulty = const Value.absent(),
                 Value<int?> opportunity = const Value.absent(),
+                Value<int?> estimatedPopularity = const Value.absent(),
+                Value<int?> searchVolume = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KeywordSnapshotsCompanion.insert(
                 day: day,
@@ -9472,6 +9604,8 @@ class $$KeywordSnapshotsTableTableManager
                 popularityType: popularityType,
                 difficulty: difficulty,
                 opportunity: opportunity,
+                estimatedPopularity: estimatedPopularity,
+                searchVolume: searchVolume,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

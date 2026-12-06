@@ -45,8 +45,8 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 ### Phase 1: Keyword research
 - [x] Autocomplete expansion on the App Store, Google Play and Google
 - [x] Difficulty from the top results of each store
-- [ ] Estimated popularity (done), then official App Store popularity through Apple Search Ads
-- [ ] Google Keyword Planner integration
+- [x] Estimated popularity, then official App Store popularity through Apple Ads (optional)
+- [x] Google Keyword Planner integration (optional)
 - [x] Reports in the terminal, HTML, CSV and JSON
 
 ### Phase 2: History and rankings
@@ -75,6 +75,11 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 ### Phase 6: Automation
 - [x] Scheduled runs
 - [x] Content suggestions and draft posts for human review
+
+### Phase 7: Official popularity
+- [x] Apple Ads search popularity and Keyword Planner search volume replace the estimate when set up
+- [x] Calibration data: the estimate is kept next to every official number
+- [ ] Validate both with real accounts
 
 ## Principles
 

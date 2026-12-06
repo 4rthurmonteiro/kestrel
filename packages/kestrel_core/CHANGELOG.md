@@ -1,3 +1,12 @@
+## 0.8.0
+
+- Official popularity: `AppleAdsPopularitySource` (Apple Ads Platform API search term popularity, 1 to 100) and `KeywordPlannerSource` (Google Ads API average monthly searches, on a log scale), behind `PopularitySource`. `KeywordResearch` uses them when given, keeps the estimate next to each official number, and falls back to estimates when a service fails. Responses in tests are synthetic, written from Apple's and Google's documentation.
+- `AppleAdsTokens`: ES256 client secret and client credentials exchange. EC keys are read in SEC1 form too.
+- `OfficialPopularitySources.build` reads the `apple_ads.*` and `google_ads.*` credentials. The `apple_search_ads.*` keys are now `apple_ads.*`, with `ad_account_id`; `google_ads.developer_token` is optional.
+- Calibration: `calibrationPairs`, `summarizeCalibration` and `renderCalibration`.
+- Research reports show official sources, the estimate and monthly searches.
+- Schema v7: `keyword_snapshots.estimated_popularity` and `search_volume`.
+
 ## 0.7.0
 
 - Automation: `ScheduleTime`, crontab block and Task Scheduler helpers, `RunStatusStore` and `RunLog`. `Doctor` reports the last scheduled runs.

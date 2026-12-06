@@ -102,10 +102,18 @@ bool _sameBytes(List<int> a, List<int> b) {
   return (oid, info.content(0x04));
 }
 
-/// The P-256 private key in an App Store Connect `.p8` file.
+/// A P-256 private key: PKCS#8 (`BEGIN PRIVATE KEY`, like App Store
+/// Connect `.p8` files) or SEC1 (`BEGIN EC PRIVATE KEY`, what
+/// `openssl ecparam -genkey` writes for Apple Ads).
 ECPrivateKey readEcPrivateKey(String pem) {
-  final (oid, inner) = _pkcs8(pem);
-  if (!_sameBytes(oid, _oidEcPublicKey)) throw KeyFormatException('expected an EC private key');
+  final Uint8List inner;
+  if (pem.contains('-----BEGIN EC PRIVATE KEY-----')) {
+    inner = pemBody(pem, 'EC PRIVATE KEY');
+  } else {
+    final (oid, keyBytes) = _pkcs8(pem);
+    if (!_sameBytes(oid, _oidEcPublicKey)) throw KeyFormatException('expected an EC private key');
+    inner = keyBytes;
+  }
   final ec = _Der(inner).expect(0x30);
   ec.integer(); // version
   final d = _toBigInt(ec.content(0x04));

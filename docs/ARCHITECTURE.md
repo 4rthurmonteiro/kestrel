@@ -62,11 +62,13 @@ kestrel init                     create kestrel.yaml
 kestrel keywords research <seed> expand and score keywords
 kestrel keywords relevance ...   mark keywords core, related or irrelevant for an app
 kestrel keywords track           record today's rankings for tracked keywords
+kestrel keywords calibration     compare the popularity estimate with official numbers
 kestrel metadata record <app>    record a title, subtitle or keywords change
 kestrel metadata compare <n>     compare rankings before and after a change
 kestrel sync                     pull performance data from every connected service
 kestrel report <app>             performance for a period, from synced data
 kestrel auth admob               sign in to AdMob in a browser
+kestrel auth google-ads          sign in to Google Ads (Keyword Planner) in a browser
 kestrel campaign link <app> <n>  generate and save tracked store links
 kestrel campaign report <app>    page views, downloads and revenue per campaign
 kestrel website report           website queries, clicks and content opportunities
@@ -76,6 +78,8 @@ kestrel daily                    sync, then rank tracking, logged, for the sched
 kestrel schedule install         run `kestrel daily` every day (cron or Task Scheduler)
 kestrel doctor                   check config, credentials and connectivity
 ```
+
+`kestrel keywords research` uses official popularity when its credentials are set: Apple Ads on the App Store and Keyword Planner on Google, asked once per country and channel for every keyword. A keyword the service has a number for gets it, labeled official with its period; the others keep Kestrel's estimate. Either service is optional: without credentials research says so once and uses estimates, and when the service fails the error is listed and estimates are used. `--no-official` skips both. When popularity is official, the estimate is still measured and saved next to it, and `kestrel keywords calibration` compares the two (see docs/METRICS.md, section Popularity).
 
 `kestrel sync` and `kestrel keywords track` are what runs every day. `kestrel daily` runs both (tracking only when some app has `track` keywords), appends their output to `~/.kestrel/logs/daily.log` (kept under 1 MB, with one older copy as `daily.log.1`), and saves how each run went to `~/.kestrel/status/<job>.json`, which `kestrel doctor` shows. `kestrel schedule install [--time 07:17]` runs it daily: a marked block in the user's crontab on macOS and Linux (other cron lines are left alone), or a Task Scheduler task running `~/.kestrel/kestrel-daily.cmd` on Windows. `schedule show` and `schedule remove` read and undo it, and `--dry-run` prints it to set up by hand. No process has to stay alive. Neither prompts, and a second run on the same day updates that day's rows. `keywords track` holds a lock file (`~/.kestrel/track.lock`, ignored after 2 hours) so two runs never overlap, and exits 1 only when every search failed.
 
@@ -174,6 +178,8 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | App Store Connect | `app_store_connect.issuer_id`, `key_id`, `private_key_path` (the `.p8` file), `vendor_number` (for sales and subscriptions) |
 | Google Play Console | `google_play.service_account_path` (JSON key with read access to the bucket), `reports_bucket` (`pubsite_prod_rev_...`, with or without `gs://`) |
 | AdMob | `admob.oauth_client_id`, `oauth_client_secret` (a "Desktop app" OAuth client), `publisher_id`, and `refresh_token`, stored by `kestrel auth admob` |
+| Apple Ads (optional) | `apple_ads.client_id`, `team_id`, `key_id` (shown when you upload a public key in Apple Ads, Account Settings, API), `private_key_path` (the matching private key, as `openssl ecparam -genkey -name prime256v1 -noout` writes it, or PKCS#8), `ad_account_id` |
+| Google Ads Keyword Planner (optional) | `google_ads.customer_id` (the Google Ads account, dashes allowed), `oauth_client_id`, `oauth_client_secret` (a "Desktop app" OAuth client in a Google Cloud project with Google Ads API access), and `refresh_token`, stored by `kestrel auth google-ads`. `login_customer_id` when access comes through a manager account. `developer_token` is no longer required by Google and is sent only if set. |
 | Google Analytics | `google_analytics.service_account_path`, a service account added to the GA4 property as a Viewer |
 | Google Search Console | `search_console.service_account_path`, a service account added as a user of the Search Console property |
 
@@ -185,8 +191,8 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | iTunes Search API | App Store competitors, difficulty | public API | built |
 | Google Play autocomplete and search | keyword discovery, competitors | internal suggest RPC and data embedded in store pages, fragile | built |
 | Google autocomplete | web keyword discovery | public endpoint | built |
-| Apple Search Ads | official App Store keyword popularity | your account | to validate |
-| Google Ads Keyword Planner | Google search volume | Google Ads API, developer token | to validate |
+| Apple Ads Platform API | official App Store search popularity (`search-term-popularity` insights, 1 to 100 across all genres, weekly) | your Apple Ads account, OAuth client credentials with an ES256 client secret | built, tested with responses written from Apple's documentation; not yet run against a real account |
+| Google Ads API Keyword Planner | Google average monthly searches (`generateKeywordHistoricalMetrics`) | your Google Ads account, OAuth refresh token, a Google Cloud project with Basic access or higher | built, tested with responses written from Google's documentation; not yet run against a real account |
 | App Store Connect API | impressions, page views, downloads by source, sales, subscriptions | API key (`.p8`), Analytics Reports API and sales reports | built, tested with fixtures written from Apple's documentation |
 | Google Play Console | installs, store listing visitors and conversion, sales, subscriptions | reports exported to a Google Cloud Storage bucket, service account | built, tested with fixtures written from Google's documentation |
 | AdMob API | ad revenue, impressions, eCPM | OAuth, installed-app flow on a loopback address | built, tested with fixtures written from Google's documentation |
@@ -194,7 +200,7 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | European Central Bank | exchange rates | public data API | built, tested with a recorded response |
 | Google Search Console API | website queries, clicks, positions | service account | built, tested with fixtures written from Google's documentation |
 
-"To validate" means the access path still has to be confirmed in practice before it goes into a phase plan.
+"Not yet run against a real account" means the code follows the documentation but nobody has confirmed it with real credentials. Apple's Campaign Management API (v5) is retired on 26 January 2027, so Kestrel uses its replacement, the Apple Ads Platform API.
 
 ## Data source policy
 

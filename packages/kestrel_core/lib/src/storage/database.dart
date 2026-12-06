@@ -65,7 +65,7 @@ class KestrelDatabase extends _$KestrelDatabase {
   static const fileName = 'kestrel.db';
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -103,6 +103,10 @@ class KestrelDatabase extends _$KestrelDatabase {
       },
       from5To6: (m, schema) async {
         await m.createTable(schema.searchQueries);
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.keywordSnapshots, schema.keywordSnapshots.estimatedPopularity);
+        await m.addColumn(schema.keywordSnapshots, schema.keywordSnapshots.searchVolume);
       },
     ),
     beforeOpen: (details) async {
@@ -178,6 +182,8 @@ class KestrelDatabase extends _$KestrelDatabase {
     required MetricType popularityType,
     int? difficulty,
     required int opportunity,
+    int? estimatedPopularity,
+    int? searchVolume,
   }) => into(keywordSnapshots).insertOnConflictUpdate(
     KeywordSnapshotsCompanion.insert(
       keywordId: keywordId,
@@ -186,6 +192,8 @@ class KestrelDatabase extends _$KestrelDatabase {
       popularityType: Value(popularityType),
       difficulty: Value(difficulty),
       opportunity: Value(opportunity),
+      estimatedPopularity: Value(estimatedPopularity),
+      searchVolume: Value(searchVolume),
     ),
   );
 

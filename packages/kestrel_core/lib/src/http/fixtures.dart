@@ -13,6 +13,7 @@ const _sensitiveHeaders = {
   'proxy-authorization',
   'x-api-key',
   'x-goog-api-key',
+  'developer-token',
 };
 
 /// Query parameters that may carry credentials. Their values are replaced.

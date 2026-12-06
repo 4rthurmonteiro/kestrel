@@ -15,17 +15,31 @@ Future<Object?> postGoogleJson(
   Object body, {
   required String source,
   required String hint,
+  Map<String, String> headers = const {},
+  Duration? cacheFor,
 }) async {
   final request = http.Request('POST', url)
+    ..headers.addAll(headers)
     ..headers['authorization'] = 'Bearer ${(await tokens.token()).reveal()}'
     ..headers['content-type'] = 'application/json'
     ..body = jsonEncode(body);
-  final response = await client.fetch(request);
+  final response = await client.fetch(request, cacheFor: cacheFor);
   if (response.statusCode == 200) return jsonDecode(utf8.decode(response.bodyBytes));
   var message = '';
   try {
     final error = (jsonDecode(response.body) as Map)['error'];
     message = error is Map ? '${error['status'] ?? ''} ${error['message'] ?? ''}'.trim() : '$error';
+    // Google Ads puts the useful part in details[].errors[].message.
+    final details = error is Map ? error['details'] : null;
+    if (details is List) {
+      final inner = [
+        for (final d in details)
+          if (d is Map && d['errors'] is List)
+            for (final e in d['errors'] as List)
+              if (e is Map && e['message'] is String) e['message'] as String,
+      ];
+      if (inner.isNotEmpty) message = '$message: ${inner.join('; ')}';
+    }
   } on Object {
     message = response.reasonPhrase ?? '';
   }

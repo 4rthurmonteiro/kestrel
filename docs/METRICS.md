@@ -16,9 +16,9 @@ All keyword metrics are per keyword, per country, per channel (App Store, Google
 
 | Channel | Source | Type |
 |---|---|---|
-| App Store | Apple Search Ads search popularity (5 to 100) | Official, when available |
-| App Store, Google Play, Google | Autocomplete depth (below) | Estimated |
-| Google | Keyword Planner average monthly searches, mapped to 0 to 100 on a log scale | Official (ranges) |
+| App Store | Apple Ads search popularity, 1 to 100 (below) | Official, when Apple Ads is set up and lists the term |
+| Google | Keyword Planner average monthly searches, mapped to 0 to 100 on a log scale (below) | Official, when Google Ads is set up |
+| App Store, Google Play, Google | Autocomplete depth (below) | Estimated, for everything else |
 
 **Autocomplete depth.** Type the keyword one character at a time and record the first prefix length at which it appears in the suggestions, and its position in that list.
 
@@ -33,7 +33,17 @@ popularity = 5 when depth is null
 
 Prefixes that end in a space are skipped (they suggest the same as without the space), but the space still counts as a typed character. Keywords are compared in lower case with single spaces.
 
-Open question: calibrate this estimate against Apple Search Ads popularity on the App Store, then reuse the calibration for Google Play, where no official number exists.
+**Apple Ads.** `searchPopularity1to100` from the Apple Ads Platform API search term popularity insights: Apple's score across all genres in the country, 100 the most searched. Kestrel asks for the last four complete Sunday to Saturday weeks (UTC) and keeps each term's latest week; the source names that week. If a row has only the 1 to 5 tier, popularity is tier × 20. Apple lists only terms with enough searches, so a term it leaves out keeps the estimate.
+
+**Keyword Planner.** Average monthly searches over the last 12 months in the country, all languages, on Google Search:
+
+```
+popularity = clamp(round(20 × log10(searches + 1)), 0, 100)
+```
+
+10 searches a month is 21, 100 is 40, 1,000 is 60, 10,000 is 80, and 100,000 or more is 100. The number of searches is shown next to it. Google rounds these volumes, so treat close numbers as equal.
+
+**Calibration.** When popularity is official, the autocomplete estimate is still measured and saved with it. `kestrel keywords calibration` shows, per channel: how many keywords have both, rank correlation (Spearman: does a higher estimate mean a higher official number?), linear correlation (Pearson), the average difference in points, the least squares line `official ≈ a × estimate + b`, and the mean official popularity per estimate range of 20. Google Play has no official number, so a calibration found on the App Store is the best guide for it. The formula stays as it is until there are at least 30 keywords per channel.
 
 ### Difficulty (0 to 100), stores only
 
@@ -212,7 +222,7 @@ A draft (`kestrel content draft <keyword>`) lists the related searches Kestrel k
 
 ## Open questions
 
-1. Calibration of autocomplete popularity against Apple Search Ads.
+1. Calibration of autocomplete popularity against Apple Ads and Keyword Planner: data is now collected, the formula changes once there is enough.
 2. Difficulty weights, and installs vs ratings on Google Play.
 3. ~~Exchange rate source for currency conversion.~~ Answered: ECB reference rates, see Revenue.
 4. How far back each service lets us import history on the first sync.

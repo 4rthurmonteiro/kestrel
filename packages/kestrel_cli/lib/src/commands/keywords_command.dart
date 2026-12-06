@@ -12,6 +12,7 @@ class KeywordsCommand extends Command<int> {
     addSubcommand(ResearchCommand());
     addSubcommand(RelevanceCommand());
     addSubcommand(TrackCommand());
+    addSubcommand(CalibrationCommand());
   }
 
   @override
@@ -47,6 +48,13 @@ class ResearchCommand extends KestrelCommand {
       )
       ..addOption('format', abbr: 'f', allowed: ReportFormat.values.map((f) => f.name), defaultsTo: 'terminal')
       ..addOption('output', abbr: 'o', help: 'Write the report to this file instead of the terminal.')
+      ..addFlag(
+        'official',
+        defaultsTo: true,
+        help:
+            'Use official popularity when its credentials are set: Apple Ads on the App Store, Keyword Planner on '
+            'Google. --no-official uses Kestrel\'s estimates only.',
+      )
       ..addFlag('quiet', abbr: 'q', negatable: false, help: 'Do not show progress.');
   }
 
@@ -110,6 +118,16 @@ class ResearchCommand extends KestrelCommand {
       }
       final appStore = AppStoreSource(client);
       final play = GooglePlaySource(client);
+      var official = const <Channel, PopularitySource>{};
+      if (args['official'] as bool && (channels.contains(Channel.appStore) || channels.contains(Channel.google))) {
+        final built = await OfficialPopularitySources.build(credentials, client, environment: context.environment);
+        official = built.sources;
+        if (!quiet) {
+          for (final note in built.notes) {
+            context.err.writeln('Official popularity, $note. Using Kestrel\'s estimate.');
+          }
+        }
+      }
       final report =
           await KeywordResearch(
             db: db,
@@ -119,6 +137,7 @@ class ResearchCommand extends KestrelCommand {
               Channel.google: GoogleAutocompleteSource(client),
             },
             search: {Channel.appStore: appStore, Channel.googlePlay: play},
+            official: official,
             onProgress: quiet ? null : (m) => context.err.writeln(m),
           ).run(
             ResearchRequest(
@@ -258,4 +277,52 @@ class _ListRelevance extends _RelevanceSubcommand {
     }
     return ExitCode.ok;
   });
+}
+
+/// Compares Kestrel's autocomplete estimate with official popularity, from
+/// the keywords where research got both.
+class CalibrationCommand extends KestrelCommand {
+  CalibrationCommand() {
+    argParser
+      ..addOption('channel', allowed: _channelNames.keys, help: 'Only this channel.')
+      ..addOption('country', help: 'Only this country, two letters.')
+      ..addOption('format', abbr: 'f', allowed: ['terminal', 'csv', 'json'], defaultsTo: 'terminal')
+      ..addOption('output', abbr: 'o', help: 'Write to this file instead of the terminal.');
+  }
+
+  @override
+  String get name => 'calibration';
+
+  @override
+  String get description =>
+      'Compare Kestrel\'s popularity estimate with Apple Ads and Keyword Planner numbers saved by research. '
+      'Reads saved data only.';
+
+  @override
+  Future<int> run() async {
+    final args = argResults!;
+    final country = (args['country'] as String?)?.trim().toLowerCase();
+    if (country != null && !RegExp(r'^[a-z]{2}$').hasMatch(country)) {
+      throw UsageException('Invalid country "$country". Use two letters, like br.', usage);
+    }
+    final channel = _channelNames[args['channel']];
+    final config = await loadConfigIfPresent();
+    final db = openDatabase(config);
+    try {
+      final pairs = await calibrationPairs(db, channel: channel, country: country);
+      final rendered = renderCalibration(pairs, ReportFormat.values.byName(args['format'] as String));
+      final output = args['output'] as String?;
+      if (output == null) {
+        context.out.write(rendered);
+      } else {
+        final file = File(p.isAbsolute(output) ? output : p.join(context.workingDirectory, output));
+        await file.parent.create(recursive: true);
+        await file.writeAsString(rendered);
+        context.out.writeln('Wrote ${pairs.length} pair(s) to ${file.path}');
+      }
+      return ExitCode.ok;
+    } finally {
+      await db.close();
+    }
+  }
 }

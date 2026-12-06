@@ -8,6 +8,7 @@ import '../sources/source.dart';
 import '../storage/database.dart';
 import '../website/search_console_report.dart';
 import 'expansion.dart';
+import 'official_popularity.dart';
 import 'relevance.dart';
 
 /// What to research.
@@ -52,12 +53,23 @@ class KeywordResult {
     this.suggestedRelevance,
     this.topResults = const [],
     this.search,
+    this.estimate,
+    this.searchVolume,
   });
 
   final String keyword;
   final String country;
   final Channel channel;
+
+  /// Official when a service gave a number, otherwise Kestrel's estimate.
   final Metric popularity;
+
+  /// Kestrel's autocomplete estimate, set when [popularity] is official, so
+  /// the two can be compared.
+  final Metric? estimate;
+
+  /// Average monthly Google searches, from Keyword Planner.
+  final int? searchVolume;
 
   /// Null on Google, where there is no difficulty yet.
   final Metric? difficulty;
@@ -80,6 +92,8 @@ class KeywordResult {
     'country': country,
     'channel': channel.name,
     'popularity': popularity.toJson(),
+    if (estimate != null) 'estimated_popularity': estimate!.toJson(),
+    if (searchVolume != null) 'monthly_searches': searchVolume,
     'difficulty': difficulty?.toJson(),
     'opportunity': opportunity.toJson(),
     'autocomplete': {'depth': depth.depth, 'position': depth.position, 'length': depth.length},
@@ -166,6 +180,7 @@ class KeywordResearch {
     required this.db,
     required this.autocomplete,
     required this.search,
+    this.official = const {},
     DateTime Function()? clock,
     this.onProgress,
   }) : _clock = clock ?? DateTime.now;
@@ -173,6 +188,11 @@ class KeywordResearch {
   final KestrelDatabase db;
   final Map<Channel, AutocompleteSource> autocomplete;
   final Map<Channel, StoreSearchSource> search;
+
+  /// Official popularity, like Apple Ads on the App Store and Keyword
+  /// Planner on Google. It replaces the estimate for the keywords it has a
+  /// number for; when it fails, the estimate is used and the error reported.
+  final Map<Channel, PopularitySource> official;
   final DateTime Function() _clock;
 
   /// Called with a short message as work progresses.
@@ -222,6 +242,24 @@ class KeywordResearch {
           keywords.addAll(fromSearch);
         }
 
+        var officialValues = const <String, OfficialPopularity>{};
+        final officialSource = official[channel];
+        final wanted = keywords.where((k) => relevances[k] != Relevance.irrelevant).toList();
+        if (officialSource != null && wanted.isNotEmpty) {
+          try {
+            onProgress?.call('${channel.label} ${country.toUpperCase()}: ${officialSource.label}');
+            officialValues = await officialSource.popularity(wanted, country);
+          } on Object catch (e) {
+            errors.add(
+              ResearchError(
+                country: country,
+                channel: channel,
+                message: '${officialSource.label} unavailable, using estimates: $e',
+              ),
+            );
+          }
+        }
+
         for (final (i, keyword) in keywords.indexed) {
           final relevance = relevances[keyword];
           if (relevance == Relevance.irrelevant) {
@@ -230,7 +268,15 @@ class KeywordResearch {
           }
           onProgress?.call('${channel.label} ${country.toUpperCase()}: ${i + 1}/${keywords.length} $keyword');
           try {
-            final result = await _score(keyword, country, channel, source, day);
+            final result = await _score(
+              keyword,
+              country,
+              channel,
+              source,
+              day,
+              officialValues[normalizeKeyword(keyword)],
+              officialSource?.label,
+            );
             results.add(
               KeywordResult(
                 search: websiteQueries[keyword.toLowerCase()],
@@ -242,6 +288,8 @@ class KeywordResearch {
                 opportunity: result.opportunity,
                 depth: result.depth,
                 topResults: result.topResults,
+                estimate: result.estimate,
+                searchVolume: result.searchVolume,
                 relevance: relevance,
                 suggestedRelevance: relevance == null && app != null ? suggestRelevance(keyword, app) : null,
               ),
@@ -272,9 +320,18 @@ class KeywordResearch {
     Channel channel,
     AutocompleteSource source,
     String day,
+    OfficialPopularity? officialValue,
+    String? officialLabel,
   ) async {
     final depth = await measureAutocompleteDepth(source, keyword, country);
-    final popularity = Metric(autocompletePopularity(depth), MetricType.estimated, _autocompleteLabel[channel]!);
+    final estimate = Metric(autocompletePopularity(depth), MetricType.estimated, _autocompleteLabel[channel]!);
+    final popularity = officialValue == null
+        ? estimate
+        : Metric(
+            officialValue.value,
+            MetricType.official,
+            officialValue.period == null ? officialLabel! : '$officialLabel, ${officialValue.period}',
+          );
 
     Metric? difficultyMetric;
     var top = const <StoreApp>[];
@@ -301,6 +358,8 @@ class KeywordResearch {
       popularityType: popularity.type,
       difficulty: difficultyMetric?.value,
       opportunity: opportunityMetric.value,
+      estimatedPopularity: officialValue == null ? null : estimate.value,
+      searchVolume: officialValue?.searchVolume,
     );
     if (top.isNotEmpty) {
       await db.saveCompetitors(keywordId, day, [
@@ -327,6 +386,8 @@ class KeywordResearch {
       opportunity: opportunityMetric,
       depth: depth,
       topResults: top,
+      estimate: officialValue == null ? null : estimate,
+      searchVolume: officialValue?.searchVolume,
     );
   }
 }

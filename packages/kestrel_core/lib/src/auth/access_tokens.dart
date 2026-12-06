@@ -58,6 +58,57 @@ class AppStoreConnectTokens implements AccessTokenProvider {
   }
 }
 
+/// Apple Ads Platform API tokens: an ES256 JWT client secret, signed
+/// locally with the key whose public half was uploaded in Apple Ads, traded
+/// for an hour-long access token at appleid.apple.com.
+class AppleAdsTokens implements AccessTokenProvider {
+  AppleAdsTokens({
+    required this.clientId,
+    required this.teamId,
+    required this.keyId,
+    required String privateKeyPem,
+    required this.client,
+    DateTime Function()? clock,
+  }) : _key = readEcPrivateKey(privateKeyPem),
+       _clock = clock ?? DateTime.now;
+
+  static final tokenUri = Uri.https('appleid.apple.com', '/auth/oauth2/token');
+  static const scope = 'searchadsorg';
+
+  final String clientId;
+  final String teamId;
+  final String keyId;
+  final KestrelHttpClient client;
+  final ECPrivateKey _key;
+  final DateTime Function() _clock;
+  _CachedToken? _cached;
+
+  /// The client secret. Apple accepts up to 180 days; this one lasts a day,
+  /// since it is made again for every run.
+  String clientSecret() {
+    final iat = _clock().toUtc().millisecondsSinceEpoch ~/ 1000;
+    return signEs256(
+      _key,
+      {'kid': keyId},
+      {'iss': teamId, 'sub': clientId, 'aud': 'https://appleid.apple.com', 'iat': iat, 'exp': iat + 86400},
+    );
+  }
+
+  @override
+  Future<Secret> token() async {
+    final now = _clock();
+    if (_cached != null && _cached!.validAt(now)) return _cached!.token;
+    _cached = await _exchange(
+      client,
+      tokenUri,
+      {'grant_type': 'client_credentials', 'client_id': clientId, 'client_secret': clientSecret(), 'scope': scope},
+      now,
+      'Apple Ads (check apple_ads.client_id, team_id, key_id and the private key)',
+    );
+    return _cached!.token;
+  }
+}
+
 /// Google tokens for a service account, from its JSON key file.
 class ServiceAccountTokens implements AccessTokenProvider {
   ServiceAccountTokens({

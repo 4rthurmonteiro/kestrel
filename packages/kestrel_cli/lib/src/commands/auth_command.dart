@@ -10,6 +10,7 @@ import '../runner.dart';
 class AuthCommand extends Command<int> {
   AuthCommand() {
     addSubcommand(AdMobAuthCommand());
+    addSubcommand(GoogleAdsAuthCommand());
   }
 
   @override
@@ -21,24 +22,57 @@ class AuthCommand extends Command<int> {
 
 /// Runs Google's installed-app OAuth flow for AdMob and stores the refresh
 /// token in the credentials file. AdMob has no service account access.
-class AdMobAuthCommand extends KestrelCommand {
-  AdMobAuthCommand() {
-    argParser.addOption('timeout', help: 'Minutes to wait for the browser.', defaultsTo: '5');
-  }
-
+class AdMobAuthCommand extends _GoogleAuthCommand {
   @override
   String get name => 'admob';
 
   @override
+  String get service => 'AdMob';
+
+  @override
+  String get prefix => 'admob';
+
+  @override
+  String get scope => AdMobSync.scope;
+}
+
+/// The same sign-in for the Google Ads API, used by Keyword Planner.
+class GoogleAdsAuthCommand extends _GoogleAuthCommand {
+  @override
+  String get name => 'google-ads';
+
+  @override
+  String get service => 'Google Ads';
+
+  @override
+  String get prefix => 'google_ads';
+
+  @override
+  String get scope => KeywordPlannerSource.scope;
+}
+
+abstract class _GoogleAuthCommand extends KestrelCommand {
+  _GoogleAuthCommand() {
+    argParser.addOption('timeout', help: 'Minutes to wait for the browser.', defaultsTo: '5');
+  }
+
+  /// Shown to the user, like `AdMob`.
+  String get service;
+
+  /// Credential key prefix, like `admob`.
+  String get prefix;
+  String get scope;
+
+  @override
   String get description =>
-      'Sign in to AdMob in a browser and store the refresh token. Needs admob.oauth_client_id and '
-      'admob.oauth_client_secret from a Google Cloud "Desktop app" OAuth client.';
+      'Sign in to $service in a browser and store the refresh token. Needs $prefix.oauth_client_id and '
+      '$prefix.oauth_client_secret from a Google Cloud "Desktop app" OAuth client.';
 
   @override
   Future<int> run() async {
     final store = credentials;
-    final clientId = await _value(store, 'admob.oauth_client_id');
-    final clientSecret = await _value(store, 'admob.oauth_client_secret');
+    final clientId = await _value(store, '$prefix.oauth_client_id');
+    final clientSecret = await _value(store, '$prefix.oauth_client_secret');
     final minutes = int.tryParse(argResults!['timeout'] as String) ?? 5;
 
     // Google allows any port on the loopback address for desktop clients.
@@ -47,7 +81,7 @@ class AdMobAuthCommand extends KestrelCommand {
     try {
       final flow = GoogleOAuthFlow(
         clientId: clientId,
-        scopes: const [AdMobSync.scope],
+        scopes: [scope],
         redirectUri: Uri.parse('http://127.0.0.1:${server.port}/'),
       );
       context.out
@@ -91,13 +125,13 @@ class AdMobAuthCommand extends KestrelCommand {
         ..headers.contentType = ContentType.html
         ..write(
           '<!doctype html><meta charset="utf-8"><title>Kestrel</title>'
-          '<p>${failure == null ? 'Kestrel is signed in to AdMob. You can close this tab.' : 'Sign-in failed. See the terminal.'}</p>',
+          '<p>${failure == null ? 'Kestrel is signed in to $service. You can close this tab.' : 'Sign-in failed. See the terminal.'}</p>',
         );
       await request.response.close();
       if (failure != null) throw CommandFailure('$failure');
 
-      await store.write('admob.refresh_token', token!);
-      context.out.writeln('Saved admob.refresh_token in ${store.location}.');
+      await store.write('$prefix.refresh_token', token!);
+      context.out.writeln('Saved $prefix.refresh_token in ${store.location}.');
       return ExitCode.ok;
     } finally {
       await server.close(force: true);

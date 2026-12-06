@@ -36,6 +36,7 @@ String _terminal(ResearchReport report) {
     out.writeln('No keywords found.');
   } else {
     final web = _hasWebsite(report);
+    final volume = _hasVolume(report);
     final header = [
       'Opp',
       'Pop',
@@ -45,6 +46,7 @@ String _terminal(ResearchReport report) {
       'Country',
       'Relevance',
       if (web) ...['Web impr.', 'CTR', 'Pos.', ''],
+      if (volume) 'Searches/mo',
       'Top result',
     ];
     final rows = [
@@ -63,6 +65,7 @@ String _terminal(ResearchReport report) {
             r.search == null ? '' : r.search!.position.toStringAsFixed(1),
             r.search?.contentOpportunity ?? false ? '!' : '',
           ],
+          if (volume) r.searchVolume == null ? '' : '${r.searchVolume}',
           r.topResults.isEmpty ? '' : _truncate(r.topResults.first.title, 32),
         ],
     ];
@@ -75,6 +78,7 @@ String _terminal(ResearchReport report) {
       1,
       2,
       if (web) ...{7, 8, 9},
+      if (volume) header.length - 2,
     };
     String line(List<String> cells) => [
       for (var c = 0; c < cells.length; c++)
@@ -88,6 +92,8 @@ String _terminal(ResearchReport report) {
   }
   out.writeln();
   out.writeln('* estimated by Kestrel. Opp = popularity × (100 − difficulty) / 100. See docs/METRICS.md.');
+  final official = _officialSources(report);
+  if (official.isNotEmpty) out.writeln('Pop without * is official: ${official.join('; ')}.');
   out.writeln('Relevance with ? is a suggestion. Set it with `kestrel keywords relevance set`.');
   if (_hasWebsite(report)) out.writeln(_websiteNote);
   if (report.hiddenIrrelevant > 0) {
@@ -105,6 +111,14 @@ String _terminal(ResearchReport report) {
 
 bool _hasWebsite(ResearchReport report) => report.results.any((r) => r.search != null);
 
+bool _hasVolume(ResearchReport report) => report.results.any((r) => r.searchVolume != null);
+
+/// The official popularity sources used, without their periods.
+List<String> _officialSources(ResearchReport report) => {
+  for (final r in report.results)
+    if (r.popularity.type == MetricType.official) r.popularity.source.split(',').first,
+}.toList();
+
 const _websiteNote =
     'Web impr., CTR and Pos.: your website in Google Search Console (official), over the research period. '
     '! marks a content opportunity: many impressions, few clicks.';
@@ -120,6 +134,8 @@ const _csvHeader = [
   'popularity',
   'popularity_type',
   'popularity_source',
+  'estimated_popularity',
+  'monthly_searches',
   'difficulty',
   'difficulty_type',
   'difficulty_source',
@@ -149,6 +165,8 @@ String _csv(ResearchReport report) {
       '${r.popularity.value}',
       r.popularity.type.name,
       r.popularity.source,
+      r.estimate == null ? '' : '${r.estimate!.value}',
+      r.searchVolume == null ? '' : '${r.searchVolume}',
       r.difficulty == null ? '' : '${r.difficulty!.value}',
       r.difficulty?.type.name ?? '',
       r.difficulty?.source ?? '',
@@ -213,7 +231,7 @@ String _html(ResearchReport report) {
     rows.writeln(
       '<tr>'
       '${metric(r.opportunity.value, r.opportunity.type, r.opportunity.source)}'
-      '${metric(r.popularity.value, r.popularity.type, r.popularity.source)}'
+      '${metric(r.popularity.value, r.popularity.type, [r.popularity.source, if (r.searchVolume != null) '${r.searchVolume} searches a month', if (r.estimate != null) 'Kestrel estimate ${r.estimate!.value}'].join('; '))}'
       '${metric(r.difficulty?.value, r.difficulty?.type, r.difficulty?.source)}'
       '<td>${e.convert(r.keyword)}</td>'
       '<td>${e.convert(r.channel.label)}</td>'
