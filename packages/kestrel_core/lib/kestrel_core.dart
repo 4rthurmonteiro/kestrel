@@ -4,7 +4,11 @@
 /// See docs/ARCHITECTURE.md.
 library;
 
+export 'src/auth/access_tokens.dart';
+export 'src/auth/jwt.dart';
+export 'src/auth/pem.dart';
 export 'src/config/config.dart';
+export 'src/currency/exchange_rates.dart';
 export 'src/config/config_parser.dart';
 export 'src/config/config_template.dart';
 export 'src/credentials/credential_requirements.dart';
@@ -20,9 +24,22 @@ export 'src/paths.dart';
 export 'src/storage/database.dart';
 export 'src/storage/history.dart';
 export 'src/version.dart';
+export 'src/performance/performance_report.dart';
+export 'src/performance/performance_series.dart';
+export 'src/performance/performance_sync_job.dart';
+export 'src/performance/records.dart';
+export 'src/performance/sync.dart';
 export 'src/sources/app_store/app_store_source.dart';
+export 'src/sources/app_store_connect/app_store_connect_client.dart';
+export 'src/sources/app_store_connect/app_store_connect_reports.dart';
+export 'src/sources/app_store_connect/app_store_connect_sync.dart';
 export 'src/sources/google/google_autocomplete_source.dart';
+export 'src/sources/google_apis/admob_sync.dart';
+export 'src/sources/google_apis/ga4_sync.dart';
+export 'src/sources/google_apis/google_api.dart';
 export 'src/sources/google_play/google_play_source.dart';
+export 'src/sources/google_play_console/google_play_reports.dart';
+export 'src/sources/google_play_console/google_play_reports_sync.dart';
 export 'src/sources/source.dart';
 export 'src/metrics/keyword_metrics.dart';
 export 'src/research/expansion.dart';

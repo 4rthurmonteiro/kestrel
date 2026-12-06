@@ -123,7 +123,7 @@ String _csv(ResearchReport report) {
       top?.id ?? '',
     ];
     out
-      ..write(cells.map(_csvCell).join(','))
+      ..write(cells.map(csvCell).join(','))
       ..write('\r\n');
   }
   return out.toString();
@@ -132,7 +132,7 @@ String _csv(ResearchReport report) {
 /// Quotes a cell per RFC 4180. Text that a spreadsheet would run as a
 /// formula (it comes from store listings, which anyone can write) gets a
 /// leading apostrophe.
-String _csvCell(String value) {
+String csvCell(String value) {
   var v = value;
   if (v.isNotEmpty && '=+-@\t\r'.contains(v[0])) v = "'$v";
   if (v.contains(RegExp(r'[",\r\n]'))) v = '"${v.replaceAll('"', '""')}"';

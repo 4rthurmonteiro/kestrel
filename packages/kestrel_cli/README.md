@@ -16,7 +16,19 @@ kestrel keywords track --app my-app --json
 kestrel metadata record my-app --note "New subtitle" --store app-store --date 2026-12-01
 kestrel metadata list
 kestrel metadata compare 1 --window 14
+
+kestrel auth admob                         # sign in to AdMob once, in a browser
+kestrel sync                               # last 7 days from every configured service
+kestrel sync --app my-app --from 2026-11-01 --to 2026-11-30
+kestrel report my-app                      # last 30 days
+kestrel report my-app --days 90 --country br,us --format html -o performance.html
 ```
+
+`sync` is meant for a daily cron job too. Each service runs on its own: one
+that is not configured is listed as skipped with the missing credential keys,
+one that fails is listed as failed, and the rest still run. It exits 1 only
+when no service succeeded. `report` reads the database only, and labels each
+number with its source and whether it is official, derived or estimated.
 
 `keywords track` is meant for a daily cron job: it never prompts, is safe to
 run twice in a day, and refuses to overlap with another run.

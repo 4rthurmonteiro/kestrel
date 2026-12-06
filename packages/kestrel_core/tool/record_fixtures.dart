@@ -26,5 +26,8 @@ Future<void> main() async {
   await google.suggest('jogo de cartas', 'br');
   await google.suggest('card game', 'us');
 
+  final ecb = EcbRateSource(client('ecb'));
+  await ecb.fetch({'BRL', 'USD', 'JPY'}, '2026-11-27', '2026-12-04');
+
   print('Recorded fixtures under test/fixtures/.');
 }

@@ -30,9 +30,19 @@ void main() {
         'competitors',
         'raw_responses',
         'keyword_relevances',
+        'metadata_changes',
+        'store_metrics',
+        'revenues',
+        'ad_revenues',
+        'subscription_metrics',
+        'engagements',
+        'retentions',
+        'acquisitions',
+        'exchange_rates',
+        'imported_files',
       ]),
     );
-    expect(db.schemaVersion, 3);
+    expect(db.schemaVersion, 4);
   });
 
   test('foreign keys are enforced', () async {

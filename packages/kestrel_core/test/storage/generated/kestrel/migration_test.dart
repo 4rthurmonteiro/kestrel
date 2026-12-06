@@ -12,6 +12,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -103,6 +104,41 @@ void main() {
           await newDb.customStatement(
             "INSERT INTO metadata_changes (app_id, channel, day, note, created_at) "
             "VALUES ('my-app', 'appStore', '2026-12-02', 'New title', '2026-12-02T00:00:00.000')",
+          );
+        },
+      );
+    },
+  );
+
+  test(
+    'migration from v3 to v4 keeps history and adds performance tables',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 3,
+        newVersion: 4,
+        createOld: v3.DatabaseAtV3.new,
+        createNew: v4.DatabaseAtV4.new,
+        openTestedDatabase: KestrelDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.customStatement(
+            "INSERT INTO apps (id, name, model, updated_at) VALUES ('my-app', 'My App', 'paid', '2026-12-01T00:00:00.000')",
+          );
+          batch.customStatement(
+            "INSERT INTO metadata_changes (app_id, channel, day, note, created_at) "
+            "VALUES ('my-app', 'appStore', '2026-12-02', 'New title', '2026-12-02T00:00:00.000')",
+          );
+        },
+        validateItems: (newDb) async {
+          final changes = await newDb
+              .customSelect('SELECT note FROM metadata_changes')
+              .get();
+          expect(changes.single.read<String>('note'), 'New title');
+          await newDb.customStatement(
+            "INSERT INTO revenues (app_id, channel, day, country, kind, currency, units, gross_micros) "
+            "VALUES ('my-app', 'appStore', '2026-12-02', 'br', 'app', 'BRL', 2, 19800000)",
+          );
+          await newDb.customStatement(
+            "INSERT INTO exchange_rates (day, currency, per_euro) VALUES ('2026-12-02', 'BRL', 6.07)",
           );
         },
       );

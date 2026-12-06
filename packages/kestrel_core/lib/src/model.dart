@@ -34,3 +34,15 @@ enum MetricType {
 /// Only the calendar date of [date] is used, in its own time zone.
 String dayKey(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+/// What a revenue row is for. Ads live in their own table.
+enum RevenueKind {
+  /// Paid app downloads.
+  app,
+
+  /// One-time in-app purchases.
+  inApp,
+
+  /// Subscription payments.
+  subscription,
+}

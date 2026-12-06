@@ -1,6 +1,6 @@
 name: kestrel_cli
 description: Command line interface for Kestrel, an ASO and SEO toolkit.
-version: 0.3.0
+version: 0.4.0
 repository: https://github.com/4rthurmonteiro/kestrel
 resolution: workspace
 
@@ -13,7 +13,7 @@ executables:
 dependencies:
   args: ^2.6.0
   http: ^1.6.0
-  kestrel_core: ^0.3.0
+  kestrel_core: ^0.4.0
   path: ^1.9.0
 
 dev_dependencies:

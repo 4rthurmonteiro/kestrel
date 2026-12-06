@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'src/keywords_page.dart';
+import 'src/home_shell.dart';
 
 /// Opens the database the CLI writes to. Pass `--database <path>` when
 /// kestrel.yaml sets `storage.database`.
@@ -18,12 +18,18 @@ void main(List<String> args) {
 /// The Kestrel desktop app. It reads the same database as the CLI, through
 /// kestrel_core.
 class KestrelApp extends StatelessWidget {
-  const KestrelApp({super.key, required this.databasePath, this.database});
+  const KestrelApp({super.key, required this.databasePath, this.database, this.initialPage = 0, this.now});
 
   final String databasePath;
 
   /// An already open database, for tests.
   final KestrelDatabase? database;
+
+  /// 0 for keywords, 1 for performance.
+  final int initialPage;
+
+  /// Today, for tests.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +42,13 @@ class KestrelApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
       ),
       home: database != null
-          ? KeywordsPage(db: database!, databasePath: databasePath)
+          ? HomeShell(db: database!, databasePath: databasePath, initialPage: initialPage, now: now)
           : _DatabaseGate(path: databasePath),
     );
   }
 }
 
-/// Shows setup help until the database exists, then the keywords page.
+/// Shows setup help until the database exists, then the app's pages.
 class _DatabaseGate extends StatefulWidget {
   const _DatabaseGate({required this.path});
 
@@ -74,7 +80,7 @@ class _DatabaseGateState extends State<_DatabaseGate> {
   @override
   Widget build(BuildContext context) {
     final db = _db;
-    if (db != null) return KeywordsPage(db: db, databasePath: widget.path);
+    if (db != null) return HomeShell(db: db, databasePath: widget.path);
     final theme = Theme.of(context);
     return Scaffold(
       body: Center(
@@ -89,7 +95,7 @@ class _DatabaseGateState extends State<_DatabaseGate> {
               const SizedBox(height: 24),
               Text(
                 'No Kestrel database at ${widget.path} yet. In a terminal, run "kestrel init", '
-                '"kestrel doctor" and "kestrel keywords research --app <id>", then check again.',
+                '"kestrel doctor", then "kestrel keywords research --app <id>" or "kestrel sync", then check again.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge,
               ),

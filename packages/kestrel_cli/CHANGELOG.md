@@ -1,3 +1,7 @@
+## 0.4.0
+
+- `kestrel sync`, `kestrel report` and `kestrel auth admob`.
+
 ## 0.3.0
 
 - `kestrel keywords track`, safe for cron.

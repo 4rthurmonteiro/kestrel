@@ -1,0 +1,25 @@
+{
+  "method": "GET",
+  "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.BRL+JPY+USD.EUR.SP00.A?startPeriod=2026-11-27&endPeriod=2026-12-04&format=csvdata&detail=dataonly",
+  "status": 200,
+  "headers": {
+    "connection": "keep-alive",
+    "cache-control": "max-age=30",
+    "last-modified": "Fri, 4 Dec 2026 14:57:16 GMT",
+    "transfer-encoding": "chunked",
+    "date": "Sun, 06 Dec 2026 17:54:00 GMT",
+    "content-encoding": "gzip",
+    "vary": "accept, accept-encoding",
+    "strict-transport-security": "max-age=31536000 ; includeSubDomains",
+    "x-correlation-id": "d342fc23-f6c8-4968-9268-1b5e5306bb87",
+    "content-type": "text/csv",
+    "x-xss-protection": "0",
+    "server": "myracloud",
+    "content-disposition": "attachment;filename=data.csv",
+    "etag": "\"myra-cfb59db2\"",
+    "x-frame-options": "DENY",
+    "x-content-type-options": "nosniff",
+    "expires": "Sun, 06 Dec 2026 17:54:30 GMT"
+  },
+  "body": "KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE\r\nEXR.D.BRL.EUR.SP00.A,D,BRL,EUR,SP00,A,2026-11-27,6.0246\r\nEXR.D.BRL.EUR.SP00.A,D,BRL,EUR,SP00,A,2026-11-30,6.0563\r\nEXR.D.BRL.EUR.SP00.A,D,BRL,EUR,SP00,A,2026-12-01,6.0606\r\nEXR.D.BRL.EUR.SP00.A,D,BRL,EUR,SP00,A,2026-12-02,6.0715\r\nEXR.D.BRL.EUR.SP00.A,D,BRL,EUR,SP00,A,2026-12-03,6.0878\r\nEXR.D.BRL.EUR.SP00.A,D,BRL,EUR,SP00,A,2026-12-04,6.1604\r\nEXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-11-27,174.81\r\nEXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-11-30,173.91\r\nEXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-12-01,174.37\r\nEXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-12-02,175.17\r\nEXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-12-03,173.61\r\nEXR.D.JPY.EUR.SP00.A,D,JPY,EUR,SP00,A,2026-12-04,173.95\r\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-11-27,1.0957\r\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-11-30,1.0894\r\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-12-01,1.0907\r\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-12-02,1.0856\r\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-12-03,1.0827\r\nEXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,2026-12-04,1.0801\r\n"
+}
