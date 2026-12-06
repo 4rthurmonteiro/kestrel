@@ -1,0 +1,13 @@
+name: kestrel_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/kestrel_core
+  - packages/kestrel_cli
+  - apps/kestrel_app
+
+dev_dependencies:
+  lints: ^6.0.0

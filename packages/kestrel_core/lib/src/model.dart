@@ -1,0 +1,26 @@
+/// Where a keyword is searched.
+enum Channel {
+  appStore,
+  googlePlay,
+  google;
+
+  bool get isStore => this != google;
+}
+
+/// Where a number comes from. See docs/METRICS.md.
+enum MetricType {
+  /// Reported by the store or service itself.
+  official,
+
+  /// Calculated from official numbers.
+  derived,
+
+  /// Kestrel's own approximation. Reports always label these.
+  estimated,
+}
+
+/// Formats a date as `YYYY-MM-DD`, the key used for daily rows in storage.
+///
+/// Only the calendar date of [date] is used, in its own time zone.
+String dayKey(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

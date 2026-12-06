@@ -12,7 +12,7 @@
 
 ---
 
-> **Status:** early planning. The roadmap below is the plan; code lands phase by phase.
+> **Status:** Phase 0 (foundations) is in place. Code lands phase by phase.
 > Read [Architecture](docs/ARCHITECTURE.md) and [Metrics](docs/METRICS.md) for the details.
 
 ## Why
@@ -38,9 +38,9 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 ## Roadmap
 
 ### Phase 0: Foundations
-- [ ] Monorepo with pub workspaces: `kestrel_core`, `kestrel_cli`, `kestrel_app` (Flutter desktop)
-- [ ] Storage for history (local first)
-- [ ] Configuration for apps, countries and credentials
+- [x] Monorepo with pub workspaces: `kestrel_core`, `kestrel_cli`, `kestrel_app` (Flutter desktop)
+- [x] Storage for history (local first)
+- [x] Configuration for apps, countries and credentials
 
 ### Phase 1: Keyword research
 - [ ] Autocomplete expansion on the App Store, Google Play and Google
@@ -79,6 +79,20 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - **Your data stays with you.** Kestrel runs on your machine or your own server.
 - **Honest numbers.** Estimates are labeled as estimates, and every metric says where it came from.
 - **Dart all the way.** One core library shared by the CLI and the Flutter desktop app.
+
+## Development
+
+Requires Flutter (stable), which includes Dart.
+
+```sh
+flutter pub get                                      # whole workspace
+dart run packages/kestrel_cli/bin/kestrel.dart init  # try the CLI
+(cd packages/kestrel_core && dart test)
+(cd packages/kestrel_cli && dart test)
+(cd apps/kestrel_app && flutter test && flutter run -d linux)
+```
+
+CI runs code generation, formatting, `dart analyze` and every test suite on each pull request, then builds the desktop app for macOS, Linux and Windows.
 
 ## License
 
