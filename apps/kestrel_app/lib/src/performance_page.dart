@@ -33,6 +33,7 @@ class _PerformancePageState extends State<PerformancePage> {
   String _currency = 'USD';
 
   PerformanceReport? _report;
+  CampaignReport? _campaigns;
   List<DailySeries> _series = const [];
   bool _loading = true;
   Object? _error;
@@ -62,6 +63,7 @@ class _PerformancePageState extends State<PerformancePage> {
       final appId = apps.any((a) => a.id == _appId) ? _appId : apps.firstOrNull?.id;
       final currency = widget.reportCurrency ?? await db.storedReportCurrency() ?? 'USD';
       PerformanceReport? report;
+      CampaignReport? campaigns;
       var series = const <DailySeries>[];
       var countries = const <String>[];
       if (appId != null) {
@@ -80,6 +82,7 @@ class _PerformancePageState extends State<PerformancePage> {
           now: widget.now,
         );
         series = await db.dailySeries(app, from: from, to: to, reportCurrency: currency, countries: scope);
+        campaigns = await CampaignReport.build(db, app, from: from, to: to, reportCurrency: currency, now: widget.now);
       }
       if (!mounted) return;
       setState(() {
@@ -89,6 +92,7 @@ class _PerformancePageState extends State<PerformancePage> {
         _countries = countries;
         if (!countries.contains(_country)) _country = null;
         _report = report;
+        _campaigns = campaigns;
         _series = series;
         _error = null;
         _loading = false;
@@ -264,6 +268,10 @@ class _PerformancePageState extends State<PerformancePage> {
           },
         ),
       for (final section in report.sections) ...[const SizedBox(height: 20), _section(context, section, report)],
+      if (_campaigns case final c? when c.campaigns.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        CampaignTable(report: c),
+      ],
       if (report.notes.isNotEmpty) ...[
         const SizedBox(height: 20),
         for (final n in report.notes)
@@ -408,4 +416,66 @@ class _Message extends StatelessWidget {
       child: Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
     ),
   );
+}
+
+/// Results per campaign for the period. Campaigns are not split by country.
+class CampaignTable extends StatelessWidget {
+  const CampaignTable({super.key, required this.report});
+
+  final CampaignReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final columns = report.campaigns.first.figures;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Campaigns', style: theme.textTheme.titleMedium),
+        Text('Every country. * found in store data but not made with "kestrel campaign link".', style: muted),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            key: const Key('campaigns'),
+            columnSpacing: 28,
+            headingRowHeight: 64,
+            columns: [
+              const DataColumn(label: Text('Campaign')),
+              for (final f in columns)
+                DataColumn(
+                  numeric: true,
+                  label: Tooltip(
+                    message: '${f.type.name}: ${f.source}${f.note == null ? '' : '\n${f.note}'}',
+                    child: Text(
+                      _stacked(f.type == MetricType.estimated ? '${f.label} (est.)' : f.label),
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ),
+            ],
+            rows: [
+              for (final c in report.campaigns)
+                DataRow(
+                  cells: [
+                    DataCell(Text(c.campaign == null ? '${c.name} *' : c.name)),
+                    for (final f in columns) DataCell(Text(formatFigure(c[f.key]!, report.currency))),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "App Store page views" to "App Store" over "page views", for narrow
+/// table headers.
+String _stacked(String label) {
+  for (final store in const ['App Store ', 'Google Play ']) {
+    if (label.startsWith(store)) return '${store.trim()}\n${label.substring(store.length)}';
+  }
+  return label;
 }

@@ -1,3 +1,7 @@
+## 0.5.0
+
+- `kestrel campaign link`, `list`, `delete` and `report`.
+
 ## 0.4.0
 
 - `kestrel sync`, `kestrel report` and `kestrel auth admob`.

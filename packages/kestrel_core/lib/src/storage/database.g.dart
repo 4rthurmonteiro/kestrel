@@ -6418,6 +6418,982 @@ class ImportedFilesCompanion extends UpdateCompanion<ImportedFileRow> {
   }
 }
 
+class $CampaignsTable extends Campaigns with TableInfo<$CampaignsTable, CampaignRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CampaignsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 40),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mediumMeta = const VerificationMeta('medium');
+  @override
+  late final GeneratedColumn<String> medium = GeneratedColumn<String>(
+    'medium',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _appStoreUrlMeta = const VerificationMeta('appStoreUrl');
+  @override
+  late final GeneratedColumn<String> appStoreUrl = GeneratedColumn<String>(
+    'app_store_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _googlePlayUrlMeta = const VerificationMeta('googlePlayUrl');
+  @override
+  late final GeneratedColumn<String> googlePlayUrl = GeneratedColumn<String>(
+    'google_play_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [appId, name, source, medium, note, appStoreUrl, googlePlayUrl, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'campaigns';
+  @override
+  VerificationContext validateIntegrity(Insertable<CampaignRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('medium')) {
+      context.handle(_mediumMeta, medium.isAcceptableOrUnknown(data['medium']!, _mediumMeta));
+    } else if (isInserting) {
+      context.missing(_mediumMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('app_store_url')) {
+      context.handle(_appStoreUrlMeta, appStoreUrl.isAcceptableOrUnknown(data['app_store_url']!, _appStoreUrlMeta));
+    }
+    if (data.containsKey('google_play_url')) {
+      context.handle(
+        _googlePlayUrlMeta,
+        googlePlayUrl.isAcceptableOrUnknown(data['google_play_url']!, _googlePlayUrlMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, name};
+  @override
+  CampaignRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CampaignRow(
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      medium: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}medium'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      appStoreUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_store_url']),
+      googlePlayUrl: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}google_play_url']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $CampaignsTable createAlias(String alias) {
+    return $CampaignsTable(attachedDatabase, alias);
+  }
+}
+
+class CampaignRow extends DataClass implements Insertable<CampaignRow> {
+  final String appId;
+  final String name;
+
+  /// `utm_source` and `utm_medium` of the Google Play link.
+  final String source;
+  final String medium;
+  final String? note;
+  final String? appStoreUrl;
+  final String? googlePlayUrl;
+  final DateTime createdAt;
+  const CampaignRow({
+    required this.appId,
+    required this.name,
+    required this.source,
+    required this.medium,
+    this.note,
+    this.appStoreUrl,
+    this.googlePlayUrl,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['app_id'] = Variable<String>(appId);
+    map['name'] = Variable<String>(name);
+    map['source'] = Variable<String>(source);
+    map['medium'] = Variable<String>(medium);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || appStoreUrl != null) {
+      map['app_store_url'] = Variable<String>(appStoreUrl);
+    }
+    if (!nullToAbsent || googlePlayUrl != null) {
+      map['google_play_url'] = Variable<String>(googlePlayUrl);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CampaignsCompanion toCompanion(bool nullToAbsent) {
+    return CampaignsCompanion(
+      appId: Value(appId),
+      name: Value(name),
+      source: Value(source),
+      medium: Value(medium),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      appStoreUrl: appStoreUrl == null && nullToAbsent ? const Value.absent() : Value(appStoreUrl),
+      googlePlayUrl: googlePlayUrl == null && nullToAbsent ? const Value.absent() : Value(googlePlayUrl),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CampaignRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CampaignRow(
+      appId: serializer.fromJson<String>(json['appId']),
+      name: serializer.fromJson<String>(json['name']),
+      source: serializer.fromJson<String>(json['source']),
+      medium: serializer.fromJson<String>(json['medium']),
+      note: serializer.fromJson<String?>(json['note']),
+      appStoreUrl: serializer.fromJson<String?>(json['appStoreUrl']),
+      googlePlayUrl: serializer.fromJson<String?>(json['googlePlayUrl']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'appId': serializer.toJson<String>(appId),
+      'name': serializer.toJson<String>(name),
+      'source': serializer.toJson<String>(source),
+      'medium': serializer.toJson<String>(medium),
+      'note': serializer.toJson<String?>(note),
+      'appStoreUrl': serializer.toJson<String?>(appStoreUrl),
+      'googlePlayUrl': serializer.toJson<String?>(googlePlayUrl),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CampaignRow copyWith({
+    String? appId,
+    String? name,
+    String? source,
+    String? medium,
+    Value<String?> note = const Value.absent(),
+    Value<String?> appStoreUrl = const Value.absent(),
+    Value<String?> googlePlayUrl = const Value.absent(),
+    DateTime? createdAt,
+  }) => CampaignRow(
+    appId: appId ?? this.appId,
+    name: name ?? this.name,
+    source: source ?? this.source,
+    medium: medium ?? this.medium,
+    note: note.present ? note.value : this.note,
+    appStoreUrl: appStoreUrl.present ? appStoreUrl.value : this.appStoreUrl,
+    googlePlayUrl: googlePlayUrl.present ? googlePlayUrl.value : this.googlePlayUrl,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CampaignRow copyWithCompanion(CampaignsCompanion data) {
+    return CampaignRow(
+      appId: data.appId.present ? data.appId.value : this.appId,
+      name: data.name.present ? data.name.value : this.name,
+      source: data.source.present ? data.source.value : this.source,
+      medium: data.medium.present ? data.medium.value : this.medium,
+      note: data.note.present ? data.note.value : this.note,
+      appStoreUrl: data.appStoreUrl.present ? data.appStoreUrl.value : this.appStoreUrl,
+      googlePlayUrl: data.googlePlayUrl.present ? data.googlePlayUrl.value : this.googlePlayUrl,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignRow(')
+          ..write('appId: $appId, ')
+          ..write('name: $name, ')
+          ..write('source: $source, ')
+          ..write('medium: $medium, ')
+          ..write('note: $note, ')
+          ..write('appStoreUrl: $appStoreUrl, ')
+          ..write('googlePlayUrl: $googlePlayUrl, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(appId, name, source, medium, note, appStoreUrl, googlePlayUrl, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CampaignRow &&
+          other.appId == this.appId &&
+          other.name == this.name &&
+          other.source == this.source &&
+          other.medium == this.medium &&
+          other.note == this.note &&
+          other.appStoreUrl == this.appStoreUrl &&
+          other.googlePlayUrl == this.googlePlayUrl &&
+          other.createdAt == this.createdAt);
+}
+
+class CampaignsCompanion extends UpdateCompanion<CampaignRow> {
+  final Value<String> appId;
+  final Value<String> name;
+  final Value<String> source;
+  final Value<String> medium;
+  final Value<String?> note;
+  final Value<String?> appStoreUrl;
+  final Value<String?> googlePlayUrl;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const CampaignsCompanion({
+    this.appId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.source = const Value.absent(),
+    this.medium = const Value.absent(),
+    this.note = const Value.absent(),
+    this.appStoreUrl = const Value.absent(),
+    this.googlePlayUrl = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CampaignsCompanion.insert({
+    required String appId,
+    required String name,
+    required String source,
+    required String medium,
+    this.note = const Value.absent(),
+    this.appStoreUrl = const Value.absent(),
+    this.googlePlayUrl = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : appId = Value(appId),
+       name = Value(name),
+       source = Value(source),
+       medium = Value(medium),
+       createdAt = Value(createdAt);
+  static Insertable<CampaignRow> custom({
+    Expression<String>? appId,
+    Expression<String>? name,
+    Expression<String>? source,
+    Expression<String>? medium,
+    Expression<String>? note,
+    Expression<String>? appStoreUrl,
+    Expression<String>? googlePlayUrl,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (appId != null) 'app_id': appId,
+      if (name != null) 'name': name,
+      if (source != null) 'source': source,
+      if (medium != null) 'medium': medium,
+      if (note != null) 'note': note,
+      if (appStoreUrl != null) 'app_store_url': appStoreUrl,
+      if (googlePlayUrl != null) 'google_play_url': googlePlayUrl,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CampaignsCompanion copyWith({
+    Value<String>? appId,
+    Value<String>? name,
+    Value<String>? source,
+    Value<String>? medium,
+    Value<String?>? note,
+    Value<String?>? appStoreUrl,
+    Value<String?>? googlePlayUrl,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CampaignsCompanion(
+      appId: appId ?? this.appId,
+      name: name ?? this.name,
+      source: source ?? this.source,
+      medium: medium ?? this.medium,
+      note: note ?? this.note,
+      appStoreUrl: appStoreUrl ?? this.appStoreUrl,
+      googlePlayUrl: googlePlayUrl ?? this.googlePlayUrl,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (medium.present) {
+      map['medium'] = Variable<String>(medium.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (appStoreUrl.present) {
+      map['app_store_url'] = Variable<String>(appStoreUrl.value);
+    }
+    if (googlePlayUrl.present) {
+      map['google_play_url'] = Variable<String>(googlePlayUrl.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignsCompanion(')
+          ..write('appId: $appId, ')
+          ..write('name: $name, ')
+          ..write('source: $source, ')
+          ..write('medium: $medium, ')
+          ..write('note: $note, ')
+          ..write('appStoreUrl: $appStoreUrl, ')
+          ..write('googlePlayUrl: $googlePlayUrl, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CampaignResultsTable extends CampaignResults with TableInfo<$CampaignResultsTable, CampaignResultRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CampaignResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _campaignMeta = const VerificationMeta('campaign');
+  @override
+  late final GeneratedColumn<String> campaign = GeneratedColumn<String>(
+    'campaign',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Channel, String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Channel>($CampaignResultsTable.$converterchannel);
+  static const VerificationMeta _pageViewsMeta = const VerificationMeta('pageViews');
+  @override
+  late final GeneratedColumn<int> pageViews = GeneratedColumn<int>(
+    'page_views',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _downloadsMeta = const VerificationMeta('downloads');
+  @override
+  late final GeneratedColumn<int> downloads = GeneratedColumn<int>(
+    'downloads',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revenueMicrosMeta = const VerificationMeta('revenueMicros');
+  @override
+  late final GeneratedColumn<int> revenueMicros = GeneratedColumn<int>(
+    'revenue_micros',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reportCurrencyMeta = const VerificationMeta('reportCurrency');
+  @override
+  late final GeneratedColumn<String> reportCurrency = GeneratedColumn<String>(
+    'report_currency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revenueConvertedMicrosMeta = const VerificationMeta('revenueConvertedMicros');
+  @override
+  late final GeneratedColumn<int> revenueConvertedMicros = GeneratedColumn<int>(
+    'revenue_converted_micros',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    appId,
+    campaign,
+    channel,
+    pageViews,
+    downloads,
+    revenueMicros,
+    currency,
+    reportCurrency,
+    revenueConvertedMicros,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'campaign_results';
+  @override
+  VerificationContext validateIntegrity(Insertable<CampaignResultRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('campaign')) {
+      context.handle(_campaignMeta, campaign.isAcceptableOrUnknown(data['campaign']!, _campaignMeta));
+    } else if (isInserting) {
+      context.missing(_campaignMeta);
+    }
+    if (data.containsKey('page_views')) {
+      context.handle(_pageViewsMeta, pageViews.isAcceptableOrUnknown(data['page_views']!, _pageViewsMeta));
+    }
+    if (data.containsKey('downloads')) {
+      context.handle(_downloadsMeta, downloads.isAcceptableOrUnknown(data['downloads']!, _downloadsMeta));
+    }
+    if (data.containsKey('revenue_micros')) {
+      context.handle(
+        _revenueMicrosMeta,
+        revenueMicros.isAcceptableOrUnknown(data['revenue_micros']!, _revenueMicrosMeta),
+      );
+    }
+    if (data.containsKey('currency')) {
+      context.handle(_currencyMeta, currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
+    }
+    if (data.containsKey('report_currency')) {
+      context.handle(
+        _reportCurrencyMeta,
+        reportCurrency.isAcceptableOrUnknown(data['report_currency']!, _reportCurrencyMeta),
+      );
+    }
+    if (data.containsKey('revenue_converted_micros')) {
+      context.handle(
+        _revenueConvertedMicrosMeta,
+        revenueConvertedMicros.isAcceptableOrUnknown(data['revenue_converted_micros']!, _revenueConvertedMicrosMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, campaign, channel, day};
+  @override
+  CampaignResultRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CampaignResultRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      campaign: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}campaign'])!,
+      channel: $CampaignResultsTable.$converterchannel.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel'])!,
+      ),
+      pageViews: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}page_views']),
+      downloads: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}downloads']),
+      revenueMicros: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}revenue_micros']),
+      currency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}currency']),
+      reportCurrency: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}report_currency']),
+      revenueConvertedMicros: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revenue_converted_micros'],
+      ),
+    );
+  }
+
+  @override
+  $CampaignResultsTable createAlias(String alias) {
+    return $CampaignResultsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Channel, String, String> $converterchannel = const EnumNameConverter<Channel>(
+    Channel.values,
+  );
+}
+
+class CampaignResultRow extends DataClass implements Insertable<CampaignResultRow> {
+  final String day;
+  final String appId;
+  final String campaign;
+  final Channel channel;
+  final int? pageViews;
+
+  /// First-time downloads on the App Store, first opens on Google Play.
+  final int? downloads;
+
+  /// Revenue from users the campaign acquired, as the service reports it.
+  final int? revenueMicros;
+  final String? currency;
+  final String? reportCurrency;
+  final int? revenueConvertedMicros;
+  const CampaignResultRow({
+    required this.day,
+    required this.appId,
+    required this.campaign,
+    required this.channel,
+    this.pageViews,
+    this.downloads,
+    this.revenueMicros,
+    this.currency,
+    this.reportCurrency,
+    this.revenueConvertedMicros,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    map['campaign'] = Variable<String>(campaign);
+    {
+      map['channel'] = Variable<String>($CampaignResultsTable.$converterchannel.toSql(channel));
+    }
+    if (!nullToAbsent || pageViews != null) {
+      map['page_views'] = Variable<int>(pageViews);
+    }
+    if (!nullToAbsent || downloads != null) {
+      map['downloads'] = Variable<int>(downloads);
+    }
+    if (!nullToAbsent || revenueMicros != null) {
+      map['revenue_micros'] = Variable<int>(revenueMicros);
+    }
+    if (!nullToAbsent || currency != null) {
+      map['currency'] = Variable<String>(currency);
+    }
+    if (!nullToAbsent || reportCurrency != null) {
+      map['report_currency'] = Variable<String>(reportCurrency);
+    }
+    if (!nullToAbsent || revenueConvertedMicros != null) {
+      map['revenue_converted_micros'] = Variable<int>(revenueConvertedMicros);
+    }
+    return map;
+  }
+
+  CampaignResultsCompanion toCompanion(bool nullToAbsent) {
+    return CampaignResultsCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      campaign: Value(campaign),
+      channel: Value(channel),
+      pageViews: pageViews == null && nullToAbsent ? const Value.absent() : Value(pageViews),
+      downloads: downloads == null && nullToAbsent ? const Value.absent() : Value(downloads),
+      revenueMicros: revenueMicros == null && nullToAbsent ? const Value.absent() : Value(revenueMicros),
+      currency: currency == null && nullToAbsent ? const Value.absent() : Value(currency),
+      reportCurrency: reportCurrency == null && nullToAbsent ? const Value.absent() : Value(reportCurrency),
+      revenueConvertedMicros: revenueConvertedMicros == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revenueConvertedMicros),
+    );
+  }
+
+  factory CampaignResultRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CampaignResultRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      campaign: serializer.fromJson<String>(json['campaign']),
+      channel: $CampaignResultsTable.$converterchannel.fromJson(serializer.fromJson<String>(json['channel'])),
+      pageViews: serializer.fromJson<int?>(json['pageViews']),
+      downloads: serializer.fromJson<int?>(json['downloads']),
+      revenueMicros: serializer.fromJson<int?>(json['revenueMicros']),
+      currency: serializer.fromJson<String?>(json['currency']),
+      reportCurrency: serializer.fromJson<String?>(json['reportCurrency']),
+      revenueConvertedMicros: serializer.fromJson<int?>(json['revenueConvertedMicros']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'campaign': serializer.toJson<String>(campaign),
+      'channel': serializer.toJson<String>($CampaignResultsTable.$converterchannel.toJson(channel)),
+      'pageViews': serializer.toJson<int?>(pageViews),
+      'downloads': serializer.toJson<int?>(downloads),
+      'revenueMicros': serializer.toJson<int?>(revenueMicros),
+      'currency': serializer.toJson<String?>(currency),
+      'reportCurrency': serializer.toJson<String?>(reportCurrency),
+      'revenueConvertedMicros': serializer.toJson<int?>(revenueConvertedMicros),
+    };
+  }
+
+  CampaignResultRow copyWith({
+    String? day,
+    String? appId,
+    String? campaign,
+    Channel? channel,
+    Value<int?> pageViews = const Value.absent(),
+    Value<int?> downloads = const Value.absent(),
+    Value<int?> revenueMicros = const Value.absent(),
+    Value<String?> currency = const Value.absent(),
+    Value<String?> reportCurrency = const Value.absent(),
+    Value<int?> revenueConvertedMicros = const Value.absent(),
+  }) => CampaignResultRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    campaign: campaign ?? this.campaign,
+    channel: channel ?? this.channel,
+    pageViews: pageViews.present ? pageViews.value : this.pageViews,
+    downloads: downloads.present ? downloads.value : this.downloads,
+    revenueMicros: revenueMicros.present ? revenueMicros.value : this.revenueMicros,
+    currency: currency.present ? currency.value : this.currency,
+    reportCurrency: reportCurrency.present ? reportCurrency.value : this.reportCurrency,
+    revenueConvertedMicros: revenueConvertedMicros.present ? revenueConvertedMicros.value : this.revenueConvertedMicros,
+  );
+  CampaignResultRow copyWithCompanion(CampaignResultsCompanion data) {
+    return CampaignResultRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      campaign: data.campaign.present ? data.campaign.value : this.campaign,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      pageViews: data.pageViews.present ? data.pageViews.value : this.pageViews,
+      downloads: data.downloads.present ? data.downloads.value : this.downloads,
+      revenueMicros: data.revenueMicros.present ? data.revenueMicros.value : this.revenueMicros,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      reportCurrency: data.reportCurrency.present ? data.reportCurrency.value : this.reportCurrency,
+      revenueConvertedMicros: data.revenueConvertedMicros.present
+          ? data.revenueConvertedMicros.value
+          : this.revenueConvertedMicros,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignResultRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('campaign: $campaign, ')
+          ..write('channel: $channel, ')
+          ..write('pageViews: $pageViews, ')
+          ..write('downloads: $downloads, ')
+          ..write('revenueMicros: $revenueMicros, ')
+          ..write('currency: $currency, ')
+          ..write('reportCurrency: $reportCurrency, ')
+          ..write('revenueConvertedMicros: $revenueConvertedMicros')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    day,
+    appId,
+    campaign,
+    channel,
+    pageViews,
+    downloads,
+    revenueMicros,
+    currency,
+    reportCurrency,
+    revenueConvertedMicros,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CampaignResultRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.campaign == this.campaign &&
+          other.channel == this.channel &&
+          other.pageViews == this.pageViews &&
+          other.downloads == this.downloads &&
+          other.revenueMicros == this.revenueMicros &&
+          other.currency == this.currency &&
+          other.reportCurrency == this.reportCurrency &&
+          other.revenueConvertedMicros == this.revenueConvertedMicros);
+}
+
+class CampaignResultsCompanion extends UpdateCompanion<CampaignResultRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<String> campaign;
+  final Value<Channel> channel;
+  final Value<int?> pageViews;
+  final Value<int?> downloads;
+  final Value<int?> revenueMicros;
+  final Value<String?> currency;
+  final Value<String?> reportCurrency;
+  final Value<int?> revenueConvertedMicros;
+  final Value<int> rowid;
+  const CampaignResultsCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.campaign = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.pageViews = const Value.absent(),
+    this.downloads = const Value.absent(),
+    this.revenueMicros = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.reportCurrency = const Value.absent(),
+    this.revenueConvertedMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CampaignResultsCompanion.insert({
+    required String day,
+    required String appId,
+    required String campaign,
+    required Channel channel,
+    this.pageViews = const Value.absent(),
+    this.downloads = const Value.absent(),
+    this.revenueMicros = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.reportCurrency = const Value.absent(),
+    this.revenueConvertedMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       campaign = Value(campaign),
+       channel = Value(channel);
+  static Insertable<CampaignResultRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? campaign,
+    Expression<String>? channel,
+    Expression<int>? pageViews,
+    Expression<int>? downloads,
+    Expression<int>? revenueMicros,
+    Expression<String>? currency,
+    Expression<String>? reportCurrency,
+    Expression<int>? revenueConvertedMicros,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (campaign != null) 'campaign': campaign,
+      if (channel != null) 'channel': channel,
+      if (pageViews != null) 'page_views': pageViews,
+      if (downloads != null) 'downloads': downloads,
+      if (revenueMicros != null) 'revenue_micros': revenueMicros,
+      if (currency != null) 'currency': currency,
+      if (reportCurrency != null) 'report_currency': reportCurrency,
+      if (revenueConvertedMicros != null) 'revenue_converted_micros': revenueConvertedMicros,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CampaignResultsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<String>? campaign,
+    Value<Channel>? channel,
+    Value<int?>? pageViews,
+    Value<int?>? downloads,
+    Value<int?>? revenueMicros,
+    Value<String?>? currency,
+    Value<String?>? reportCurrency,
+    Value<int?>? revenueConvertedMicros,
+    Value<int>? rowid,
+  }) {
+    return CampaignResultsCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      campaign: campaign ?? this.campaign,
+      channel: channel ?? this.channel,
+      pageViews: pageViews ?? this.pageViews,
+      downloads: downloads ?? this.downloads,
+      revenueMicros: revenueMicros ?? this.revenueMicros,
+      currency: currency ?? this.currency,
+      reportCurrency: reportCurrency ?? this.reportCurrency,
+      revenueConvertedMicros: revenueConvertedMicros ?? this.revenueConvertedMicros,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (campaign.present) {
+      map['campaign'] = Variable<String>(campaign.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>($CampaignResultsTable.$converterchannel.toSql(channel.value));
+    }
+    if (pageViews.present) {
+      map['page_views'] = Variable<int>(pageViews.value);
+    }
+    if (downloads.present) {
+      map['downloads'] = Variable<int>(downloads.value);
+    }
+    if (revenueMicros.present) {
+      map['revenue_micros'] = Variable<int>(revenueMicros.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (reportCurrency.present) {
+      map['report_currency'] = Variable<String>(reportCurrency.value);
+    }
+    if (revenueConvertedMicros.present) {
+      map['revenue_converted_micros'] = Variable<int>(revenueConvertedMicros.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignResultsCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('campaign: $campaign, ')
+          ..write('channel: $channel, ')
+          ..write('pageViews: $pageViews, ')
+          ..write('downloads: $downloads, ')
+          ..write('revenueMicros: $revenueMicros, ')
+          ..write('currency: $currency, ')
+          ..write('reportCurrency: $reportCurrency, ')
+          ..write('revenueConvertedMicros: $revenueConvertedMicros, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -6438,6 +7414,8 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $AcquisitionsTable acquisitions = $AcquisitionsTable(this);
   late final $ExchangeRatesTable exchangeRates = $ExchangeRatesTable(this);
   late final $ImportedFilesTable importedFiles = $ImportedFilesTable(this);
+  late final $CampaignsTable campaigns = $CampaignsTable(this);
+  late final $CampaignResultsTable campaignResults = $CampaignResultsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -6459,6 +7437,8 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     acquisitions,
     exchangeRates,
     importedFiles,
+    campaigns,
+    campaignResults,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6513,6 +7493,14 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('acquisitions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('campaigns', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('campaign_results', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -6671,6 +7659,33 @@ final class $$AppsTableReferences extends BaseReferences<_$KestrelDatabase, $App
     ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_acquisitionsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CampaignsTable, List<CampaignRow>> _campaignsRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.campaigns, aliasName: 'apps__id__campaigns__app_id');
+
+  $$CampaignsTableProcessedTableManager get campaignsRefs {
+    final manager = $$CampaignsTableTableManager(
+      $_db,
+      $_db.campaigns,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_campaignsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CampaignResultsTable, List<CampaignResultRow>> _campaignResultsRefsTable(
+    _$KestrelDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.campaignResults, aliasName: 'apps__id__campaign_results__app_id');
+
+  $$CampaignResultsTableProcessedTableManager get campaignResultsRefs {
+    final manager = $$CampaignResultsTableTableManager(
+      $_db,
+      $_db.campaignResults,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_campaignResultsRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
@@ -6871,6 +7886,42 @@ class $$AppsTableFilterComposer extends Composer<_$KestrelDatabase, $AppsTable> 
           $$AcquisitionsTableFilterComposer(
             $db: $db,
             $table: $db.acquisitions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> campaignsRefs(Expression<bool> Function($$CampaignsTableFilterComposer f) f) {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> campaignResultsRefs(Expression<bool> Function($$CampaignResultsTableFilterComposer f) f) {
+    final $$CampaignResultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignResults,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CampaignResultsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaignResults,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -7112,6 +8163,44 @@ class $$AppsTableAnnotationComposer extends Composer<_$KestrelDatabase, $AppsTab
     );
     return f(composer);
   }
+
+  Expression<T> campaignsRefs<T extends Object>(Expression<T> Function($$CampaignsTableAnnotationComposer a) f) {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> campaignResultsRefs<T extends Object>(
+    Expression<T> Function($$CampaignResultsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignResultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.campaignResults,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CampaignResultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaignResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AppsTableTableManager
@@ -7138,6 +8227,8 @@ class $$AppsTableTableManager
             bool engagementsRefs,
             bool retentionsRefs,
             bool acquisitionsRefs,
+            bool campaignsRefs,
+            bool campaignResultsRefs,
           })
         > {
   $$AppsTableTableManager(_$KestrelDatabase db, $AppsTable table)
@@ -7198,6 +8289,8 @@ class $$AppsTableTableManager
                 engagementsRefs = false,
                 retentionsRefs = false,
                 acquisitionsRefs = false,
+                campaignsRefs = false,
+                campaignResultsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7212,6 +8305,8 @@ class $$AppsTableTableManager
                     if (engagementsRefs) db.engagements,
                     if (retentionsRefs) db.retentions,
                     if (acquisitionsRefs) db.acquisitions,
+                    if (campaignsRefs) db.campaigns,
+                    if (campaignResultsRefs) db.campaignResults,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7321,6 +8416,29 @@ class $$AppsTableTableManager
                           referencedColumn: 'app_id',
                           typedResults: items,
                         ),
+                      if (campaignsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, CampaignRow, $CampaignsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._campaignsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).campaignsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
+                      if (campaignResultsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AppRow,
+                          $AppsTable,
+                          CampaignResultRow,
+                          $CampaignResultsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._campaignResultsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).campaignResultsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7352,6 +8470,8 @@ typedef $$AppsTableProcessedTableManager =
         bool engagementsRefs,
         bool retentionsRefs,
         bool acquisitionsRefs,
+        bool campaignsRefs,
+        bool campaignResultsRefs,
       })
     >;
 typedef $$KeywordsTableCreateCompanionBuilder = KeywordsCompanion Function({
@@ -11697,6 +12817,641 @@ typedef $$ImportedFilesTableProcessedTableManager =
       ImportedFileRow,
       PrefetchHooks Function()
     >;
+typedef $$CampaignsTableCreateCompanionBuilder = CampaignsCompanion Function({
+  required String appId,
+  required String name,
+  required String source,
+  required String medium,
+  Value<String?> note,
+  Value<String?> appStoreUrl,
+  Value<String?> googlePlayUrl,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$CampaignsTableUpdateCompanionBuilder = CampaignsCompanion Function({
+  Value<String> appId,
+  Value<String> name,
+  Value<String> source,
+  Value<String> medium,
+  Value<String?> note,
+  Value<String?> appStoreUrl,
+  Value<String?> googlePlayUrl,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$CampaignsTableReferences extends BaseReferences<_$KestrelDatabase, $CampaignsTable, CampaignRow> {
+  $$CampaignsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('campaigns__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$CampaignsTableFilterComposer extends Composer<_$KestrelDatabase, $CampaignsTable> {
+  $$CampaignsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get medium =>
+      $composableBuilder(column: $table.medium, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get appStoreUrl =>
+      $composableBuilder(column: $table.appStoreUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get googlePlayUrl =>
+      $composableBuilder(column: $table.googlePlayUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignsTableOrderingComposer extends Composer<_$KestrelDatabase, $CampaignsTable> {
+  $$CampaignsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get medium =>
+      $composableBuilder(column: $table.medium, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get appStoreUrl =>
+      $composableBuilder(column: $table.appStoreUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get googlePlayUrl =>
+      $composableBuilder(column: $table.googlePlayUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignsTableAnnotationComposer extends Composer<_$KestrelDatabase, $CampaignsTable> {
+  $$CampaignsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get medium => $composableBuilder(column: $table.medium, builder: (column) => column);
+
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get appStoreUrl =>
+      $composableBuilder(column: $table.appStoreUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get googlePlayUrl =>
+      $composableBuilder(column: $table.googlePlayUrl, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $CampaignsTable,
+          CampaignRow,
+          $$CampaignsTableFilterComposer,
+          $$CampaignsTableOrderingComposer,
+          $$CampaignsTableAnnotationComposer,
+          $$CampaignsTableCreateCompanionBuilder,
+          $$CampaignsTableUpdateCompanionBuilder,
+          (CampaignRow, $$CampaignsTableReferences),
+          CampaignRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$CampaignsTableTableManager(_$KestrelDatabase db, $CampaignsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CampaignsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CampaignsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CampaignsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> appId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> medium = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> appStoreUrl = const Value.absent(),
+                Value<String?> googlePlayUrl = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CampaignsCompanion(
+                appId: appId,
+                name: name,
+                source: source,
+                medium: medium,
+                note: note,
+                appStoreUrl: appStoreUrl,
+                googlePlayUrl: googlePlayUrl,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String appId,
+                required String name,
+                required String source,
+                required String medium,
+                Value<String?> note = const Value.absent(),
+                Value<String?> appStoreUrl = const Value.absent(),
+                Value<String?> googlePlayUrl = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CampaignsCompanion.insert(
+                appId: appId,
+                name: name,
+                source: source,
+                medium: medium,
+                note: note,
+                appStoreUrl: appStoreUrl,
+                googlePlayUrl: googlePlayUrl,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$CampaignsTable, CampaignRow>(table), $$CampaignsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$CampaignsTableReferences._appIdTable(db),
+                        referencedColumn: $$CampaignsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CampaignsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $CampaignsTable,
+      CampaignRow,
+      $$CampaignsTableFilterComposer,
+      $$CampaignsTableOrderingComposer,
+      $$CampaignsTableAnnotationComposer,
+      $$CampaignsTableCreateCompanionBuilder,
+      $$CampaignsTableUpdateCompanionBuilder,
+      (CampaignRow, $$CampaignsTableReferences),
+      CampaignRow,
+      PrefetchHooks Function({bool appId})
+    >;
+typedef $$CampaignResultsTableCreateCompanionBuilder = CampaignResultsCompanion Function({
+  required String day,
+  required String appId,
+  required String campaign,
+  required Channel channel,
+  Value<int?> pageViews,
+  Value<int?> downloads,
+  Value<int?> revenueMicros,
+  Value<String?> currency,
+  Value<String?> reportCurrency,
+  Value<int?> revenueConvertedMicros,
+  Value<int> rowid,
+});
+typedef $$CampaignResultsTableUpdateCompanionBuilder = CampaignResultsCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<String> campaign,
+  Value<Channel> channel,
+  Value<int?> pageViews,
+  Value<int?> downloads,
+  Value<int?> revenueMicros,
+  Value<String?> currency,
+  Value<String?> reportCurrency,
+  Value<int?> revenueConvertedMicros,
+  Value<int> rowid,
+});
+
+final class $$CampaignResultsTableReferences
+    extends BaseReferences<_$KestrelDatabase, $CampaignResultsTable, CampaignResultRow> {
+  $$CampaignResultsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('campaign_results__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$CampaignResultsTableFilterComposer extends Composer<_$KestrelDatabase, $CampaignResultsTable> {
+  $$CampaignResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get campaign =>
+      $composableBuilder(column: $table.campaign, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Channel, Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get pageViews =>
+      $composableBuilder(column: $table.pageViews, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get downloads =>
+      $composableBuilder(column: $table.downloads, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get revenueMicros =>
+      $composableBuilder(column: $table.revenueMicros, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get revenueConvertedMicros =>
+      $composableBuilder(column: $table.revenueConvertedMicros, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignResultsTableOrderingComposer extends Composer<_$KestrelDatabase, $CampaignResultsTable> {
+  $$CampaignResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get campaign =>
+      $composableBuilder(column: $table.campaign, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get pageViews =>
+      $composableBuilder(column: $table.pageViews, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get downloads =>
+      $composableBuilder(column: $table.downloads, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get revenueMicros =>
+      $composableBuilder(column: $table.revenueMicros, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get revenueConvertedMicros =>
+      $composableBuilder(column: $table.revenueConvertedMicros, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignResultsTableAnnotationComposer extends Composer<_$KestrelDatabase, $CampaignResultsTable> {
+  $$CampaignResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get campaign => $composableBuilder(column: $table.campaign, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<int> get pageViews => $composableBuilder(column: $table.pageViews, builder: (column) => column);
+
+  GeneratedColumn<int> get downloads => $composableBuilder(column: $table.downloads, builder: (column) => column);
+
+  GeneratedColumn<int> get revenueMicros =>
+      $composableBuilder(column: $table.revenueMicros, builder: (column) => column);
+
+  GeneratedColumn<String> get currency => $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get reportCurrency =>
+      $composableBuilder(column: $table.reportCurrency, builder: (column) => column);
+
+  GeneratedColumn<int> get revenueConvertedMicros =>
+      $composableBuilder(column: $table.revenueConvertedMicros, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignResultsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $CampaignResultsTable,
+          CampaignResultRow,
+          $$CampaignResultsTableFilterComposer,
+          $$CampaignResultsTableOrderingComposer,
+          $$CampaignResultsTableAnnotationComposer,
+          $$CampaignResultsTableCreateCompanionBuilder,
+          $$CampaignResultsTableUpdateCompanionBuilder,
+          (CampaignResultRow, $$CampaignResultsTableReferences),
+          CampaignResultRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$CampaignResultsTableTableManager(_$KestrelDatabase db, $CampaignResultsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CampaignResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CampaignResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CampaignResultsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<String> campaign = const Value.absent(),
+                Value<Channel> channel = const Value.absent(),
+                Value<int?> pageViews = const Value.absent(),
+                Value<int?> downloads = const Value.absent(),
+                Value<int?> revenueMicros = const Value.absent(),
+                Value<String?> currency = const Value.absent(),
+                Value<String?> reportCurrency = const Value.absent(),
+                Value<int?> revenueConvertedMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CampaignResultsCompanion(
+                day: day,
+                appId: appId,
+                campaign: campaign,
+                channel: channel,
+                pageViews: pageViews,
+                downloads: downloads,
+                revenueMicros: revenueMicros,
+                currency: currency,
+                reportCurrency: reportCurrency,
+                revenueConvertedMicros: revenueConvertedMicros,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required String campaign,
+                required Channel channel,
+                Value<int?> pageViews = const Value.absent(),
+                Value<int?> downloads = const Value.absent(),
+                Value<int?> revenueMicros = const Value.absent(),
+                Value<String?> currency = const Value.absent(),
+                Value<String?> reportCurrency = const Value.absent(),
+                Value<int?> revenueConvertedMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CampaignResultsCompanion.insert(
+                day: day,
+                appId: appId,
+                campaign: campaign,
+                channel: channel,
+                pageViews: pageViews,
+                downloads: downloads,
+                revenueMicros: revenueMicros,
+                currency: currency,
+                reportCurrency: reportCurrency,
+                revenueConvertedMicros: revenueConvertedMicros,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CampaignResultsTable, CampaignResultRow>(table),
+                  $$CampaignResultsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$CampaignResultsTableReferences._appIdTable(db),
+                        referencedColumn: $$CampaignResultsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CampaignResultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $CampaignResultsTable,
+      CampaignResultRow,
+      $$CampaignResultsTableFilterComposer,
+      $$CampaignResultsTableOrderingComposer,
+      $$CampaignResultsTableAnnotationComposer,
+      $$CampaignResultsTableCreateCompanionBuilder,
+      $$CampaignResultsTableUpdateCompanionBuilder,
+      (CampaignResultRow, $$CampaignResultsTableReferences),
+      CampaignResultRow,
+      PrefetchHooks Function({bool appId})
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -11722,4 +13477,7 @@ class $KestrelDatabaseManager {
   $$AcquisitionsTableTableManager get acquisitions => $$AcquisitionsTableTableManager(_db, _db.acquisitions);
   $$ExchangeRatesTableTableManager get exchangeRates => $$ExchangeRatesTableTableManager(_db, _db.exchangeRates);
   $$ImportedFilesTableTableManager get importedFiles => $$ImportedFilesTableTableManager(_db, _db.importedFiles);
+  $$CampaignsTableTableManager get campaigns => $$CampaignsTableTableManager(_db, _db.campaigns);
+  $$CampaignResultsTableTableManager get campaignResults =>
+      $$CampaignResultsTableTableManager(_db, _db.campaignResults);
 }

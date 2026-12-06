@@ -182,6 +182,16 @@ void main() {
                 ]),
               );
             }
+            if (dims.length == 3) {
+              return _json({
+                ...report([
+                  (['20261201', 'Android', 'launch'], ['40', '12.5']),
+                  (['20261201', 'Android', '(organic)'], ['400', '90']),
+                  (['20261201', 'iOS', 'launch'], ['9', '3']),
+                ]),
+                'metadata': {'currencyCode': 'BRL'},
+              });
+            }
             return _json(
               report([
                 (['20261201', 'google-play', 'organic', '(organic)'], ['150']),
@@ -193,6 +203,13 @@ void main() {
       );
       final result = await sync.run(db, const SyncWindow(apps: [app], from: '2026-12-01', to: '2026-12-02'));
       expect(result.rows, greaterThan(0));
+
+      final campaign = await db.select(db.campaignResults).getSingle();
+      expect(
+        (campaign.campaign, campaign.channel, campaign.downloads, campaign.revenueMicros, campaign.currency),
+        ('launch', Channel.googlePlay, 40, 12500000, 'BRL'),
+        reason: 'Android only, placeholders skipped',
+      );
 
       final engagement = await (db.select(db.engagements)..orderBy([(e) => OrderingTerm.asc(e.day)])).get();
       expect(engagement.map((e) => (e.day, e.dau, e.wau, e.mau)), [
@@ -218,7 +235,7 @@ void main() {
         acquisitions.map((a) => (a.source, a.campaign, a.firstOpens)),
         containsAll([('newsletter', 'launch', 12)]),
       );
-      final filter = bodies.last['dimensionFilter']! as Map;
+      final filter = bodies.lastWhere((b) => b.containsKey('dimensionFilter'))['dimensionFilter']! as Map;
       expect(((filter['filter'] as Map)['stringFilter'] as Map)['value'], 'first_open');
     });
   });

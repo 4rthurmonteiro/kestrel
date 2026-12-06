@@ -86,6 +86,12 @@ void main() {
     expect(config.apps.single.appStoreId, '123');
   });
 
+  test('reads the App Store provider token and rejects a wrong one', () {
+    expect(parser.parse('$_valid\napp_store_provider_token: "123456"\n').appStoreProviderToken, '123456');
+    expect(parser.parse('$_valid\napp_store_provider_token: 123456\n').appStoreProviderToken, '123456');
+    expect(_issues('$_valid\napp_store_provider_token: abc\n').single.path, 'app_store_provider_token');
+  });
+
   test('reads storage settings', () {
     final config = parser.parse('$_valid\nstorage:\n  database: /tmp/k.db\n  raw_response_retention_days: 7\n');
     expect(config.storage.databasePath, '/tmp/k.db');

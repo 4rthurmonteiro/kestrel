@@ -112,7 +112,7 @@ void main() {
           requests.add(r);
           final path = r.url.path;
           if (r.url.host == 'segments.example.com') {
-            final name = r.url.path.contains('discovery') ? 'discovery.tsv' : 'downloads.tsv';
+            final name = '${r.url.pathSegments.last.replaceAll('.gz', '')}.tsv';
             return http.Response.bytes(gzip.encode(utf8.encode(_fixture(name))), 200);
           }
           if (path == '/v1/apps/111/analyticsReportRequests') {
@@ -133,16 +133,26 @@ void main() {
             final category = r.url.queryParameters['filter[category]'];
             return json({
               'data': [
-                if (category == 'APP_STORE_ENGAGEMENT')
+                if (category == 'APP_STORE_ENGAGEMENT') ...[
                   {
                     'id': 'rep-disc',
                     'attributes': {'name': AppStoreConnectReports.discoveryReport},
                   },
-                if (category == 'COMMERCE')
+                  {
+                    'id': 'rep-discd',
+                    'attributes': {'name': AppStoreConnectReports.discoveryDetailedReport},
+                  },
+                ],
+                if (category == 'COMMERCE') ...[
                   {
                     'id': 'rep-down',
                     'attributes': {'name': AppStoreConnectReports.downloadsReport},
                   },
+                  {
+                    'id': 'rep-downd',
+                    'attributes': {'name': AppStoreConnectReports.downloadsDetailedReport},
+                  },
+                ],
               ],
             });
           }
@@ -159,13 +169,20 @@ void main() {
             });
           }
           if (path.endsWith('/segments')) {
-            final kind = path.contains('disc') ? 'discovery' : 'downloads';
+            final files = path.contains('discd')
+                ? ['discovery_detailed']
+                : path.contains('downd')
+                ? ['downloads_detailed', 'downloads_detailed_2']
+                : path.contains('disc')
+                ? ['discovery']
+                : ['downloads'];
             return json({
               'data': [
-                {
-                  'id': 's',
-                  'attributes': {'url': 'https://segments.example.com/$kind.gz'},
-                },
+                for (final f in files)
+                  {
+                    'id': f,
+                    'attributes': {'url': 'https://segments.example.com/$f.gz'},
+                  },
               ],
             });
           }
@@ -221,6 +238,20 @@ void main() {
       );
       await sync.run(db, window);
       expect(requests.where((r) => r.url.host == 'segments.example.com').length, segmentDownloads);
+    });
+
+    test('apps with campaigns also import campaign results from detailed reports', () async {
+      await db.syncApps(const [app]);
+      await db.saveCampaign(appId: 'cards', name: 'launch', source: 'newsletter', medium: 'email');
+      final (sync, requests) = await build();
+      await sync.run(db, const SyncWindow(apps: [app], from: '2026-12-01', to: '2026-12-02'));
+      final row = await db.select(db.campaignResults).getSingle();
+      expect(
+        (row.campaign, row.channel, row.day, row.pageViews, row.downloads),
+        ('launch', Channel.appStore, '2026-12-01', 60, 9),
+        reason: 'unique page views summed over countries, first-time downloads summed over two segments',
+      );
+      expect(requests.where((r) => r.url.host == 'segments.example.com').length, 5);
     });
 
     test('creates the report request on first run and says when data will come', () async {

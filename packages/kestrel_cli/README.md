@@ -22,7 +22,18 @@ kestrel sync                               # last 7 days from every configured s
 kestrel sync --app my-app --from 2026-11-01 --to 2026-11-30
 kestrel report my-app                      # last 30 days
 kestrel report my-app --days 90 --country br,us --format html -o performance.html
+
+kestrel campaign link my-app black-friday --source instagram --medium social
+kestrel campaign list
+kestrel campaign report my-app --days 60
+kestrel campaign delete my-app black-friday
 ```
+
+`campaign link` prints an App Store link (`pt` and `ct`) and a Google Play
+link (UTM parameters in `referrer`) and saves the campaign. App Store links
+need `app_store_provider_token` in kestrel.yaml. After `kestrel sync`,
+`campaign report` shows page views, downloads, conversion and revenue per
+campaign; App Store revenue per campaign is an estimate, labeled so.
 
 `sync` is meant for a daily cron job too. Each service runs on its own: one
 that is not configured is listed as skipped with the missing credential keys,

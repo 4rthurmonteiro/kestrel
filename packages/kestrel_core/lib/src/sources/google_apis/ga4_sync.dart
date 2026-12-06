@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 
 import '../../auth/access_tokens.dart';
+import '../../campaigns/campaigns.dart';
 import '../../config/config.dart';
 import '../../http/kestrel_http_client.dart';
 import '../../model.dart';
+import '../../performance/records.dart';
 import '../../performance/sync.dart';
 import '../../storage/database.dart';
 import '../source.dart';
@@ -57,6 +59,7 @@ class Ga4Sync implements PerformanceSync {
       rows += await _activeUsers(db, app, window);
       rows += await _retention(db, app, window);
       rows += await _acquisition(db, app, window);
+      rows += await _campaigns(db, app, window);
     }
     return SyncResult(name, rows: rows);
   }
@@ -199,5 +202,54 @@ class Ga4Sync implements PerformanceSync {
       }
     });
     return rows.length;
+  }
+
+  /// GA4 placeholders that are not campaigns.
+  static const notCampaigns = {'', '(not set)', '(direct)', '(organic)', '(referral)', '(none)', '(data deleted)'};
+
+  /// New users and revenue per first-user campaign on Android, as Google
+  /// Play campaign results. Revenue counts every purchase and ad event GA4
+  /// has for the users the campaign brought, in the property currency.
+  Future<int> _campaigns(KestrelDatabase db, AppConfig app, SyncWindow window) async {
+    final report = await _report(app.ga4Property!, {
+      'dateRanges': [
+        {'startDate': window.from, 'endDate': window.to},
+      ],
+      'dimensions': [
+        {'name': 'date'},
+        {'name': 'platform'},
+        {'name': 'firstUserCampaignName'},
+      ],
+      'metrics': [
+        {'name': 'newUsers'},
+        {'name': 'totalRevenue'},
+      ],
+    });
+    final records = parseCampaigns(report, app.id);
+    await db.saveCampaignResults(records);
+    return records.length;
+  }
+
+  static List<CampaignResultRecord> parseCampaigns(Map<String, Object?> report, String appId) {
+    final currency = (report['metadata'] as Map?)?['currencyCode'] as String? ?? 'USD';
+    final records = <CampaignResultRecord>[];
+    for (final (dims, metrics) in rowsOf(report)) {
+      if (dims.length < 3 || metrics.length < 2) {
+        throw SourceFormatException('Google Analytics', 'campaign rows have fewer columns');
+      }
+      if (dims[1].toLowerCase() != 'android' || notCampaigns.contains(dims[2].toLowerCase())) continue;
+      records.add(
+        CampaignResultRecord(
+          appId: appId,
+          campaign: dims[2],
+          channel: Channel.googlePlay,
+          day: googleDay(dims[0]),
+          downloads: int.tryParse(metrics[0]) ?? 0,
+          revenueMicros: toMicros(metrics[1]),
+          currency: currency,
+        ),
+      );
+    }
+    return records;
   }
 }

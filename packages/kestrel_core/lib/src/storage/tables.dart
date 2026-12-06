@@ -276,3 +276,47 @@ class ImportedFiles extends Table {
   @override
   Set<Column> get primaryKey => {source, name};
 }
+
+/// A marketing campaign of an app and the tracked store links made for it.
+/// The name is the App Store campaign token (`ct`) and the Google Play
+/// `utm_campaign`, so results from both stores join on it.
+@DataClassName('CampaignRow')
+class Campaigns extends Table {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+
+  /// `utm_source` and `utm_medium` of the Google Play link.
+  TextColumn get source => text()();
+  TextColumn get medium => text()();
+  TextColumn get note => text().nullable()();
+  TextColumn get appStoreUrl => text().nullable()();
+  TextColumn get googlePlayUrl => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {appId, name};
+}
+
+/// Results of one campaign in one store on one day. App Store rows come
+/// from App Store Connect detailed analytics reports; Google Play rows from
+/// GA4 first-user campaign attribution. Campaigns seen in reports are kept
+/// even when Kestrel did not make their links.
+@DataClassName('CampaignResultRow')
+class CampaignResults extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get campaign => text()();
+  TextColumn get channel => textEnum<Channel>()();
+  IntColumn get pageViews => integer().nullable()();
+
+  /// First-time downloads on the App Store, first opens on Google Play.
+  IntColumn get downloads => integer().nullable()();
+
+  /// Revenue from users the campaign acquired, as the service reports it.
+  IntColumn get revenueMicros => integer().nullable()();
+  TextColumn get currency => text().nullable()();
+  TextColumn get reportCurrency => text().nullable()();
+  IntColumn get revenueConvertedMicros => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, campaign, channel, day};
+}

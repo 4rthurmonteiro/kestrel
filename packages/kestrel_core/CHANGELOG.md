@@ -1,3 +1,11 @@
+## 0.5.0
+
+- Campaigns: `CampaignLinks` for App Store (`pt`, `ct`) and Google Play (UTM referrer) links, saved campaigns and results per campaign, store and day.
+- App Store Connect detailed analytics reports give page views and downloads per campaign, for apps with saved campaigns. Report segments of one day are now added up before saving.
+- GA4 gives first opens and revenue per first-user campaign on Android.
+- `CampaignReport` with conversion and revenue, estimated on the App Store, in terminal, HTML, CSV and JSON.
+- Schema v5: `campaigns` and `campaign_results`. Config: optional `app_store_provider_token`.
+
 ## 0.4.0
 
 - App performance sources: App Store Connect analytics reports, sales and subscription reports; Google Play Console reports from Cloud Storage; AdMob network reports; GA4 active users, retention and `first_open` acquisition. Fixtures for these are synthetic, written from the services' documentation.
