@@ -14,6 +14,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -178,4 +179,36 @@ void main() {
       },
     );
   });
+
+  test(
+    'migration from v5 to v6 keeps campaigns and adds search queries',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 5,
+        newVersion: 6,
+        createOld: v5.DatabaseAtV5.new,
+        createNew: v6.DatabaseAtV6.new,
+        openTestedDatabase: KestrelDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.customStatement(
+            "INSERT INTO apps (id, name, model, updated_at) VALUES ('my-app', 'My App', 'paid', '2026-12-01T00:00:00.000')",
+          );
+          batch.customStatement(
+            "INSERT INTO campaigns (app_id, name, source, medium, created_at) "
+            "VALUES ('my-app', 'launch', 'newsletter', 'email', '2026-12-02T00:00:00.000')",
+          );
+        },
+        validateItems: (newDb) async {
+          final campaigns = await newDb
+              .customSelect('SELECT name FROM campaigns')
+              .get();
+          expect(campaigns.single.read<String>('name'), 'launch');
+          await newDb.customStatement(
+            "INSERT INTO search_queries (property, day, query, page, country, impressions, clicks, position) "
+            "VALUES ('sc-domain:example.com', '2026-12-02', 'card game', 'https://example.com/', 'br', 120, 3, 8.5)",
+          );
+        },
+      );
+    },
+  );
 }

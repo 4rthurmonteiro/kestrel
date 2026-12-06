@@ -186,5 +186,76 @@ void main() {
       expect(report.results, isNotEmpty);
       expect(report.toJson()['errors'], hasLength(1));
     });
+
+    test('Google keywords get Search Console data, and website queries with a seed join them', () async {
+      final website = SearchConsoleReport(
+        property: 'sc-domain:example.com',
+        from: '2026-11-08',
+        to: '2026-12-05',
+        country: 'us',
+        minImpressions: 50,
+        generatedAt: DateTime(2026, 12, 6),
+        queries: const [
+          QueryPerformance(
+            query: 'card game rules',
+            impressions: 400,
+            clicks: 2,
+            position: 9.5,
+            topPage: 'https://example.com/rules',
+            contentOpportunity: true,
+          ),
+          QueryPerformance(
+            query: 'how to play card game with kids',
+            impressions: 90,
+            clicks: 1,
+            position: 14,
+            topPage: 'https://example.com/blog/kids',
+            contentOpportunity: true,
+          ),
+          QueryPerformance(
+            query: 'photo editor',
+            impressions: 900,
+            clicks: 0,
+            position: 40,
+            topPage: 'https://example.com/',
+            contentOpportunity: true,
+          ),
+        ],
+      );
+      final report = await research().run(
+        ResearchRequest(
+          seeds: const ['card game'],
+          countries: const ['us'],
+          channels: const [Channel.appStore, Channel.google],
+          websiteSearch: {'us': website},
+        ),
+      );
+      final google = {for (final r in report.results.where((r) => r.channel == Channel.google)) r.keyword: r};
+      expect(google.keys, containsAll(['card game', 'card game rules', 'how to play card game with kids']));
+      expect(google.keys, isNot(contains('photo editor')), reason: 'no seed in it');
+      expect(google['card game rules']!.search!.impressions, 400);
+      expect(google['card game']!.search, isNull);
+      expect(
+        report.results.where((r) => r.channel == Channel.appStore).every((r) => r.search == null),
+        isTrue,
+        reason: 'stores do not get website data',
+      );
+      expect(google['card game rules']!.toJson()['search_console'], containsPair('content_opportunity', true));
+
+      final terminal = renderKeywordReport(report, ReportFormat.terminal);
+      expect(terminal, contains('Web impr.'));
+      final line = terminal.split('\n').firstWhere((l) => l.contains('card game rules'));
+      expect(line, contains('0.5%'));
+      expect(line, contains('!'));
+      final csv = renderKeywordReport(report, ReportFormat.csv).split('\r\n');
+      expect(csv.first, endsWith('web_impressions,web_clicks,web_ctr,web_position,web_top_page,content_opportunity'));
+      expect(renderKeywordReport(report, ReportFormat.html), contains('Web impressions'));
+    });
+
+    test('matchesAnySeed needs every word of one seed', () {
+      expect(matchesAnySeed('rules of the card game', ['card game']), isTrue);
+      expect(matchesAnySeed('card tricks', ['card game']), isFalse);
+      expect(matchesAnySeed('Solitaire Tips', ['card game', 'solitaire']), isTrue);
+    });
   });
 }

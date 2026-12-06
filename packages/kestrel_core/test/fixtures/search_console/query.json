@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {"keys": ["2026-12-01", "card game rules", "https://example.com/rules", "bra"], "clicks": 2, "impressions": 300, "ctr": 0.0066666666666666671, "position": 9.4},
+    {"keys": ["2026-12-01", "card game rules", "https://example.com/", "bra"], "clicks": 0, "impressions": 100, "ctr": 0, "position": 14.2},
+    {"keys": ["2026-12-01", "kestrel cards", "https://example.com/", "bra"], "clicks": 40, "impressions": 120, "ctr": 0.33333333333333331, "position": 1.1},
+    {"keys": ["2026-12-02", "card game rules", "https://example.com/rules", "usa"], "clicks": 1, "impressions": 80, "ctr": 0.0125, "position": 11},
+    {"keys": ["2026-12-02", "solitaire tips", "https://example.com/blog/solitaire", "zzz"], "clicks": 0, "impressions": 10, "ctr": 0, "position": 22.5}
+  ],
+  "responseAggregationType": "byPage"
+}

@@ -12,6 +12,7 @@ import '../sources/app_store_connect/app_store_connect_client.dart';
 import '../sources/app_store_connect/app_store_connect_sync.dart';
 import '../sources/google_apis/admob_sync.dart';
 import '../sources/google_apis/ga4_sync.dart';
+import '../sources/google_apis/search_console_sync.dart';
 import '../sources/google_play_console/google_play_reports_sync.dart';
 import '../storage/database.dart';
 import 'sync.dart';
@@ -33,12 +34,14 @@ class ConfiguredSyncs {
   final List<SkippedService> skipped;
 
   /// Builds each service the config uses, skipping (with the reason) those
-  /// whose credentials are missing or unreadable.
+  /// whose credentials are missing or unreadable. The website's Search
+  /// Console property is included unless [website] is false.
   static Future<ConfiguredSyncs> build(
     KestrelConfig config,
     CredentialStore credentials,
     KestrelHttpClient client, {
     Map<String, String>? environment,
+    bool website = true,
   }) async {
     final syncs = <PerformanceSync>[];
     final skipped = <SkippedService>[];
@@ -175,6 +178,34 @@ class ConfiguredSyncs {
               Ga4Sync(
                 client: client,
                 tokens: ServiceAccountTokens(keyFileJson: json, scopes: const [Ga4Sync.scope], client: client),
+              ),
+            );
+          });
+        }
+      }
+    }
+
+    final property = config.website?.searchConsoleProperty;
+    if (website && property != null) {
+      const service = 'Google Search Console';
+      final c = await need(service, const ['search_console.service_account_path']);
+      if (c != null) {
+        final json = await readFile(
+          service,
+          'search_console.service_account_path',
+          c['search_console.service_account_path']!,
+        );
+        if (json != null) {
+          await attempt(service, () async {
+            syncs.add(
+              SearchConsoleSync(
+                client: client,
+                property: property,
+                tokens: ServiceAccountTokens(
+                  keyFileJson: json,
+                  scopes: const [SearchConsoleSync.scope],
+                  client: client,
+                ),
               ),
             );
           });

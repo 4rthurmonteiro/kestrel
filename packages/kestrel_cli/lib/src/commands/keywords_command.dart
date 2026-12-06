@@ -55,7 +55,9 @@ class ResearchCommand extends KestrelCommand {
 
   @override
   String get description =>
-      'Expand seed keywords and score popularity, difficulty and opportunity on the App Store, Google Play and Google.';
+      'Expand seed keywords and score popularity, difficulty and opportunity on the App Store, Google Play and Google. '
+      'On Google, your website\'s Search Console queries that contain a seed join the list, with their clicks, '
+      'impressions and content opportunities.';
 
   @override
   String get invocation => 'kestrel keywords research [seed ...] [--app <id>]';
@@ -97,6 +99,15 @@ class ResearchCommand extends KestrelCommand {
     final db = openDatabase(config);
     try {
       if (config != null) await db.syncApps(config.apps);
+      // The website's Search Console data, for Google keywords.
+      final property = config?.website?.searchConsoleProperty;
+      final websiteSearch = <String, SearchConsoleReport>{};
+      if (property != null && channels.contains(Channel.google)) {
+        for (final country in countries) {
+          final report = await SearchConsoleReport.recent(db, property, country: country);
+          if (report != null) websiteSearch[country] = report;
+        }
+      }
       final appStore = AppStoreSource(client);
       final play = GooglePlaySource(client);
       final report =
@@ -116,6 +127,7 @@ class ResearchCommand extends KestrelCommand {
               channels: channels,
               app: app,
               expander: KeywordExpander(alphabet: args['alphabet'] as bool, maxKeywords: limit),
+              websiteSearch: websiteSearch,
             ),
           );
 

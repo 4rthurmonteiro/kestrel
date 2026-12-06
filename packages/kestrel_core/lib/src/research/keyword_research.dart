@@ -6,6 +6,7 @@ import '../metrics/keyword_metrics.dart';
 import '../model.dart';
 import '../sources/source.dart';
 import '../storage/database.dart';
+import '../website/search_console_report.dart';
 import 'expansion.dart';
 import 'relevance.dart';
 
@@ -18,11 +19,17 @@ class ResearchRequest {
     this.channels = Channel.values,
     this.app,
     this.expander = const KeywordExpander(),
+    this.websiteSearch = const {},
   });
 
   final List<String> seeds;
   final List<String> countries;
   final List<Channel> channels;
+
+  /// Search Console data per country, for the Google channel: its queries
+  /// that contain a seed join the keywords, and every Google keyword shows
+  /// its website clicks and impressions.
+  final Map<String, SearchConsoleReport> websiteSearch;
 
   /// When set, relevance is read and suggested for this app.
   final AppConfig? app;
@@ -44,6 +51,7 @@ class KeywordResult {
     this.relevance,
     this.suggestedRelevance,
     this.topResults = const [],
+    this.search,
   });
 
   final String keyword;
@@ -64,6 +72,9 @@ class KeywordResult {
 
   final List<StoreApp> topResults;
 
+  /// How the website did for this keyword in Search Console, on Google.
+  final QueryPerformance? search;
+
   Map<String, Object?> toJson() => {
     'keyword': keyword,
     'country': country,
@@ -75,6 +86,7 @@ class KeywordResult {
     'relevance': relevance?.name,
     'suggested_relevance': suggestedRelevance?.name,
     'top_results': [for (final a in topResults) a.toJson()],
+    if (channel == Channel.google) 'search_console': search?.toJson(),
   };
 }
 
@@ -133,6 +145,16 @@ class ResearchReport {
   };
 }
 
+/// Whether every word of one of [seeds] is a word of [query].
+bool matchesAnySeed(String query, List<String> seeds) {
+  List<String> words(String s) => s.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  final queryWords = words(query).toSet();
+  return seeds.any((seed) {
+    final seedWords = words(seed);
+    return seedWords.isNotEmpty && seedWords.every(queryWords.contains);
+  });
+}
+
 /// Expands seeds into keywords and scores each one, per country and channel.
 ///
 /// Every snapshot and top result list is saved for the day, so running it
@@ -181,13 +203,23 @@ class KeywordResearch {
         final source = autocomplete[channel];
         if (source == null) continue;
 
-        final List<String> keywords;
+        final website = channel == Channel.google ? request.websiteSearch[country] : null;
+        final websiteQueries = website?.byQuery ?? const <String, QueryPerformance>{};
+        final keywords = <String>[];
         try {
           onProgress?.call('${channel.label} ${country.toUpperCase()}: expanding ${request.seeds.join(', ')}');
-          keywords = await request.expander.expand(source, request.seeds, country);
+          keywords.addAll(await request.expander.expand(source, request.seeds, country));
         } on Object catch (e) {
           errors.add(ResearchError(country: country, channel: channel, message: 'expansion failed: $e'));
-          continue;
+          if (website == null) continue;
+        }
+        if (website != null) {
+          final known = keywords.map((k) => k.toLowerCase()).toSet();
+          final fromSearch = website.queries
+              .where((q) => !known.contains(q.query.toLowerCase()) && matchesAnySeed(q.query, request.seeds))
+              .take(request.expander.maxKeywords)
+              .map((q) => q.query);
+          keywords.addAll(fromSearch);
         }
 
         for (final (i, keyword) in keywords.indexed) {
@@ -201,6 +233,7 @@ class KeywordResearch {
             final result = await _score(keyword, country, channel, source, day);
             results.add(
               KeywordResult(
+                search: websiteQueries[keyword.toLowerCase()],
                 keyword: result.keyword,
                 country: country,
                 channel: channel,

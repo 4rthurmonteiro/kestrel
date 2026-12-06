@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../model.dart';
 import '../research/keyword_research.dart';
+import '../website/search_console_report.dart';
 
 /// Output formats for keyword research.
 enum ReportFormat { terminal, html, csv, json }
@@ -34,7 +35,18 @@ String _terminal(ResearchReport report) {
   if (report.results.isEmpty) {
     out.writeln('No keywords found.');
   } else {
-    final header = ['Opp', 'Pop', 'Diff', 'Keyword', 'Channel', 'Country', 'Relevance', 'Top result'];
+    final web = _hasWebsite(report);
+    final header = [
+      'Opp',
+      'Pop',
+      'Diff',
+      'Keyword',
+      'Channel',
+      'Country',
+      'Relevance',
+      if (web) ...['Web impr.', 'CTR', 'Pos.', ''],
+      'Top result',
+    ];
     final rows = [
       for (final r in report.results)
         [
@@ -45,6 +57,12 @@ String _terminal(ResearchReport report) {
           r.channel.label,
           r.country.toUpperCase(),
           _relevanceText(r),
+          if (web) ...[
+            r.search == null ? '' : '${r.search!.impressions}',
+            r.search == null ? '' : formatCtr(r.search!.ctr),
+            r.search == null ? '' : r.search!.position.toStringAsFixed(1),
+            r.search?.contentOpportunity ?? false ? '!' : '',
+          ],
           r.topResults.isEmpty ? '' : _truncate(r.topResults.first.title, 32),
         ],
     ];
@@ -52,7 +70,12 @@ String _terminal(ResearchReport report) {
       for (var c = 0; c < header.length; c++)
         [header[c], ...rows.map((row) => row[c])].map((s) => s.runes.length).reduce((a, b) => a > b ? a : b),
     ];
-    const numeric = {0, 1, 2};
+    final numeric = {
+      0,
+      1,
+      2,
+      if (web) ...{7, 8, 9},
+    };
     String line(List<String> cells) => [
       for (var c = 0; c < cells.length; c++)
         numeric.contains(c) ? cells[c].padLeft(widths[c]) : cells[c].padRight(widths[c]),
@@ -66,6 +89,7 @@ String _terminal(ResearchReport report) {
   out.writeln();
   out.writeln('* estimated by Kestrel. Opp = popularity × (100 − difficulty) / 100. See docs/METRICS.md.');
   out.writeln('Relevance with ? is a suggestion. Set it with `kestrel keywords relevance set`.');
+  if (_hasWebsite(report)) out.writeln(_websiteNote);
   if (report.hiddenIrrelevant > 0) {
     out.writeln('${report.hiddenIrrelevant} keyword(s) marked irrelevant are hidden.');
   }
@@ -78,6 +102,12 @@ String _terminal(ResearchReport report) {
   }
   return out.toString();
 }
+
+bool _hasWebsite(ResearchReport report) => report.results.any((r) => r.search != null);
+
+const _websiteNote =
+    'Web impr., CTR and Pos.: your website in Google Search Console (official), over the research period. '
+    '! marks a content opportunity: many impressions, few clicks.';
 
 String _truncate(String s, int max) => s.runes.length <= max ? s : '${String.fromCharCodes(s.runes.take(max - 1))}…';
 
@@ -98,6 +128,12 @@ const _csvHeader = [
   'suggested_relevance',
   'top_result',
   'top_result_id',
+  'web_impressions',
+  'web_clicks',
+  'web_ctr',
+  'web_position',
+  'web_top_page',
+  'content_opportunity',
 ];
 
 String _csv(ResearchReport report) {
@@ -121,6 +157,17 @@ String _csv(ResearchReport report) {
       r.suggestedRelevance?.name ?? '',
       top?.title ?? '',
       top?.id ?? '',
+      ...switch (r.search) {
+        null => const ['', '', '', '', '', ''],
+        final q => [
+          '${q.impressions}',
+          '${q.clicks}',
+          q.ctr.toStringAsFixed(4),
+          q.position.toStringAsFixed(1),
+          q.topPage,
+          q.contentOpportunity ? 'yes' : 'no',
+        ],
+      },
     ];
     out
       ..write(cells.map(csvCell).join(','))
@@ -145,9 +192,20 @@ String _html(ResearchReport report) {
   final e = const HtmlEscape();
   final request = report.request;
   final title = 'Keyword research: ${request.seeds.join(', ')}';
+  final web = _hasWebsite(report);
   final rows = StringBuffer();
   for (final r in report.results) {
     final top = r.topResults.isEmpty ? null : r.topResults.first;
+    final q = r.search;
+    final webCells = !web
+        ? ''
+        : q == null
+        ? '<td class="num muted" data-v="-1">-</td><td class="num muted" data-v="-1">-</td>'
+              '<td class="num muted" data-v="-1">-</td><td></td>'
+        : '<td class="num" data-v="${q.impressions}" title="${q.clicks} clicks">${q.impressions}</td>'
+              '<td class="num" data-v="${q.ctr}">${formatCtr(q.ctr)}</td>'
+              '<td class="num" data-v="${q.position}">${q.position.toStringAsFixed(1)}</td>'
+              '<td class="opp">${q.contentOpportunity ? '!' : ''}</td>';
     String metric(int? value, MetricType? type, String? source) => value == null
         ? '<td class="num muted" data-v="-1">-</td>'
         : '<td class="num" data-v="$value" title="${e.convert('${type!.name}: $source')}">'
@@ -161,6 +219,7 @@ String _html(ResearchReport report) {
       '<td>${e.convert(r.channel.label)}</td>'
       '<td>${e.convert(r.country.toUpperCase())}</td>'
       '<td>${e.convert(_relevanceText(r))}</td>'
+      '$webCells'
       '<td>${top == null ? '' : e.convert(top.title)}</td>'
       '</tr>',
     );
@@ -189,6 +248,7 @@ th[aria-sort="ascending"]::after { content: " ▲"; }
 th[aria-sort="descending"]::after { content: " ▼"; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 sup { color: var(--muted); }
+.opp { color: #d97706; font-weight: 700; }
 footer { margin-top: 1.5rem; font-size: .9em; }
 </style>
 </head>
@@ -196,7 +256,7 @@ footer { margin-top: 1.5rem; font-size: .9em; }
 <h1>${e.convert(title)}</h1>
 <p class="meta">${e.convert(request.app == null ? '' : '${request.app!.name} · ')}Countries: ${e.convert(request.countries.map((c) => c.toUpperCase()).join(', '))} · Generated ${e.convert(report.generatedAt.toUtc().toIso8601String())} by Kestrel</p>
 <table id="results">
-<thead><tr><th class="num" aria-sort="descending">Opportunity</th><th class="num">Popularity</th><th class="num">Difficulty</th><th>Keyword</th><th>Channel</th><th>Country</th><th>Relevance</th><th>Top result</th></tr></thead>
+<thead><tr><th class="num" aria-sort="descending">Opportunity</th><th class="num">Popularity</th><th class="num">Difficulty</th><th>Keyword</th><th>Channel</th><th>Country</th><th>Relevance</th>${web ? '<th class="num">Web impressions</th><th class="num">CTR</th><th class="num">Position</th><th></th>' : ''}<th>Top result</th></tr></thead>
 <tbody>
 $rows</tbody>
 </table>
@@ -204,6 +264,7 @@ $hidden$errors
 <footer>
 <p><sup>*</sup> Estimated by Kestrel. Hover a number to see where it came from. Opportunity = popularity × (100 − difficulty) / 100; on Google it equals popularity. Formulas: docs/METRICS.md.</p>
 <p>Relevance with ? is a suggestion. Keywords you mark irrelevant are hidden.</p>
+${web ? '<p>${e.convert(_websiteNote)}</p>' : ''}
 </footer>
 <script>
 document.querySelectorAll('#results th').forEach((th, col) => th.addEventListener('click', () => {

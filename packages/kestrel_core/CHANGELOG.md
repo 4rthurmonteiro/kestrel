@@ -1,3 +1,10 @@
+## 0.6.0
+
+- `SearchConsoleSync`: website impressions, clicks and positions per query, page, country and day, from the Search Console API. Fixture is synthetic, written from Google's documentation.
+- `SearchConsoleReport` with CTR, weighted position, top page and content opportunities, in terminal, HTML, CSV and JSON.
+- Keyword research on Google adds Search Console queries that contain a seed, and shows website figures per keyword in every report format.
+- Schema v6: `search_queries`.
+
 ## 0.5.0
 
 - Campaigns: `CampaignLinks` for App Store (`pt`, `ct`) and Google Play (UTM referrer) links, saved campaigns and results per campaign, store and day.

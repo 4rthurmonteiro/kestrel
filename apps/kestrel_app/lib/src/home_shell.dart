@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'keywords_page.dart';
 import 'performance_page.dart';
+import 'website_page.dart';
 
 /// The app's pages, switched from a navigation rail.
 class HomeShell extends StatefulWidget {
@@ -11,7 +12,7 @@ class HomeShell extends StatefulWidget {
   final KestrelDatabase db;
   final String? databasePath;
 
-  /// 0 for keywords, 1 for performance.
+  /// 0 for keywords, 1 for performance, 2 for the website.
   final int initialPage;
 
   /// Today, for tests.
@@ -40,6 +41,11 @@ class _HomeShellState extends State<HomeShell> {
                 selectedIcon: Icon(Icons.insights),
                 label: Text('Performance'),
               ),
+              NavigationRailDestination(
+                icon: Icon(Icons.language_outlined),
+                selectedIcon: Icon(Icons.language),
+                label: Text('Website'),
+              ),
             ],
           ),
           const VerticalDivider(width: 1),
@@ -49,6 +55,7 @@ class _HomeShellState extends State<HomeShell> {
               children: [
                 KeywordsPage(db: widget.db, databasePath: widget.databasePath),
                 PerformancePage(db: widget.db, now: widget.now),
+                WebsitePage(db: widget.db),
               ],
             ),
           ),

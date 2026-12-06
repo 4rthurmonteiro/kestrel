@@ -9,7 +9,7 @@ import 'period.dart';
 class SyncCommand extends KestrelCommand {
   SyncCommand() {
     argParser
-      ..addOption('app', abbr: 'a', help: 'Sync only this app.')
+      ..addOption('app', abbr: 'a', help: 'Sync only this app, and not the website.')
       ..addFlag('quiet', abbr: 'q', negatable: false, help: 'Do not show progress.');
     addPeriodOptions(argParser, defaultDays: 7);
   }
@@ -19,8 +19,8 @@ class SyncCommand extends KestrelCommand {
 
   @override
   String get description =>
-      'Download store analytics, sales, subscriptions, ad revenue and engagement from the services in kestrel.yaml, '
-      'then convert revenue to report_currency. Safe to run daily from cron.';
+      'Download store analytics, sales, subscriptions, ad revenue, engagement and website search data from the '
+      'services in kestrel.yaml, then convert revenue to report_currency. Safe to run daily from cron.';
 
   @override
   String get invocation => 'kestrel sync [--app <id>] [--days 7 | --from <day> --to <day>]';
@@ -41,7 +41,13 @@ class SyncCommand extends KestrelCommand {
     );
     final db = openDatabase(config);
     try {
-      final syncs = await ConfiguredSyncs.build(config, credentials, client, environment: context.environment);
+      final syncs = await ConfiguredSyncs.build(
+        config,
+        credentials,
+        client,
+        environment: context.environment,
+        website: appId == null,
+      );
       final out = context.out..writeln('Syncing ${period.from} to ${period.to}');
       final report =
           await PerformanceSyncJob(
@@ -74,7 +80,7 @@ class SyncCommand extends KestrelCommand {
         );
       }
       if (report.outcomes.isEmpty && report.skipped.isEmpty) {
-        out.writeln('Nothing to sync: no app in $configPath uses a performance service.');
+        out.writeln('Nothing to sync: no app or website in $configPath uses a performance service.');
       } else if (syncs.syncs.isEmpty) {
         out.writeln('No service is ready. Run "kestrel doctor" to see what is missing.');
       }
