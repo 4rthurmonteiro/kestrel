@@ -151,6 +151,9 @@ void main() {
     // 7 days of 24 + 12 downloads plus 0..6 twice.
     expect(_tileValue(tester, 'First-time downloads'), '294.0');
     expect(find.text('Estimated'), findsWidgets, reason: 'Google Play net revenue is estimated');
+    final tiles = find.byType(FigureTile, skipOffstage: false);
+    final heights = {for (final e in tiles.evaluate()) e.size!.height};
+    expect(heights, hasLength(1), reason: 'every tile has the same height');
 
     await tester.tap(find.byKey(const Key('country')));
     await tester.pumpAndSettle();

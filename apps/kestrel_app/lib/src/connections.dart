@@ -136,14 +136,14 @@ const connections = [
       _createAccount,
       _createKey,
       SetupStep(
-        'In Play Console, open Users and permissions and invite a new user with the service account email. Under '
-        'Account permissions (not App permissions), check "View app information and download bulk reports" and '
+        'In Play Console, open Manage account, Users and permissions, and invite a new user with the service account '
+        'email. Under Account permissions (not App permissions), check "View app information and download bulk reports" and '
         '"View financial data, orders, and cancellation survey responses". Send the invitation.',
         link: 'Open users and permissions',
         url: 'https://play.google.com/console/developers/users-and-permissions',
       ),
       SetupStep(
-        'In Play Console, open Download reports, then any report such as Statistics, and click Copy Cloud Storage URI. '
+        'In Play Console, open Manage account, Play apps reports, Statistics, and click Copy Cloud Storage URI. '
         'The bucket is the part that starts with pubsite_prod. Paste it below.',
         link: 'Open Play Console',
         url: 'https://play.google.com/console/developers',
