@@ -169,8 +169,9 @@ abstract final class AppStoreConnectReports {
   }
 
   /// Units and revenue from the daily Sales Summary report (version 1_1).
-  /// Customer Price and Developer Proceeds are per unit; refunds have
-  /// negative units. [skus] maps app SKUs to Kestrel app ids.
+  /// Customer Price and Developer Proceeds are per unit. Refunds have
+  /// negative units and a negative Customer Price, so only the sign of the
+  /// units counts. [skus] maps app SKUs to Kestrel app ids.
   static List<RevenueRecord> parseSales(String tsv, Map<String, String> appIdsByAppleId, Map<String, String> skus) {
     final t = ReportTable.parse(
       tsv,
@@ -199,8 +200,8 @@ abstract final class AppStoreConnectReports {
           kind: kind,
           currency: t.cell(row, 'Customer Currency'),
           units: units,
-          grossMicros: units * t.microsCell(row, 'Customer Price'),
-          proceedsMicros: units * t.microsCell(row, 'Developer Proceeds'),
+          grossMicros: units * t.microsCell(row, 'Customer Price').abs(),
+          proceedsMicros: units * t.microsCell(row, 'Developer Proceeds').abs(),
           proceedsCurrency: t.cell(row, 'Currency of Proceeds'),
           proceedsType: MetricType.official,
         ),

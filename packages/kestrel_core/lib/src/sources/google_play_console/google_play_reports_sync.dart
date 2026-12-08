@@ -70,9 +70,9 @@ class GooglePlayReportsSync implements PerformanceSync {
     if (r.statusCode == 401 || r.statusCode == 403 || r.statusCode == 404) {
       throw SourceException(
         name,
-        'HTTP ${r.statusCode} on bucket $bucket. Check google_play.reports_bucket (Play Console, Download reports, '
-        'Copy Cloud Storage URI) and that the service account was invited in Play Console Users and permissions '
-        'with access to financial data and reports.',
+        'HTTP ${r.statusCode} on bucket $bucket. Check google_play.reports_bucket (Play Console, Manage account, '
+        'Play apps reports, Copy Cloud Storage URI) and that the service account was invited in Play Console '
+        'Users and permissions with access to financial data and reports.',
       );
     }
     throw SourceHttpException(name, r.statusCode);

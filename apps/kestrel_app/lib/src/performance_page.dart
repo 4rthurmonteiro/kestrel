@@ -376,14 +376,25 @@ class FigureTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(formatFigure(f, currency), style: theme.textTheme.headlineSmall, maxLines: 1),
+                // The empty texts keep every tile the same height: a value that
+                // is scaled down or a one-line source takes as much room.
+                Row(
+                  children: [
+                    Text('', style: theme.textTheme.headlineSmall),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(formatFigure(f, currency), style: theme.textTheme.headlineSmall, maxLines: 1),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    SelectionContainer.disabled(child: Text('\n', style: theme.textTheme.labelSmall)),
                     if (estimated)
                       Container(
                         margin: const EdgeInsets.only(right: 6),
