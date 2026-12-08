@@ -40,7 +40,7 @@ class KestrelApp extends StatelessWidget {
   final KestrelDatabase? database;
 
   /// For tests. Needs [database].
-  final KeywordJobs? jobs;
+  final KestrelJobs? jobs;
 
   /// 0 for keywords, 1 for performance, 2 for the website, 3 for settings.
   /// When null, settings until there is an app.
@@ -116,7 +116,7 @@ class _StartupState extends State<_Startup> {
     config: config,
     jobs:
         widget.app.jobs ??
-        KeywordJobs(
+        KestrelJobs(
           db: db,
           client: _client = KestrelHttpClient(
             inner: systemHttpClient(),

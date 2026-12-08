@@ -36,12 +36,17 @@ class KestrelConfig {
   final WebsiteConfig? website;
   final StorageConfig storage;
 
-  KestrelConfig copyWith({String? reportCurrency, List<String>? countries, List<AppConfig>? apps}) => KestrelConfig(
+  KestrelConfig copyWith({
+    String? reportCurrency,
+    List<String>? countries,
+    List<AppConfig>? apps,
+    WebsiteConfig? website,
+  }) => KestrelConfig(
     reportCurrency: reportCurrency ?? this.reportCurrency,
     countries: countries ?? this.countries,
     apps: apps ?? this.apps,
     appStoreProviderToken: appStoreProviderToken,
-    website: website,
+    website: website ?? this.website,
     storage: storage,
   );
 

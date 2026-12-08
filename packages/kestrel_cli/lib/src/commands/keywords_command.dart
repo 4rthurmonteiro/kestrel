@@ -107,7 +107,7 @@ class ResearchCommand extends KestrelCommand {
     final db = openDatabase(config);
     try {
       final report =
-          await KeywordJobs(
+          await KestrelJobs(
             db: db,
             client: client,
             credentials: credentials,

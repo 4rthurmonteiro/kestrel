@@ -262,10 +262,12 @@ class PerformanceSyncJob {
   final CurrencyConverter converter;
   final String reportCurrency;
 
-  Future<SyncReport> run(SyncWindow window, {void Function(String)? onProgress}) async {
+  /// When [isCancelled] returns true, the services not started are left out.
+  Future<SyncReport> run(SyncWindow window, {void Function(String)? onProgress, bool Function()? isCancelled}) async {
     await db.syncApps(window.apps);
     final outcomes = <SyncOutcome>[];
     for (final sync in syncs.syncs) {
+      if (isCancelled?.call() ?? false) break;
       try {
         outcomes.add(SyncOutcome.ok(await sync.run(db, window, onProgress: onProgress)));
       } on Object catch (e) {

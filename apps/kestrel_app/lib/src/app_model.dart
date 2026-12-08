@@ -6,10 +6,13 @@ import 'package:kestrel_core/kestrel_core.dart';
 /// What a finished job has to say.
 @immutable
 class JobOutcome {
-  const JobOutcome(this.message, {this.errors = const [], this.failed = false});
+  const JobOutcome(this.message, {this.errors = const [], this.notes = const [], this.failed = false});
 
   final String message;
   final List<String> errors;
+
+  /// Things worth knowing that are not problems.
+  final List<String> notes;
   final bool failed;
 }
 
@@ -19,7 +22,7 @@ class AppModel extends ChangeNotifier {
 
   final KestrelDatabase db;
   final String configPath;
-  final KeywordJobs jobs;
+  final KestrelJobs jobs;
 
   static const defaultConfig = KestrelConfig(reportCurrency: 'BRL', countries: ['br', 'us'], apps: []);
 
@@ -90,7 +93,44 @@ class AppModel extends ChangeNotifier {
     );
   });
 
-  /// Stops the job after the keyword it is on.
+  /// Downloads the last [days] days from every connected service.
+  Future<void> sync(int days) => _run('Syncing', () async {
+    final report = await jobs.sync(
+      config,
+      SyncWindow.lastDays(config.apps, days),
+      onProgress: _onProgress,
+      isCancelled: () => _cancelling,
+    );
+    final skipped = [for (final s in report.skipped) '${s.service} was skipped: ${s.reason}'];
+    if (report.outcomes.isEmpty && !_cancelling) {
+      return JobOutcome(
+        skipped.isEmpty
+            ? 'Nothing to sync. Add an app or website in Settings.'
+            : 'Nothing is connected yet. Connect a service in Settings.',
+        notes: skipped,
+        failed: true,
+      );
+    }
+    final rows = report.outcomes.fold(0, (sum, o) => sum + (o.result?.rows ?? 0));
+    return JobOutcome(
+      report.allFailed ? 'Sync failed.' : '${_cancelling ? 'Sync stopped' : 'Sync finished'}: ${_count(rows, 'row')}.',
+      errors: [
+        for (final o in report.outcomes)
+          if (!o.ok) '${o.name}: ${o.error}',
+      ],
+      notes: [
+        for (final o in report.outcomes)
+          for (final n in o.result?.notes ?? const <String>[]) '${o.name}: $n',
+        ...skipped,
+        if (report.unconverted > 0)
+          '${_count(report.unconverted, 'revenue row')} could not be converted to ${config.reportCurrency}: '
+              'the ECB has no rate for the currency yet.',
+      ],
+      failed: report.allFailed,
+    );
+  });
+
+  /// Stops the job after the keyword or service it is on.
   void cancelJob() {
     _cancelling = true;
     _notify();

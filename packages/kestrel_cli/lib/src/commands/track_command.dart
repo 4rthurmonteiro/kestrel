@@ -49,7 +49,7 @@ class TrackCommand extends KestrelCommand {
     );
     final db = openDatabase(config);
     try {
-      final report = await KeywordJobs(
+      final report = await KestrelJobs(
         db: db,
         client: client,
         credentials: credentials,
