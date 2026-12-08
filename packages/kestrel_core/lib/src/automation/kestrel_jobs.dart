@@ -12,15 +12,18 @@ import '../sources/google_play/google_play_source.dart';
 import '../storage/database.dart';
 import '../tracking/rank_tracker.dart';
 import '../website/search_console_report.dart';
-import 'expansion.dart';
-import 'keyword_research.dart';
-import 'official_popularity.dart';
-import 'official_sources.dart';
+import '../currency/exchange_rates.dart';
+import '../performance/performance_sync_job.dart';
+import '../performance/sync.dart';
+import '../research/expansion.dart';
+import '../research/keyword_research.dart';
+import '../research/official_popularity.dart';
+import '../research/official_sources.dart';
 
-/// Keyword research and rank tracking with the real sources, shared by the
-/// CLI and the desktop app.
-class KeywordJobs {
-  KeywordJobs({
+/// Keyword research, rank tracking and performance sync with the real
+/// sources, shared by the CLI and the desktop app.
+class KestrelJobs {
+  KestrelJobs({
     required this.db,
     required this.client,
     required this.credentials,
@@ -116,6 +119,22 @@ class KeywordJobs {
       await lock.release();
     }
   }
+
+  /// Downloads performance data from every configured service for [window],
+  /// and the website's search data unless [website] is false. When
+  /// [isCancelled] returns true, it stops after the service it is on.
+  Future<SyncReport> sync(
+    KestrelConfig config,
+    SyncWindow window, {
+    bool website = true,
+    void Function(String message)? onProgress,
+    bool Function()? isCancelled,
+  }) async => PerformanceSyncJob(
+    db: db,
+    syncs: await ConfiguredSyncs.build(config, credentials, client, environment: environment, website: website),
+    converter: CurrencyConverter(db: db, source: EcbRateSource(client)),
+    reportCurrency: config.reportCurrency,
+  ).run(window, onProgress: onProgress, isCancelled: isCancelled);
 }
 
 class TrackLockedException implements Exception {

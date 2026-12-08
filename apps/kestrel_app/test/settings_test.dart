@@ -4,15 +4,21 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kestrel_app/main.dart';
 import 'package:kestrel_app/src/app_model.dart';
+import 'package:kestrel_app/src/connections.dart';
 import 'package:kestrel_app/src/form_text.dart';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Records what it was asked for and finishes when told to.
-class _FakeJobs implements KeywordJobs {
+class _FakeJobs implements KestrelJobs {
   final finish = Completer<void>();
   final researched = <String>[];
   List<AppConfig>? tracked;
+  SyncWindow? synced;
+  SyncReport Function(SyncWindow)? syncReport;
+
+  @override
+  final MemoryCredentialStore credentials = MemoryCredentialStore();
   bool Function()? isCancelled;
 
   @override
@@ -50,6 +56,18 @@ class _FakeJobs implements KeywordJobs {
   }) async {
     tracked = apps;
     return const TrackReport(day: '2026-12-08', results: [], errors: []);
+  }
+
+  @override
+  Future<SyncReport> sync(
+    KestrelConfig config,
+    SyncWindow window, {
+    bool website = true,
+    void Function(String message)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    synced = window;
+    return syncReport!(window);
   }
 
   @override
@@ -175,6 +193,134 @@ void main() {
     await tester.tap(find.text('Remove'));
     await settle(tester);
     expect(saved().apps, isEmpty);
+  });
+
+  testWidgets('connects and disconnects a service without showing saved values', (tester) async {
+    final jobs = await open(tester);
+    final tile = find.byKey(const Key('connection-app_store_connect'));
+    Finder status(String text) => find.descendant(of: tile, matching: find.text(text));
+    Future<void> tapTile() async {
+      await tester.ensureVisible(tile);
+      await settle(tester);
+      await tester.tap(tile);
+      await settle(tester);
+    }
+
+    expect(status('Connect'), findsOneWidget);
+    await tapTile();
+    final save = find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Save'));
+    await tester.enterText(find.byKey(const Key('app_store_connect.issuer_id')), 'test-issuer');
+    await tester.tap(save);
+    await settle(tester);
+    expect(find.textContaining('Fill in: Key ID, Private key'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('app_store_connect.key_id')), ' test-key ');
+    await tester.enterText(find.byKey(const Key('app_store_connect.private_key_path')), '${dir.path}/no.p8');
+    await tester.tap(save);
+    await settle(tester);
+    expect(find.textContaining('There is no file at'), findsOneWidget);
+    expect(await jobs.credentials.keys(), isEmpty);
+
+    final key = File('${dir.path}/key.p8')..writeAsStringSync('x');
+    await tester.enterText(find.byKey(const Key('app_store_connect.private_key_path')), key.path);
+    await tester.tap(save);
+    await settle(tester);
+    expect((await jobs.credentials.read('app_store_connect.key_id'))!.reveal(), 'test-key');
+    expect(status('Connected'), findsOneWidget);
+
+    await tapTile();
+    expect(find.text('test-issuer'), findsNothing);
+    expect(find.text('Saved. Leave empty to keep it.'), findsNWidgets(3));
+    await tester.tap(save);
+    await settle(tester);
+    expect((await jobs.credentials.read('app_store_connect.issuer_id'))!.reveal(), 'test-issuer');
+
+    await tapTile();
+    await tester.ensureVisible(find.text('Disconnect'));
+    await tester.tap(find.text('Disconnect'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Disconnect'));
+    await settle(tester);
+    expect(await jobs.credentials.keys(), isEmpty);
+    expect(status('Connect'), findsOneWidget);
+  });
+
+  testWidgets('syncs a period and reports problems', (tester) async {
+    final jobs = await open(tester);
+    jobs.syncReport = (w) => SyncReport(
+      window: w,
+      outcomes: const [
+        SyncOutcome.ok(SyncResult('App Store Connect', rows: 3)),
+        SyncOutcome.failed('AdMob', 'no access'),
+      ],
+      skipped: const [SkippedService('Google Analytics', 'missing a key')],
+      unconverted: 0,
+    );
+    await tester.tap(find.text('Performance'));
+    await settle(tester);
+    Future<void> sync() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Sync'));
+      await settle(tester);
+      await tester.tap(find.text('Last 30 days'));
+      await settle(tester);
+    }
+
+    await sync();
+    expect(jobs.synced!.days, hasLength(30));
+    expect(find.text('Sync finished: 3 rows.'), findsOneWidget);
+    await tester.tap(find.text('Problems (1)'));
+    await settle(tester);
+    expect(find.textContaining('AdMob: no access'), findsOneWidget);
+    expect(find.textContaining('Google Analytics was skipped'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+
+    jobs.syncReport = (w) => SyncReport(
+      window: w,
+      outcomes: const [],
+      skipped: const [SkippedService('AdMob', 'missing a key')],
+      unconverted: 0,
+    );
+    await sync();
+    expect(find.textContaining('Nothing is connected yet'), findsOneWidget);
+  });
+
+  testWidgets('saves AdMob, Analytics and website settings', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Add app'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('app-name')), 'Cards');
+    await tester.enterText(find.byKey(const Key('app-play')), 'com.a.b');
+    await tester.tap(find.text('Ads'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('Performance data, optional'));
+    await tester.tap(find.text('Performance data, optional'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('app-ga4')), '42');
+    await tester.enterText(find.byKey(const Key('app-admob')), 'ca-app-pub-1~2');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save').last);
+    await settle(tester);
+    expect(saved().apps.single.ga4Property, '42');
+    expect(saved().apps.single.admobAppIds, ['ca-app-pub-1~2']);
+
+    Future<void> saveWebsite(String value) async {
+      await tester.enterText(find.byKey(const Key('website')), value);
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await settle(tester);
+    }
+
+    await saveWebsite('sc-domain:example.com');
+    expect(saved().website!.searchConsoleProperty, 'sc-domain:example.com');
+    await saveWebsite('');
+    expect(saved().website, isNull);
+  });
+
+  test('connections ask for the keys each service needs', () {
+    for (final r in credentialRequirements) {
+      final c = connections.singleWhere((c) => c.service == r.service);
+      expect({...c.requiredKeys, ...c.fields.map(c.keyOf)}, containsAll(r.keys), reason: r.service);
+    }
+    expect(connections, hasLength(credentialRequirements.length));
   });
 
   test('a change keeps edits made to the file since it was loaded', () async {

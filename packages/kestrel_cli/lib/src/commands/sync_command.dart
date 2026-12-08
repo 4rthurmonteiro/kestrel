@@ -41,22 +41,18 @@ class SyncCommand extends KestrelCommand {
     );
     final db = openDatabase(config);
     try {
-      final syncs = await ConfiguredSyncs.build(
-        config,
-        credentials,
-        client,
-        environment: context.environment,
-        website: appId == null,
-      );
       final out = context.out..writeln('Syncing ${period.from} to ${period.to}');
       final report =
-          await PerformanceSyncJob(
+          await KestrelJobs(
             db: db,
-            syncs: syncs,
-            converter: CurrencyConverter(db: db, source: EcbRateSource(client)),
-            reportCurrency: config.reportCurrency,
-          ).run(
+            client: client,
+            credentials: credentials,
+            home: kestrelHome(environment: context.environment),
+            environment: context.environment,
+          ).sync(
+            config,
             SyncWindow(apps: apps, from: period.from, to: period.to),
+            website: appId == null,
             onProgress: quiet ? null : context.err.writeln,
           );
 
@@ -83,13 +79,13 @@ class SyncCommand extends KestrelCommand {
       }
       if (report.outcomes.isEmpty && report.skipped.isEmpty) {
         out.writeln('Nothing to sync: no app or website in $configPath uses a performance service.');
-      } else if (syncs.syncs.isEmpty) {
+      } else if (report.outcomes.isEmpty) {
         out.writeln('No service is ready. Run "kestrel doctor" to see what is missing.');
       }
       // Exit 1 only when nothing worked, so one outage does not page cron.
       final failed = report.outcomes.where((o) => !o.ok).length;
       final succeeded = report.outcomes.length - failed;
-      return succeeded == 0 && (failed > 0 || syncs.syncs.isEmpty && syncs.skipped.isNotEmpty)
+      return succeeded == 0 && (failed > 0 || report.outcomes.isEmpty && report.skipped.isNotEmpty)
           ? ExitCode.failure
           : ExitCode.ok;
     } finally {

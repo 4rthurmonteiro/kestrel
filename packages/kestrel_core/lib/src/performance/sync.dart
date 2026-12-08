@@ -9,6 +9,17 @@ import '../storage/database.dart';
 class SyncWindow {
   const SyncWindow({required this.apps, required this.from, required this.to});
 
+  /// The [days] days that end yesterday, since store reports lag a day.
+  factory SyncWindow.lastDays(List<AppConfig> apps, int days, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final to = DateTime.utc(today.year, today.month, today.day - 1);
+    return SyncWindow(
+      apps: apps,
+      from: dayKey(to.subtract(Duration(days: days - 1))),
+      to: dayKey(to),
+    );
+  }
+
   final List<AppConfig> apps;
 
   /// First and last day, `YYYY-MM-DD`, inclusive.

@@ -1,14 +1,18 @@
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_model.dart';
 import 'daily_chart.dart';
+import 'sync_button.dart';
 
 /// App performance for one app, period and country, read from data saved by
 /// `kestrel sync`. Paid and free apps get different figures and charts.
 class PerformancePage extends StatefulWidget {
-  const PerformancePage({super.key, required this.db, this.reportCurrency, this.now});
+  const PerformancePage({super.key, required this.model, this.reportCurrency, this.now});
 
-  final KestrelDatabase db;
+  final AppModel model;
+
+  KestrelDatabase get db => model.db;
 
   /// Overrides the currency the last sync converted to.
   final String? reportCurrency;
@@ -46,6 +50,8 @@ class _PerformancePageState extends State<PerformancePage> {
   @override
   void initState() {
     super.initState();
+    _revision = widget.model.revision;
+    widget.model.addListener(_onModel);
     _range = _presetRange(30);
     _load();
   }
@@ -54,6 +60,20 @@ class _PerformancePageState extends State<PerformancePage> {
     start: _yesterday.subtract(Duration(days: days - 1)),
     end: _yesterday,
   );
+
+  late int _revision;
+
+  @override
+  void dispose() {
+    widget.model.removeListener(_onModel);
+    super.dispose();
+  }
+
+  void _onModel() {
+    if (widget.model.revision == _revision) return;
+    _revision = widget.model.revision;
+    _load();
+  }
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -126,7 +146,11 @@ class _PerformancePageState extends State<PerformancePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Performance'),
-        actions: [IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load)],
+        actions: [
+          SyncButton(model: widget.model),
+          const SizedBox(width: 8),
+          IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load),
+        ],
       ),
       body: _body(context),
     );
@@ -136,7 +160,7 @@ class _PerformancePageState extends State<PerformancePage> {
     if (_loading && _report == null && _apps.isEmpty) return const Center(child: CircularProgressIndicator());
     if (_error != null) return _Message('Could not read the database: $_error');
     if (_apps.isEmpty) {
-      return const _Message('No apps yet. Run "kestrel sync" in a terminal, then reload.');
+      return const _Message('No apps yet. Add one on the Settings page.');
     }
     final report = _report;
     return Column(
@@ -250,7 +274,7 @@ class _PerformancePageState extends State<PerformancePage> {
       if (!hasData) ...[
         const SizedBox(height: 24),
         Text(
-          'No performance data for this period. Run "kestrel sync" in a terminal, then reload.',
+          'No performance data for this period. Connect your stores on the Settings page, then press Sync.',
           style: theme.textTheme.bodyLarge,
         ),
       ],

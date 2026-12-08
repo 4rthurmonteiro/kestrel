@@ -1,12 +1,17 @@
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_model.dart';
+import 'sync_button.dart';
+
 /// The website's Google Search Console queries, read from data saved by
 /// `kestrel sync`, with content opportunities marked.
 class WebsitePage extends StatefulWidget {
-  const WebsitePage({super.key, required this.db});
+  const WebsitePage({super.key, required this.model});
 
-  final KestrelDatabase db;
+  final AppModel model;
+
+  KestrelDatabase get db => model.db;
 
   @override
   State<WebsitePage> createState() => _WebsitePageState();
@@ -33,6 +38,22 @@ class _WebsitePageState extends State<WebsitePage> {
   @override
   void initState() {
     super.initState();
+    _revision = widget.model.revision;
+    widget.model.addListener(_onModel);
+    _load();
+  }
+
+  late int _revision;
+
+  @override
+  void dispose() {
+    widget.model.removeListener(_onModel);
+    super.dispose();
+  }
+
+  void _onModel() {
+    if (widget.model.revision == _revision) return;
+    _revision = widget.model.revision;
     _load();
   }
 
@@ -76,7 +97,11 @@ class _WebsitePageState extends State<WebsitePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Website'),
-        actions: [IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load)],
+        actions: [
+          SyncButton(model: widget.model),
+          const SizedBox(width: 8),
+          IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load),
+        ],
       ),
       body: _body(context),
     );
@@ -88,8 +113,8 @@ class _WebsitePageState extends State<WebsitePage> {
     final report = _report;
     if (report == null) {
       return const _Message(
-        'No website data yet. Add website: search_console_property to kestrel.yaml, '
-        'run "kestrel sync" in a terminal, then reload.',
+        'No website data yet. Set your website and connect Google Search Console on the Settings page, '
+        'then press Sync.',
       );
     }
     final theme = Theme.of(context);

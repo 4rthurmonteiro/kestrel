@@ -43,10 +43,10 @@ class JobBar extends StatelessWidget {
                   if (job != null)
                     TextButton(onPressed: model.cancelling ? null : model.cancelJob, child: const Text('Cancel'))
                   else ...[
-                    if (outcome!.errors.isNotEmpty)
+                    if (outcome!.errors.isNotEmpty || outcome.notes.isNotEmpty)
                       TextButton(
-                        onPressed: () => _showErrors(context, outcome),
-                        child: Text('Problems (${outcome.errors.length})'),
+                        onPressed: () => _showDetails(context, outcome),
+                        child: Text(outcome.errors.isEmpty ? 'Details' : 'Problems (${outcome.errors.length})'),
                       ),
                     IconButton(tooltip: 'Dismiss', icon: const Icon(Icons.close), onPressed: model.dismissOutcome),
                   ],
@@ -59,11 +59,14 @@ class JobBar extends StatelessWidget {
     },
   );
 
-  static void _showErrors(BuildContext context, JobOutcome outcome) => showDialog<void>(
+  static void _showDetails(BuildContext context, JobOutcome outcome) => showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Problems'),
-      content: SizedBox(width: 560, child: SingleChildScrollView(child: SelectableText(outcome.errors.join('\n\n')))),
+      title: Text(outcome.errors.isEmpty ? 'Details' : 'Problems'),
+      content: SizedBox(
+        width: 560,
+        child: SingleChildScrollView(child: SelectableText([...outcome.errors, ...outcome.notes].join('\n\n'))),
+      ),
       actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
     ),
   );

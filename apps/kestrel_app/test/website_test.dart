@@ -95,6 +95,6 @@ void main() {
 
   testWidgets('without Search Console data the page says how to get it', (tester) async {
     await _open(tester, () async => KestrelDatabase.memory());
-    expect(find.textContaining('search_console_property'), findsOneWidget);
+    expect(find.textContaining('connect Google Search Console'), findsOneWidget);
   });
 }

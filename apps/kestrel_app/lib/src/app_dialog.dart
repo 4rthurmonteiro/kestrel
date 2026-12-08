@@ -21,6 +21,9 @@ class _AppDialogState extends State<AppDialog> {
   late final _play = TextEditingController(text: widget.app?.playPackage);
   late final _seeds = TextEditingController(text: widget.app?.seeds.join('\n'));
   late final _track = TextEditingController(text: widget.app?.track.join('\n'));
+  late final _sku = TextEditingController(text: widget.app?.appStoreSku);
+  late final _admob = TextEditingController(text: widget.app?.admobAppIds.join('\n'));
+  late final _ga4 = TextEditingController(text: widget.app?.ga4Property);
   late BusinessModel _model = widget.app?.model ?? BusinessModel.free;
   late final _monetization = {...?widget.app?.monetization};
   String? _error;
@@ -28,11 +31,13 @@ class _AppDialogState extends State<AppDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _appStore, _play, _seeds, _track]) {
+    for (final c in [_name, _appStore, _play, _seeds, _track, _sku, _admob, _ga4]) {
       c.dispose();
     }
     super.dispose();
   }
+
+  bool get _hasAds => _model == BusinessModel.free && _monetization.contains(Monetization.ads);
 
   Future<void> _save() async {
     final old = widget.app;
@@ -50,10 +55,9 @@ class _AppDialogState extends State<AppDialog> {
       playPackage: playPackage.isEmpty ? null : playPackage,
       seeds: splitKeywords(_seeds.text),
       track: splitKeywords(_track.text),
-      // Not on this form yet.
-      appStoreSku: old?.appStoreSku,
-      admobAppIds: old?.admobAppIds ?? const [],
-      ga4Property: old?.ga4Property,
+      appStoreSku: _sku.text.trim().isEmpty ? null : _sku.text.trim(),
+      admobAppIds: _hasAds ? splitKeywords(_admob.text) : const [],
+      ga4Property: _ga4.text.trim().isEmpty ? null : _ga4.text.trim(),
     );
     setState(() {
       _saving = true;
@@ -109,6 +113,25 @@ class _AppDialogState extends State<AppDialog> {
             _field('app-play', _play, 'Google Play link or package name'),
             _field('app-seeds', _seeds, 'Starting keywords for research', lines: 3, helper: 'One per line'),
             _field('app-track', _track, 'Keywords to track rankings for', lines: 3, helper: 'One per line'),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              title: const Text('Performance data, optional'),
+              children: [
+                _field('app-sku', _sku, 'App Store SKU', helper: 'Links in-app sales to this app'),
+                _field('app-ga4', _ga4, 'Google Analytics property ID', helper: 'Digits only, for active users'),
+                if (_hasAds)
+                  _field(
+                    'app-admob',
+                    _admob,
+                    'AdMob app IDs',
+                    lines: 2,
+                    helper: 'One per line, like ca-app-pub-...~...',
+                  )
+                else
+                  const Text('Choose Free and Ads above to add AdMob app IDs.'),
+              ],
+            ),
             if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ],
         ),

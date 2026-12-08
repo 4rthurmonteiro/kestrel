@@ -5,8 +5,10 @@
 library;
 
 export 'src/auth/access_tokens.dart';
+export 'src/auth/google_sign_in.dart';
 export 'src/auth/jwt.dart';
 export 'src/auth/pem.dart';
+export 'src/automation/kestrel_jobs.dart';
 export 'src/automation/run_status.dart';
 export 'src/automation/schedule.dart';
 export 'src/campaigns/campaign_report.dart';
@@ -54,7 +56,6 @@ export 'src/sources/source.dart';
 export 'src/metrics/keyword_metrics.dart';
 export 'src/research/expansion.dart';
 export 'src/research/calibration.dart';
-export 'src/research/keyword_jobs.dart';
 export 'src/research/keyword_research.dart';
 export 'src/research/official_popularity.dart';
 export 'src/research/official_sources.dart';

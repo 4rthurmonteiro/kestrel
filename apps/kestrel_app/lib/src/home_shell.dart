@@ -64,8 +64,8 @@ class _HomeShellState extends State<HomeShell> {
                     index: _page,
                     children: [
                       KeywordsPage(model: widget.model),
-                      PerformancePage(db: widget.model.db, now: widget.now),
-                      WebsitePage(db: widget.model.db),
+                      PerformancePage(model: widget.model, now: widget.now),
+                      WebsitePage(model: widget.model),
                       SettingsPage(model: widget.model, databasePath: widget.databasePath),
                     ],
                   ),

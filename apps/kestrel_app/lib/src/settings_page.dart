@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_dialog.dart';
 import 'app_model.dart';
+import 'connections_section.dart';
 
 /// Edits kestrel.yaml: apps, countries and report currency.
 class SettingsPage extends StatefulWidget {
@@ -20,12 +21,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
   late final _countries = TextEditingController(text: _model.config.countries.join(', '));
   late final _currency = TextEditingController(text: _model.config.reportCurrency);
+  late final _website = TextEditingController(text: _model.config.website?.searchConsoleProperty);
   String? _error;
 
   @override
   void dispose() {
     _countries.dispose();
     _currency.dispose();
+    _website.dispose();
     super.dispose();
   }
 
@@ -46,7 +49,17 @@ class _SettingsPageState extends State<SettingsPage> {
         if (c.isNotEmpty) c,
     }.toList();
     final currency = _currency.text.trim().toUpperCase();
-    final saved = await _update((c) => c.copyWith(countries: countries, reportCurrency: currency));
+    final website = _website.text.trim();
+    final saved = await _update(
+      (c) => c.copyWith(
+        countries: countries,
+        reportCurrency: currency,
+        website: WebsiteConfig(
+          searchConsoleProperty: website.isEmpty ? null : website,
+          draftsDir: c.website?.draftsDir,
+        ),
+      ),
+    );
     if (!saved || !mounted) return;
     _countries.text = _model.config.countries.join(', ');
     _currency.text = _model.config.reportCurrency;
@@ -152,6 +165,18 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 ),
+                SizedBox(
+                  width: 360,
+                  child: TextField(
+                    key: const Key('website'),
+                    controller: _website,
+                    decoration: const InputDecoration(
+                      labelText: 'Website in Search Console, optional',
+                      helperText: 'Like sc-domain:example.com or https://example.com/',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -164,6 +189,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 padding: const EdgeInsets.only(top: 16),
                 child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
               ),
+            const Divider(height: 40),
+            ConnectionsSection(model: _model),
             const SizedBox(height: 32),
             SelectableText(
               ['Settings: ${_model.configPath}', if (widget.databasePath case final path?) 'Data: $path'].join('\n'),
