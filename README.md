@@ -109,7 +109,7 @@ dart run packages/kestrel_cli/bin/kestrel.dart init  # try the CLI
 (cd apps/kestrel_app && flutter test && flutter run -d linux)
 ```
 
-CI runs code generation, formatting, `dart analyze` and every test suite on each pull request, then builds the desktop app for macOS, Linux and Windows.
+CI runs code generation, formatting, `dart analyze` and every test suite on each pull request, then builds the desktop app for macOS.
 
 ## License
 

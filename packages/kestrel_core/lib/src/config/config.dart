@@ -36,6 +36,15 @@ class KestrelConfig {
   final WebsiteConfig? website;
   final StorageConfig storage;
 
+  KestrelConfig copyWith({String? reportCurrency, List<String>? countries, List<AppConfig>? apps}) => KestrelConfig(
+    reportCurrency: reportCurrency ?? this.reportCurrency,
+    countries: countries ?? this.countries,
+    apps: apps ?? this.apps,
+    appStoreProviderToken: appStoreProviderToken,
+    website: website,
+    storage: storage,
+  );
+
   AppConfig? appById(String id) {
     for (final app in apps) {
       if (app.id == id) return app;
@@ -89,6 +98,20 @@ class AppConfig {
   /// Keywords whose ranking is recorded every day by `kestrel keywords
   /// track`, normalized.
   final List<String> track;
+
+  AppConfig copyWith({List<String>? track}) => AppConfig(
+    id: id,
+    name: name,
+    model: model,
+    monetization: monetization,
+    appStoreId: appStoreId,
+    appStoreSku: appStoreSku,
+    playPackage: playPackage,
+    admobAppIds: admobAppIds,
+    ga4Property: ga4Property,
+    seeds: seeds,
+    track: track ?? this.track,
+  );
 
   bool get onAppStore => appStoreId != null;
   bool get onGooglePlay => playPackage != null;

@@ -3,30 +3,48 @@ import 'dart:io';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'src/app_model.dart';
 import 'src/home_shell.dart';
 
-/// Opens the database the CLI writes to. Pass `--database <path>` when
-/// kestrel.yaml sets `storage.database`.
+/// Opens `~/.kestrel/kestrel.yaml` and the database it names, the same the
+/// CLI uses. `--config <path>` and `--database <path>` override them.
 void main(List<String> args) {
-  final index = args.indexOf('--database');
-  final path = index >= 0 && index + 1 < args.length
-      ? expandHome(args[index + 1], environment: Platform.environment)
-      : KestrelDatabase.pathFor(const StorageConfig(), environment: Platform.environment);
-  runApp(KestrelApp(databasePath: path));
+  String? option(String name) {
+    final index = args.indexOf(name);
+    return index >= 0 && index + 1 < args.length ? expandHome(args[index + 1]) : null;
+  }
+
+  runApp(KestrelApp(databasePath: option('--database'), configPath: option('--config')));
 }
 
-/// The Kestrel desktop app. It reads the same database as the CLI, through
-/// kestrel_core.
+/// The Kestrel desktop app. It shares the config and database with the CLI,
+/// through kestrel_core.
 class KestrelApp extends StatelessWidget {
-  const KestrelApp({super.key, required this.databasePath, this.database, this.initialPage = 0, this.now});
+  const KestrelApp({
+    super.key,
+    this.databasePath,
+    this.configPath,
+    this.database,
+    this.jobs,
+    this.initialPage,
+    this.now,
+  });
 
-  final String databasePath;
+  /// Overrides `storage.database` in the config.
+  final String? databasePath;
+
+  /// Overrides `kestrel.yaml` in the Kestrel home directory.
+  final String? configPath;
 
   /// An already open database, for tests.
   final KestrelDatabase? database;
 
-  /// 0 for keywords, 1 for performance.
-  final int initialPage;
+  /// For tests. Needs [database].
+  final KeywordJobs? jobs;
+
+  /// 0 for keywords, 1 for performance, 2 for the website, 3 for settings.
+  /// When null, settings until there is an app.
+  final int? initialPage;
 
   /// Today, for tests.
   final DateTime? now;
@@ -41,69 +59,111 @@ class KestrelApp extends StatelessWidget {
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
       ),
-      home: database != null
-          ? HomeShell(db: database!, databasePath: databasePath, initialPage: initialPage, now: now)
-          : _DatabaseGate(path: databasePath),
+      home: _Startup(app: this),
     );
   }
 }
 
-/// Shows setup help until the database exists, then the app's pages.
-class _DatabaseGate extends StatefulWidget {
-  const _DatabaseGate({required this.path});
+/// Loads the config and opens the database, then shows the app's pages.
+class _Startup extends StatefulWidget {
+  const _Startup({required this.app});
 
-  final String path;
+  final KestrelApp app;
 
   @override
-  State<_DatabaseGate> createState() => _DatabaseGateState();
+  State<_Startup> createState() => _StartupState();
 }
 
-class _DatabaseGateState extends State<_DatabaseGate> {
-  KestrelDatabase? _db;
+class _StartupState extends State<_Startup> {
+  AppModel? _model;
+  KestrelHttpClient? _client;
+  late String _databasePath;
+  Object? _error;
+
+  late final _home = kestrelHome();
+  late final _configPath = widget.app.configPath ?? '$_home${Platform.pathSeparator}kestrel.yaml';
 
   @override
   void initState() {
     super.initState();
-    _open();
+    if (widget.app.database case final db?) {
+      _databasePath = widget.app.databasePath ?? 'memory';
+      _model = _createModel(db, null);
+    } else {
+      _open();
+    }
   }
 
-  void _open() {
-    if (File(widget.path).existsSync()) setState(() => _db = KestrelDatabase.open(widget.path));
+  Future<void> _open() async {
+    try {
+      final config = await File(_configPath).exists() ? await const ConfigParser().parseFile(_configPath) : null;
+      _databasePath = widget.app.databasePath ?? KestrelDatabase.pathFor(config?.storage ?? const StorageConfig());
+      final db = KestrelDatabase.open(_databasePath);
+      if (config != null) await db.syncApps(config.apps);
+      if (!mounted) return await db.close();
+      setState(() {
+        _model = _createModel(db, config);
+        _error = null;
+      });
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
   }
+
+  AppModel _createModel(KestrelDatabase db, KestrelConfig? config) => AppModel(
+    db: db,
+    configPath: _configPath,
+    config: config,
+    jobs:
+        widget.app.jobs ??
+        KeywordJobs(
+          db: db,
+          client: _client = KestrelHttpClient(
+            inner: systemHttpClient(),
+            cache: FileHttpCache([_home, 'cache', 'http'].join(Platform.pathSeparator)),
+          ),
+          credentials: FileCredentialStore.defaultLocation(),
+          home: _home,
+        ),
+  );
 
   @override
   void dispose() {
-    _db?.close();
+    _model?.dispose();
+    _client?.close();
+    if (widget.app.database == null) _model?.db.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final db = _db;
-    if (db != null) return HomeShell(db: db, databasePath: widget.path);
-    final theme = Theme.of(context);
+    final model = _model;
+    if (model != null) {
+      return HomeShell(
+        model: model,
+        databasePath: _databasePath,
+        initialPage: widget.app.initialPage ?? (model.config.apps.isEmpty && widget.app.database == null ? 3 : 0),
+        now: widget.app.now,
+      );
+    }
+    final error = _error;
     return Scaffold(
       body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Kestrel', style: theme.textTheme.displaySmall),
-              const SizedBox(height: 8),
-              Text('Version $kestrelVersion', style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 24),
-              Text(
-                'No Kestrel database at ${widget.path} yet. In a terminal, run "kestrel init", '
-                '"kestrel doctor", then "kestrel keywords research --app <id>" or "kestrel sync", then check again.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge,
+        child: error == null
+            ? const CircularProgressIndicator()
+            : ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Kestrel could not start', style: Theme.of(context).textTheme.headlineSmall),
+                    const SizedBox(height: 16),
+                    SelectableText('$error'),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: _open, child: const Text('Try again')),
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: _open, child: const Text('Check again')),
-            ],
-          ),
-        ),
       ),
     );
   }

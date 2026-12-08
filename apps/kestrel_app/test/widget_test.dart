@@ -40,13 +40,6 @@ List<String> _keywordColumn(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('without a database, shows how to set up', (tester) async {
-    await tester.pumpWidget(const KestrelApp(databasePath: '/nonexistent/kestrel.db'));
-    expect(find.text('Kestrel'), findsOneWidget);
-    expect(find.text('Version $kestrelVersion'), findsOneWidget);
-    expect(find.textContaining('No Kestrel database'), findsOneWidget);
-  });
-
   testWidgets('keyword table sorts, filters and shows ranking history', (tester) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;

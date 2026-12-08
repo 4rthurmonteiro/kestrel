@@ -30,6 +30,7 @@ class DoctorCommand extends KestrelCommand {
         credentials: credentials,
         httpClient: client,
         environment: context.environment,
+        clock: context.clock,
       ).run();
 
       final out = context.out;
