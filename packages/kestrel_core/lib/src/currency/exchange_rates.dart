@@ -89,13 +89,14 @@ class CurrencyConverter {
     // request fills every gap.
     String? fetchFrom;
     for (final c in needed) {
-      final latest =
+      final days =
           await (db.selectOnly(db.exchangeRates)
-                ..addColumns([db.exchangeRates.day.max()])
-                ..where(db.exchangeRates.currency.equals(c) & db.exchangeRates.day.isBiggerOrEqualValue(start)))
-              .map((r) => r.read(db.exchangeRates.day.max()))
-              .getSingleOrNull();
-      final candidate = latest == null ? start : dayKey(DateTime.parse(latest).add(const Duration(days: 1)));
+                ..addColumns([db.exchangeRates.day])
+                ..where(db.exchangeRates.currency.equals(c) & db.exchangeRates.day.isBiggerOrEqualValue(start))
+                ..orderBy([OrderingTerm.asc(db.exchangeRates.day)]))
+              .map((r) => r.read(db.exchangeRates.day)!)
+              .get();
+      final candidate = _firstMissing(days, start, from);
       if (fetchFrom == null || candidate.compareTo(fetchFrom) < 0) fetchFrom = candidate;
     }
     if (fetchFrom == null || fetchFrom.compareTo(to) > 0) return 0;
@@ -114,6 +115,18 @@ class CurrencyConverter {
       }
     });
     return added;
+  }
+
+  /// The first day to fetch when rates for [days], in order, are stored and
+  /// [from] on are needed. Gaps up to [maxGap] are weekends and holidays.
+  String _firstMissing(List<String> days, String start, String from) {
+    if (days.isEmpty || days.first.compareTo(from) > 0) return start;
+    var last = days.first;
+    for (final day in days.skip(1)) {
+      if (DateTime.parse('${day}T00:00:00Z').difference(DateTime.parse('${last}T00:00:00Z')) > maxGap) break;
+      last = day;
+    }
+    return dayKey(DateTime.parse(last).add(const Duration(days: 1)));
   }
 
   /// Units of [currency] per euro on [day], or the last earlier rate within
