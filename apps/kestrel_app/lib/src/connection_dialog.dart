@@ -141,24 +141,28 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
     return AlertDialog(
       title: Text(_connection.label),
       content: SizedBox(
-        width: 480,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_connection.help, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 8),
-              for (final f in _connection.fields) _field(f),
-              if (_waiting)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('Waiting for you to allow access in the browser...'),
-                ),
-              if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-              if (widget.savedKeys.any((k) => k.startsWith('${_connection.service}.')))
-                TextButton(onPressed: _busy ? null : _disconnect, child: const Text('Disconnect')),
-            ],
+        width: 560,
+        child: SelectionArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, step) in _connection.steps.indexed) _step(i + 1, step),
+                Text('Official guides', style: theme.textTheme.titleSmall),
+                Wrap(children: [for (final MapEntry(:key, :value) in _connection.docs.entries) _link(key, value)]),
+                const SizedBox(height: 8),
+                for (final f in _connection.fields) _field(f),
+                if (_waiting)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Text('Waiting for you to allow access in the browser...'),
+                  ),
+                if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+                if (widget.savedKeys.any((k) => k.startsWith('${_connection.service}.')))
+                  TextButton(onPressed: _busy ? null : _disconnect, child: const Text('Disconnect')),
+              ],
+            ),
           ),
         ),
       ),
@@ -173,6 +177,39 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
         ),
       ],
     );
+  }
+
+  Widget _step(int number, SetupStep step) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 24, child: Text('$number.')),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(step.text), if (step.url case final url?) _link(step.link ?? url, url)],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _link(String label, String url) => Tooltip(
+    message: url,
+    child: TextButton.icon(
+      onPressed: () => _open(url),
+      icon: const Icon(Icons.open_in_new, size: 16),
+      label: Text(label),
+    ),
+  );
+
+  Future<void> _open(String url) async {
+    try {
+      await openInBrowser(Uri.parse(url));
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    }
   }
 
   Widget _field(ConnectionField field) {

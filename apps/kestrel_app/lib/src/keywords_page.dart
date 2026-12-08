@@ -1,4 +1,5 @@
 import 'package:kestrel_core/kestrel_core.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_model.dart';
@@ -129,6 +130,7 @@ class _KeywordsPageState extends State<KeywordsPage> {
         title: const Text('Keywords'),
         actions: [
           ListenableBuilder(listenable: widget.model, builder: (context, _) => _actions()),
+          IconButton(tooltip: 'Copy table', icon: const Icon(Icons.copy), onPressed: _rows.isEmpty ? null : _copyTable),
           IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
@@ -136,13 +138,41 @@ class _KeywordsPageState extends State<KeywordsPage> {
     );
   }
 
+  List<KeywordOverview> get _visible => filterAndSort(_rows, _filter, _sortColumn, ascending: _ascending);
+
+  /// Copies the rows shown, separated by tabs so spreadsheets paste them
+  /// into columns.
+  Future<void> _copyTable() async {
+    final rows = _visible;
+    final text = [
+      [for (final c in KeywordColumn.values) c.label],
+      for (final r in rows) _cells(r),
+    ].map((cells) => cells.join('\t')).join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    final count = rows.length == 1 ? '1 keyword' : '${rows.length} keywords';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied $count')));
+  }
+
+  /// The text of each column of [r].
+  static List<String> _cells(KeywordOverview r) => [
+    r.keyword,
+    r.country.toUpperCase(),
+    r.channel.label,
+    _metric(r.popularity, r.popularityType),
+    r.difficulty?.toString() ?? '',
+    r.opportunity?.toString() ?? '',
+    r.relevance?.name ?? '',
+    positionLabel(r),
+  ];
+
   Widget _body(BuildContext context) {
     if (_loading && _rows.isEmpty && _apps.isEmpty) return const Center(child: CircularProgressIndicator());
     if (_error != null) return _Message('Could not read the database: $_error');
     if (_rows.isEmpty && _apps.isEmpty) {
       return const _Message('No keywords yet. Add your app on the Settings page, then press Research.');
     }
-    final visible = filterAndSort(_rows, _filter, _sortColumn, ascending: _ascending);
+    final visible = _visible;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -321,16 +351,7 @@ class _KeywordsPageState extends State<KeywordsPage> {
                   key: ValueKey(r.keywordId),
                   selected: r.keywordId == _selected?.keywordId,
                   onSelectChanged: (_) => _select(r),
-                  cells: [
-                    DataCell(Text(r.keyword)),
-                    DataCell(Text(r.country.toUpperCase())),
-                    DataCell(Text(r.channel.label)),
-                    DataCell(Text(_metric(r.popularity, r.popularityType))),
-                    DataCell(Text(r.difficulty?.toString() ?? '')),
-                    DataCell(Text(r.opportunity?.toString() ?? '')),
-                    DataCell(Text(r.relevance?.name ?? '')),
-                    DataCell(Text(positionLabel(r))),
-                  ],
+                  cells: [for (final text in _cells(r)) DataCell(Text(text))],
                 ),
             ],
           ),

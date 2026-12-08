@@ -321,6 +321,13 @@ void main() {
       expect({...c.requiredKeys, ...c.fields.map(c.keyOf)}, containsAll(r.keys), reason: r.service);
     }
     expect(connections, hasLength(credentialRequirements.length));
+    for (final c in connections) {
+      expect(c.steps, isNotEmpty, reason: c.service);
+      expect(c.docs, isNotEmpty, reason: c.service);
+      for (final url in [...c.steps.map((s) => s.url).nonNulls, ...c.docs.values]) {
+        expect(Uri.parse(url).scheme, 'https', reason: url);
+      }
+    }
   });
 
   test('a change keeps edits made to the file since it was loaded', () async {

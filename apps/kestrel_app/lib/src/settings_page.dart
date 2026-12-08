@@ -192,7 +192,7 @@ class _SettingsPageState extends State<SettingsPage> {
             const Divider(height: 40),
             ConnectionsSection(model: _model),
             const SizedBox(height: 32),
-            SelectableText(
+            Text(
               ['Settings: ${_model.configPath}', if (widget.databasePath case final path?) 'Data: $path'].join('\n'),
               style: theme.textTheme.bodySmall,
             ),
