@@ -1,15 +1,18 @@
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_model.dart';
 import 'keyword_table_model.dart';
 import 'ranking_chart.dart';
+import 'research_dialog.dart';
 
 /// Keyword research and ranking history, read from the Kestrel database.
 class KeywordsPage extends StatefulWidget {
-  const KeywordsPage({super.key, required this.db, this.databasePath});
+  const KeywordsPage({super.key, required this.model});
 
-  final KestrelDatabase db;
-  final String? databasePath;
+  final AppModel model;
+
+  KestrelDatabase get db => model.db;
 
   @override
   State<KeywordsPage> createState() => _KeywordsPageState();
@@ -30,17 +33,59 @@ class _KeywordsPageState extends State<KeywordsPage> {
   List<RankingPoint> _history = const [];
   bool _showTable = false;
 
+  late int _revision;
+
   @override
   void initState() {
     super.initState();
+    _revision = widget.model.revision;
+    widget.model.addListener(_onModel);
     _load();
+  }
+
+  @override
+  void dispose() {
+    widget.model.removeListener(_onModel);
+    super.dispose();
+  }
+
+  void _onModel() {
+    if (widget.model.revision == _revision) return;
+    _revision = widget.model.revision;
+    _load();
+  }
+
+  /// The selected app in the config. Null when it was removed from there.
+  AppConfig? get _app => _appId == null ? null : widget.model.config.appById(_appId!);
+
+  void _research(AppConfig app) => showDialog<void>(
+    context: context,
+    builder: (_) => ResearchDialog(model: widget.model, app: app),
+  );
+
+  Future<void> _trackSelected(AppConfig app, String keyword) async {
+    try {
+      await widget.model.updateConfig(
+        (c) => c.copyWith(
+          apps: [
+            for (final a in c.apps)
+              a.id == app.id && !a.track.contains(keyword) ? a.copyWith(track: [...a.track, keyword]) : a,
+          ],
+        ),
+      );
+    } on Object catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(describeError(e))));
+    }
   }
 
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
       final apps = await widget.db.storedApps();
-      final appId = _appId ?? (apps.isEmpty ? null : apps.first.id);
+      // Apps removed from the config stay for their history, but come last.
+      final config = widget.model.config;
+      final first = apps.where((a) => config.appById(a.id) != null).firstOrNull ?? apps.firstOrNull;
+      final appId = _appId ?? first?.id;
       final rows = await widget.db.keywordOverview(appId: appId);
       final selected = _selected == null ? null : rows.where((r) => r.keywordId == _selected!.keywordId).firstOrNull;
       final history = selected == null || appId == null
@@ -83,11 +128,7 @@ class _KeywordsPageState extends State<KeywordsPage> {
       appBar: AppBar(
         title: const Text('Keywords'),
         actions: [
-          if (widget.databasePath != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Center(child: Text(widget.databasePath!, style: Theme.of(context).textTheme.bodySmall)),
-            ),
+          ListenableBuilder(listenable: widget.model, builder: (context, _) => _actions()),
           IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
@@ -99,10 +140,7 @@ class _KeywordsPageState extends State<KeywordsPage> {
     if (_loading && _rows.isEmpty && _apps.isEmpty) return const Center(child: CircularProgressIndicator());
     if (_error != null) return _Message('Could not read the database: $_error');
     if (_rows.isEmpty && _apps.isEmpty) {
-      return const _Message(
-        'No keywords yet. Run "kestrel keywords research --app <id>" or "kestrel keywords track" in a terminal, '
-        'then reload.',
-      );
+      return const _Message('No keywords yet. Add your app on the Settings page, then press Research.');
     }
     final visible = filterAndSort(_rows, _filter, _sortColumn, ascending: _ascending);
     return Column(
@@ -130,12 +168,54 @@ class _KeywordsPageState extends State<KeywordsPage> {
                 children: [
                   Expanded(child: table),
                   const Divider(height: 1),
-                  SizedBox(height: 380, child: details),
+                  // Leaves the room to the table until there is something to show.
+                  SizedBox(height: _selected == null ? 72 : 380, child: details),
                 ],
               );
             },
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _actions() {
+    final app = _app;
+    final idle = widget.model.job == null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Tooltip(
+          message: app != null && app.track.isEmpty ? 'This app has no tracked keywords yet' : '',
+          child: TextButton.icon(
+            onPressed: app != null && app.track.isNotEmpty && idle ? () => widget.model.track(app) : null,
+            icon: const Icon(Icons.leaderboard_outlined),
+            label: const Text('Update rankings'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        FilledButton.icon(
+          onPressed: app != null && idle ? () => _research(app) : null,
+          icon: const Icon(Icons.travel_explore),
+          label: const Text('Research'),
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  /// Why [row] has no ranking history, and a way to start one.
+  Widget _noHistory(KeywordOverview row) {
+    final app = _app;
+    if (app == null || !row.channel.isStore) return const _Message('Rankings are tracked on your apps\' stores only.');
+    if (app.track.contains(row.keyword)) {
+      return const _Message('No rankings for this keyword yet. Press "Update rankings", once a day for a history.');
+    }
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const _Message('This keyword is not tracked.'),
+        FilledButton.tonal(onPressed: () => _trackSelected(app, row.keyword), child: const Text('Track this keyword')),
       ],
     );
   }
@@ -206,6 +286,7 @@ class _KeywordsPageState extends State<KeywordsPage> {
   );
 
   Widget _table(BuildContext context, List<KeywordOverview> rows) {
+    if (_rows.isEmpty) return const _Message('No keywords yet. Press Research to find some.');
     if (rows.isEmpty) return const _Message('No keywords match these filters.');
     final columns = KeywordColumn.values;
     return Scrollbar(
@@ -300,10 +381,7 @@ class _KeywordsPageState extends State<KeywordsPage> {
           const SizedBox(height: 16),
           Expanded(
             child: _history.isEmpty
-                ? const _Message(
-                    'No rankings for this keyword yet. Add it under "track" in kestrel.yaml '
-                    'and run "kestrel keywords track" daily.',
-                  )
+                ? _noHistory(row)
                 : _showTable
                 ? _historyTable()
                 : RankingChart(key: ValueKey(row.keywordId), points: _history),

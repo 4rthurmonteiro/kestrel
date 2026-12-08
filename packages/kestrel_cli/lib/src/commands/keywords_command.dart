@@ -106,48 +106,23 @@ class ResearchCommand extends KestrelCommand {
     );
     final db = openDatabase(config);
     try {
-      if (config != null) await db.syncApps(config.apps);
-      // The website's Search Console data, for Google keywords.
-      final property = config?.website?.searchConsoleProperty;
-      final websiteSearch = <String, SearchConsoleReport>{};
-      if (property != null && channels.contains(Channel.google)) {
-        for (final country in countries) {
-          final report = await SearchConsoleReport.recent(db, property, country: country);
-          if (report != null) websiteSearch[country] = report;
-        }
-      }
-      final appStore = AppStoreSource(client);
-      final play = GooglePlaySource(client);
-      var official = const <Channel, PopularitySource>{};
-      if (args['official'] as bool && (channels.contains(Channel.appStore) || channels.contains(Channel.google))) {
-        final built = await OfficialPopularitySources.build(credentials, client, environment: context.environment);
-        official = built.sources;
-        if (!quiet) {
-          for (final note in built.notes) {
-            context.err.writeln('Official popularity, $note. Using Kestrel\'s estimate.');
-          }
-        }
-      }
       final report =
-          await KeywordResearch(
+          await KeywordJobs(
             db: db,
-            autocomplete: {
-              Channel.appStore: appStore,
-              Channel.googlePlay: play,
-              Channel.google: GoogleAutocompleteSource(client),
-            },
-            search: {Channel.appStore: appStore, Channel.googlePlay: play},
-            official: official,
+            client: client,
+            credentials: credentials,
+            home: kestrelHome(environment: context.environment),
+            environment: context.environment,
+          ).research(
+            seeds: seeds,
+            countries: countries,
+            channels: channels,
+            config: config,
+            app: app,
+            expander: KeywordExpander(alphabet: args['alphabet'] as bool, maxKeywords: limit),
+            useOfficial: args['official'] as bool,
             onProgress: quiet ? null : (m) => context.err.writeln(m),
-          ).run(
-            ResearchRequest(
-              seeds: seeds,
-              countries: countries,
-              channels: channels,
-              app: app,
-              expander: KeywordExpander(alphabet: args['alphabet'] as bool, maxKeywords: limit),
-              websiteSearch: websiteSearch,
-            ),
+            onNote: quiet ? null : (n) => context.err.writeln('Official popularity, $n. Using Kestrel\'s estimate.'),
           );
 
       final rendered = renderKeywordReport(report, format);

@@ -101,13 +101,16 @@ class TrackReport {
 /// is shared by every app tracking the same keyword. A failure skips that
 /// keyword and is reported. See docs/METRICS.md, section Ranking.
 class RankTracker {
-  RankTracker({required this.db, required this.sources, DateTime Function()? clock, this.onProgress})
+  RankTracker({required this.db, required this.sources, DateTime Function()? clock, this.onProgress, this.isCancelled})
     : _clock = clock ?? DateTime.now;
 
   final KestrelDatabase db;
   final Map<Channel, RankingSource> sources;
   final DateTime Function() _clock;
   final void Function(String message)? onProgress;
+
+  /// Asked before each keyword. When true, the run stops with what it has.
+  final bool Function()? isCancelled;
 
   Future<TrackReport> run(List<AppConfig> apps, List<String> countries) async {
     final now = _clock();
@@ -124,6 +127,7 @@ class RankTracker {
           for (final channel in [if (app.onAppStore) Channel.appStore, if (app.onGooglePlay) Channel.googlePlay]) {
             final source = sources[channel];
             if (source == null) continue;
+            if (isCancelled?.call() ?? false) break;
             final storeId = channel == Channel.appStore ? app.appStoreId! : app.playPackage!;
             onProgress?.call('${app.id}: "$keyword" ${channel.label} ${country.toUpperCase()}');
             try {

@@ -183,6 +183,7 @@ class KeywordResearch {
     this.official = const {},
     DateTime Function()? clock,
     this.onProgress,
+    this.isCancelled,
   }) : _clock = clock ?? DateTime.now;
 
   final KestrelDatabase db;
@@ -197,6 +198,9 @@ class KeywordResearch {
 
   /// Called with a short message as work progresses.
   final void Function(String message)? onProgress;
+
+  /// Asked before each keyword. When true, the run stops with what it has.
+  final bool Function()? isCancelled;
 
   static const _autocompleteLabel = {
     Channel.appStore: 'App Store autocomplete depth',
@@ -222,6 +226,7 @@ class KeywordResearch {
       for (final channel in request.channels) {
         final source = autocomplete[channel];
         if (source == null) continue;
+        if (isCancelled?.call() ?? false) break;
 
         final website = channel == Channel.google ? request.websiteSearch[country] : null;
         final websiteQueries = website?.byQuery ?? const <String, QueryPerformance>{};
@@ -261,6 +266,7 @@ class KeywordResearch {
         }
 
         for (final (i, keyword) in keywords.indexed) {
+          if (isCancelled?.call() ?? false) break;
           final relevance = relevances[keyword];
           if (relevance == Relevance.irrelevant) {
             hidden++;

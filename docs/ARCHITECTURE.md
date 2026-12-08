@@ -98,7 +98,7 @@ kestrel doctor                   check config, credentials and connectivity
 
 ### kestrel_app
 
-Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app with date range and country filters, and the website's Search Console queries with content opportunities and content suggestions. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. It reads the same database as the CLI, at `~/.kestrel/kestrel.db` (or under `KESTREL_HOME`). When `kestrel.yaml` sets `storage.database`, start it with `--database <path>`. On macOS the app sandbox is off, since the app must read `~/.kestrel`.
+Flutter desktop app for exploring the same data visually: keyword tables, ranking history charts, performance dashboards per app with date range and country filters, and the website's Search Console queries with content opportunities and content suggestions. Paid and free apps get different figures and charts, and estimated values carry a visible "Estimated" tag. The Settings page edits apps, countries and the report currency, and the Keywords page runs research and rank tracking. It uses `~/.kestrel/kestrel.yaml` (or under `KESTREL_HOME`) and the same database as the CLI; `--config <path>` and `--database <path>` override them. The CLI looks for `kestrel.yaml` in the current folder, so give it `--config ~/.kestrel/kestrel.yaml` to share the app's. Saving rewrites the file without its comments, after copying a hand-written one to `kestrel.yaml.bak`. On macOS the app sandbox is off, since the app must use `~/.kestrel`.
 
 ## Storage
 

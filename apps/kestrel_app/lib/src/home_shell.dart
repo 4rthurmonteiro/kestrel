@@ -1,18 +1,20 @@
-import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_model.dart';
+import 'job_bar.dart';
 import 'keywords_page.dart';
 import 'performance_page.dart';
+import 'settings_page.dart';
 import 'website_page.dart';
 
 /// The app's pages, switched from a navigation rail.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.db, this.databasePath, this.initialPage = 0, this.now});
+  const HomeShell({super.key, required this.model, this.databasePath, this.initialPage = 0, this.now});
 
-  final KestrelDatabase db;
+  final AppModel model;
   final String? databasePath;
 
-  /// 0 for keywords, 1 for performance, 2 for the website.
+  /// 0 for keywords, 1 for performance, 2 for the website, 3 for settings.
   final int initialPage;
 
   /// Today, for tests.
@@ -46,16 +48,29 @@ class _HomeShellState extends State<HomeShell> {
                 selectedIcon: Icon(Icons.language),
                 label: Text('Website'),
               ),
+              NavigationRailDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings),
+                label: Text('Settings'),
+              ),
             ],
           ),
           const VerticalDivider(width: 1),
           Expanded(
-            child: IndexedStack(
-              index: _page,
+            child: Column(
               children: [
-                KeywordsPage(db: widget.db, databasePath: widget.databasePath),
-                PerformancePage(db: widget.db, now: widget.now),
-                WebsitePage(db: widget.db),
+                Expanded(
+                  child: IndexedStack(
+                    index: _page,
+                    children: [
+                      KeywordsPage(model: widget.model),
+                      PerformancePage(db: widget.model.db, now: widget.now),
+                      WebsitePage(db: widget.model.db),
+                      SettingsPage(model: widget.model, databasePath: widget.databasePath),
+                    ],
+                  ),
+                ),
+                JobBar(model: widget.model),
               ],
             ),
           ),

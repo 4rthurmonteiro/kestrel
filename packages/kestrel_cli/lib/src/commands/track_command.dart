@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:args/command_runner.dart';
 import 'package:kestrel_core/kestrel_core.dart';
@@ -17,9 +16,6 @@ class TrackCommand extends KestrelCommand {
       ..addFlag('json', negatable: false, help: 'Print the results as JSON.')
       ..addFlag('quiet', abbr: 'q', negatable: false, help: 'Do not show progress.');
   }
-
-  /// A lock older than this is left over from a run that crashed.
-  static const staleLockAfter = Duration(hours: 2);
 
   @override
   String get name => 'track';
@@ -45,13 +41,6 @@ class TrackCommand extends KestrelCommand {
     }
 
     final home = kestrelHome(environment: context.environment);
-    final lock = await _Lock.acquire(File(p.join(home, 'track.lock')), staleLockAfter);
-    if (lock == null) {
-      throw CommandFailure(
-        'Another "kestrel keywords track" is running. If it is not, delete ${p.join(home, 'track.lock')}.',
-      );
-    }
-
     final quiet = args['quiet'] as bool;
     final client = KestrelHttpClient(
       inner: context.httpClient(),
@@ -60,15 +49,13 @@ class TrackCommand extends KestrelCommand {
     );
     final db = openDatabase(config);
     try {
-      await db.syncApps(config.apps);
-      final report = await RankTracker(
+      final report = await KeywordJobs(
         db: db,
-        sources: {
-          Channel.appStore: AppStoreSource(client, cacheFor: const Duration(hours: 6)),
-          Channel.googlePlay: GooglePlaySource(client, cacheFor: const Duration(hours: 6)),
-        },
-        onProgress: quiet ? null : (m) => context.err.writeln(m),
-      ).run(apps, config.countries);
+        client: client,
+        credentials: credentials,
+        home: home,
+        environment: context.environment,
+      ).track(config, apps, onProgress: quiet ? null : (m) => context.err.writeln(m));
 
       if (args['json'] as bool) {
         context.out.writeln(const JsonEncoder.withIndent('  ').convert(report.toJson()));
@@ -83,10 +70,11 @@ class TrackCommand extends KestrelCommand {
         '${report.errors.isEmpty ? '' : ', ${report.errors.length} search(es) failed'}',
       );
       return report.results.isEmpty && report.errors.isNotEmpty ? ExitCode.failure : ExitCode.ok;
+    } on TrackLockedException catch (e) {
+      throw CommandFailure('$e');
     } finally {
       await db.close();
       client.close();
-      await lock.release();
     }
   }
 
@@ -119,31 +107,5 @@ class TrackCommand extends KestrelCommand {
     if (change != null) return change == 0 ? '=' : (change > 0 ? '+$change' : '$change');
     if (r.position == null && r.previousPosition == null) return '=';
     return r.position == null ? 'dropped out' : 'entered';
-  }
-}
-
-class _Lock {
-  _Lock(this.file);
-
-  final File file;
-
-  static Future<_Lock?> acquire(File file, Duration staleAfter) async {
-    await file.parent.create(recursive: true);
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        await file.create(exclusive: true);
-        await file.writeAsString('$pid ${DateTime.now().toUtc().toIso8601String()}\n');
-        return _Lock(file);
-      } on FileSystemException {
-        final modified = await file.lastModified().catchError((Object _) => DateTime.now());
-        if (DateTime.now().difference(modified) < staleAfter) return null;
-        await file.delete().catchError((Object _) => file);
-      }
-    }
-    return null;
-  }
-
-  Future<void> release() async {
-    if (await file.exists()) await file.delete();
   }
 }
