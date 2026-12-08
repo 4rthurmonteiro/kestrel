@@ -83,57 +83,59 @@ class _AppDialogState extends State<AppDialog> {
     title: Text(widget.app == null ? 'Add app' : 'Edit ${widget.app!.name}'),
     content: SizedBox(
       width: 460,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _field('app-name', _name, 'Name'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final m in BusinessModel.values)
-                  ChoiceChip(
-                    label: Text(m == BusinessModel.paid ? 'Paid' : 'Free'),
-                    selected: _model == m,
-                    onSelected: (_) => setState(() => _model = m),
-                  ),
-                if (_model == BusinessModel.free)
-                  for (final m in Monetization.values)
-                    FilterChip(
-                      label: Text(m == Monetization.ads ? 'Ads' : 'Subscription'),
-                      selected: _monetization.contains(m),
-                      onSelected: (on) => setState(() => on ? _monetization.add(m) : _monetization.remove(m)),
+      child: SelectionArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _field('app-name', _name, 'Name'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final m in BusinessModel.values)
+                    ChoiceChip(
+                      label: Text(m == BusinessModel.paid ? 'Paid' : 'Free'),
+                      selected: _model == m,
+                      onSelected: (_) => setState(() => _model = m),
                     ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _field('app-store', _appStore, 'App Store link or id', helper: 'Fill in at least one store'),
-            _field('app-play', _play, 'Google Play link or package name'),
-            _field('app-seeds', _seeds, 'Starting keywords for research', lines: 3, helper: 'One per line'),
-            _field('app-track', _track, 'Keywords to track rankings for', lines: 3, helper: 'One per line'),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              shape: const Border(),
-              title: const Text('Performance data, optional'),
-              children: [
-                _field('app-sku', _sku, 'App Store SKU', helper: 'Links in-app sales to this app'),
-                _field('app-ga4', _ga4, 'Google Analytics property ID', helper: 'Digits only, for active users'),
-                if (_hasAds)
-                  _field(
-                    'app-admob',
-                    _admob,
-                    'AdMob app IDs',
-                    lines: 2,
-                    helper: 'One per line, like ca-app-pub-...~...',
-                  )
-                else
-                  const Text('Choose Free and Ads above to add AdMob app IDs.'),
-              ],
-            ),
-            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
+                  if (_model == BusinessModel.free)
+                    for (final m in Monetization.values)
+                      FilterChip(
+                        label: Text(m == Monetization.ads ? 'Ads' : 'Subscription'),
+                        selected: _monetization.contains(m),
+                        onSelected: (on) => setState(() => on ? _monetization.add(m) : _monetization.remove(m)),
+                      ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _field('app-store', _appStore, 'App Store link or id', helper: 'Fill in at least one store'),
+              _field('app-play', _play, 'Google Play link or package name'),
+              _field('app-seeds', _seeds, 'Starting keywords for research', lines: 3, helper: 'One per line'),
+              _field('app-track', _track, 'Keywords to track rankings for', lines: 3, helper: 'One per line'),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                shape: const Border(),
+                title: const Text('Performance data, optional'),
+                children: [
+                  _field('app-sku', _sku, 'App Store SKU', helper: 'Links in-app sales to this app'),
+                  _field('app-ga4', _ga4, 'Google Analytics property ID', helper: 'Digits only, for active users'),
+                  if (_hasAds)
+                    _field(
+                      'app-admob',
+                      _admob,
+                      'AdMob app IDs',
+                      lines: 2,
+                      helper: 'One per line, like ca-app-pub-...~...',
+                    )
+                  else
+                    const Text('Choose Free and Ads above to add AdMob app IDs.'),
+                ],
+              ),
+              if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          ),
         ),
       ),
     ),

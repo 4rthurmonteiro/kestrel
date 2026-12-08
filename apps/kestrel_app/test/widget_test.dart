@@ -4,6 +4,7 @@ import 'package:kestrel_app/src/keyword_table_model.dart';
 import 'package:kestrel_app/src/ranking_chart.dart';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _app = AppConfig(id: 'cards', name: 'Cards', model: BusinessModel.paid, appStoreId: '1', playPackage: 'a.b');
@@ -80,6 +81,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ranking for "card game"'), findsOneWidget);
     expect(find.byType(RankingChart), findsOneWidget);
+
+    // Text can be selected with the mouse and copied.
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    // The title can wrap, so this drags from its first line to its last.
+    final title = tester.getRect(find.text('Ranking for "card game"'));
+    final drag = await tester.startGesture(title.topLeft + const Offset(1, 5), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    await drag.moveTo(title.center);
+    await tester.pump();
+    await drag.moveTo(title.bottomRight - const Offset(1, 5));
+    await drag.up();
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('Ranking for "card game"'));
+    Actions.invoke(context, CopySelectionTextIntent.copy);
+    await tester.pumpAndSettle();
+    expect(copied.single, 'Ranking for "card game"');
+
+    await tester.tap(find.byTooltip('Copy table'));
+    await tester.pumpAndSettle();
+    expect(copied.last.split('\n'), hasLength(2), reason: 'only the filtered rows, and the header');
+    expect(copied.last.split('\n').last, 'card game\tUS\tApp Store\t~80\t60\t32\tcore\t7');
 
     await tester.tap(find.byTooltip('Table'));
     await tester.pumpAndSettle();

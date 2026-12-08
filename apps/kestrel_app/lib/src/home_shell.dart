@@ -62,15 +62,19 @@ class _HomeShellState extends State<HomeShell> {
                 Expanded(
                   child: IndexedStack(
                     index: _page,
+                    // One area per page, so a selection never reaches a hidden one.
                     children: [
-                      KeywordsPage(model: widget.model),
-                      PerformancePage(model: widget.model, now: widget.now),
-                      WebsitePage(model: widget.model),
-                      SettingsPage(model: widget.model, databasePath: widget.databasePath),
+                      for (final page in [
+                        KeywordsPage(model: widget.model),
+                        PerformancePage(model: widget.model, now: widget.now),
+                        WebsitePage(model: widget.model),
+                        SettingsPage(model: widget.model, databasePath: widget.databasePath),
+                      ])
+                        SelectionArea(child: page),
                     ],
                   ),
                 ),
-                JobBar(model: widget.model),
+                SelectionArea(child: JobBar(model: widget.model)),
               ],
             ),
           ),
