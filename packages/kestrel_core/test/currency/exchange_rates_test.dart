@@ -65,6 +65,27 @@ void main() {
       expect(requests, hasLength(1));
     });
 
+    Future<void> store(String day) => db.batch((b) {
+      for (final c in ['BRL', 'USD']) {
+        b.insert(db.exchangeRates, ExchangeRatesCompanion.insert(day: day, currency: c, perEuro: 2));
+      }
+    });
+
+    test('fetches days before the stored ones, as when a longer period is synced', () async {
+      await store('2026-11-30');
+      await converter.ensureRates({'BRL', 'USD'}, '2026-11-27', '2026-11-30');
+      expect(requests.single.queryParameters['startPeriod'], '2026-11-20');
+      expect(await converter.perEuro('BRL', '2026-11-27'), 6.0);
+    });
+
+    test('fills a gap between stored days', () async {
+      await store('2026-11-02');
+      await store('2026-11-30');
+      await converter.ensureRates({'BRL', 'USD'}, '2026-11-08', '2026-11-30');
+      expect(requests.single.queryParameters['startPeriod'], '2026-11-03');
+      expect(await converter.perEuro('BRL', '2026-11-27'), 6.0);
+    });
+
     test('stores converted amounts next to the originals', () async {
       await db
           .into(db.revenues)

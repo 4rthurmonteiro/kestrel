@@ -7,7 +7,8 @@ import 'ranking_chart.dart' show ChartColors;
 
 /// One metric per day as bars, one series per chart. Dashboards show
 /// several of these side by side, each with its own axis, rather than
-/// mixing units on one chart. Missing days are gaps, not zero.
+/// mixing units on one chart. Missing days are gaps, not zero. Days below zero,
+/// as with more refunds than sales, hang from the zero line.
 class DailyChart extends StatefulWidget {
   const DailyChart({super.key, required this.series, required this.from, required this.to, required this.format});
 
@@ -41,7 +42,10 @@ class _DailyChartState extends State<DailyChart> {
             onTapDown: (d) => setState(() => _hover = layout.dayAt(d.localPosition.dx)),
             child: Semantics(
               label: _summary(),
-              child: CustomPaint(size: size, painter: _BarPainter(layout, colors, style, _hover)),
+              child: CustomPaint(
+                size: size,
+                painter: _BarPainter(layout, colors, theme.colorScheme.error, style, _hover),
+              ),
             ),
           ),
         );
@@ -63,9 +67,13 @@ class _BarLayout {
     first = DateTime.parse(from);
     days = DateTime.parse(to).difference(first).inDays + 1;
     values = {for (final p in series.points) DateTime.parse(p.day).difference(first).inDays: p.value};
-    final top = values.isEmpty ? 1.0 : values.values.reduce(math.max);
-    step = _niceStep(top <= 0 ? 1 : top / 4);
-    maxValue = math.max(step, step * (top / step).ceil());
+    final top = values.values.fold(0.0, math.max);
+    final bottom = values.values.fold(0.0, math.min);
+    final nice = top == bottom ? 1.0 : _niceStep((top - bottom) / 4);
+    // Counts have no fractions to label.
+    step = series.money ? nice : math.max(1, nice);
+    minTick = (bottom / step).floor();
+    maxTick = math.max((top / step).ceil(), minTick + 1);
     final labelWidth = _labelWidth();
     plot = Rect.fromLTRB(labelWidth + 8, 8, size.width - 8, size.height - 22);
   }
@@ -77,7 +85,10 @@ class _BarLayout {
   late final int days;
   late final Map<int, double> values;
   late final double step;
-  late final double maxValue;
+
+  /// The axis goes from [minTick] to [maxTick] times [step], and has zero.
+  late final int minTick;
+  late final int maxTick;
   late final Rect plot;
 
   static double _niceStep(double raw) {
@@ -88,13 +99,14 @@ class _BarLayout {
     return 10 * magnitude;
   }
 
-  double _labelWidth() =>
-      [for (var v = 0.0; v <= maxValue + step / 2; v += step) format(v).length].reduce(math.max) * 6.5;
+  Iterable<double> get ticks => [for (var i = minTick; i <= maxTick; i++) i * step];
+
+  double _labelWidth() => ticks.map((v) => format(v).length).reduce(math.max) * 6.5;
 
   double get slot => plot.width / days;
 
   double xFor(int day) => plot.left + slot * (day + 0.5);
-  double yFor(double v) => plot.bottom - plot.height * (v / maxValue);
+  double yFor(double v) => plot.bottom - plot.height * ((v / step - minTick) / (maxTick - minTick));
 
   int? dayAt(double x) {
     if (x < plot.left || x > plot.right) return null;
@@ -108,10 +120,13 @@ class _BarLayout {
 }
 
 class _BarPainter extends CustomPainter {
-  _BarPainter(this.layout, this.colors, this.style, this.hover);
+  _BarPainter(this.layout, this.colors, this.negative, this.style, this.hover);
 
   final _BarLayout layout;
   final ChartColors colors;
+
+  /// The color of days below zero.
+  final Color negative;
   final TextStyle style;
   final int? hover;
 
@@ -144,9 +159,12 @@ class _BarPainter extends CustomPainter {
     final grid = Paint()
       ..color = colors.grid
       ..strokeWidth = 1;
-    for (var v = 0.0; v <= l.maxValue + l.step / 2; v += l.step) {
+    final zero = Paint()
+      ..color = colors.textSecondary
+      ..strokeWidth = 1;
+    for (final v in l.ticks) {
       final y = l.yFor(v);
-      canvas.drawLine(Offset(l.plot.left, y), Offset(l.plot.right, y), grid);
+      canvas.drawLine(Offset(l.plot.left, y), Offset(l.plot.right, y), v == 0 && l.minTick < 0 ? zero : grid);
       _text(canvas, l.format(v), Offset(l.plot.left - 6, y), align: TextAlign.right);
     }
     _text(canvas, l.dayLabel(0), Offset(l.plot.left, size.height - 8));
@@ -159,16 +177,19 @@ class _BarPainter extends CustomPainter {
       return;
     }
     final width = math.max(1.0, math.min(24.0, l.slot * 0.7));
-    final bar = Paint()..color = colors.series;
-    final dim = Paint()..color = colors.series.withValues(alpha: 0.45);
+    const corner = Radius.circular(2);
     for (final e in l.values.entries) {
       final x = l.xFor(e.key);
       final rect = RRect.fromRectAndCorners(
-        Rect.fromLTRB(x - width / 2, l.yFor(e.value), x + width / 2, l.plot.bottom),
-        topLeft: const Radius.circular(2),
-        topRight: const Radius.circular(2),
+        Rect.fromPoints(Offset(x - width / 2, l.yFor(e.value)), Offset(x + width / 2, l.yFor(0))),
+        topLeft: e.value > 0 ? corner : Radius.zero,
+        topRight: e.value > 0 ? corner : Radius.zero,
+        bottomLeft: e.value < 0 ? corner : Radius.zero,
+        bottomRight: e.value < 0 ? corner : Radius.zero,
       );
-      canvas.drawRRect(rect, hover == null || hover == e.key ? bar : dim);
+      final color = e.value < 0 ? negative : colors.series;
+      final lit = hover == null || hover == e.key;
+      canvas.drawRRect(rect, Paint()..color = lit ? color : color.withValues(alpha: 0.45));
     }
 
     final h = hover;
@@ -202,5 +223,8 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      old.layout.series != layout.series || old.hover != hover || old.colors.surface != colors.surface;
+      old.layout.series != layout.series ||
+      old.hover != hover ||
+      old.colors.surface != colors.surface ||
+      old.negative != negative;
 }

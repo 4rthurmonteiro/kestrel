@@ -129,6 +129,7 @@ Main tables:
 | `imported_files` | report files already imported, with their version |
 | `campaigns` | campaign name per app, UTM source and medium, the links made for it |
 | `campaign_results` | page views, downloads and revenue per campaign, store and day, original and converted |
+| `reviews` | customer reviews per app and store: stars, text, the developer's answer |
 | `search_queries` | Search Console impressions, clicks and position per property, query, page, country and day |
 
 ## Configuration
@@ -193,8 +194,8 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | Google autocomplete | web keyword discovery | public endpoint | built |
 | Apple Ads Platform API | official App Store search popularity (`search-term-popularity` insights, 1 to 100 across all genres, weekly) | your Apple Ads account, OAuth client credentials with an ES256 client secret | built, tested with responses written from Apple's documentation; not yet run against a real account |
 | Google Ads API Keyword Planner | Google average monthly searches (`generateKeywordHistoricalMetrics`) | your Google Ads account, OAuth refresh token, a Google Cloud project with Basic access or higher | built, tested with responses written from Google's documentation; not yet run against a real account |
-| App Store Connect API | impressions, page views, downloads by source, sales, subscriptions | API key (`.p8`), Analytics Reports API and sales reports | built, tested with fixtures written from Apple's documentation |
-| Google Play Console | installs, store listing visitors and conversion, sales, subscriptions | reports exported to a Google Cloud Storage bucket, service account | built, tested with fixtures written from Google's documentation |
+| App Store Connect API | impressions, page views, downloads by source, sales, subscriptions, customer reviews | API key (`.p8`), Analytics Reports API and sales reports | built, tested with fixtures written from Apple's documentation |
+| Google Play Console | installs, store listing visitors and conversion, sales, subscriptions, reviews | reports exported to a Google Cloud Storage bucket, service account | built, tested with fixtures written from Google's documentation |
 | AdMob API | ad revenue, impressions, eCPM | OAuth, installed-app flow on a loopback address | built, tested with fixtures written from Google's documentation |
 | Google Analytics Data API | active users, retention, acquisition source (Firebase Analytics is a GA4 property) | service account | built, tested with fixtures written from Google's documentation |
 | European Central Bank | exchange rates | public data API | built, tested with a recorded response |

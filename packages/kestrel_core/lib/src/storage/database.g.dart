@@ -7934,6 +7934,613 @@ class SearchQueriesCompanion extends UpdateCompanion<SearchQueryRow> {
   }
 }
 
+class $ReviewsTable extends Reviews with TableInfo<$ReviewsTable, ReviewRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReviewsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appIdMeta = const VerificationMeta('appId');
+  @override
+  late final GeneratedColumn<String> appId = GeneratedColumn<String>(
+    'app_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES apps (id) ON DELETE CASCADE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Channel, String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Channel>($ReviewsTable.$converterchannel);
+  static const VerificationMeta _reviewIdMeta = const VerificationMeta('reviewId');
+  @override
+  late final GeneratedColumn<String> reviewId = GeneratedColumn<String>(
+    'review_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+    'rating',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorMeta = const VerificationMeta('author');
+  @override
+  late final GeneratedColumn<String> author = GeneratedColumn<String>(
+    'author',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta('language');
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _replyMeta = const VerificationMeta('reply');
+  @override
+  late final GeneratedColumn<String> reply = GeneratedColumn<String>(
+    'reply',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    day,
+    appId,
+    channel,
+    reviewId,
+    rating,
+    title,
+    body,
+    author,
+    country,
+    language,
+    version,
+    reply,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reviews';
+  @override
+  VerificationContext validateIntegrity(Insertable<ReviewRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('app_id')) {
+      context.handle(_appIdMeta, appId.isAcceptableOrUnknown(data['app_id']!, _appIdMeta));
+    } else if (isInserting) {
+      context.missing(_appIdMeta);
+    }
+    if (data.containsKey('review_id')) {
+      context.handle(_reviewIdMeta, reviewId.isAcceptableOrUnknown(data['review_id']!, _reviewIdMeta));
+    } else if (isInserting) {
+      context.missing(_reviewIdMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(_ratingMeta, rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta));
+    } else if (isInserting) {
+      context.missing(_ratingMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('body')) {
+      context.handle(_bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    }
+    if (data.containsKey('author')) {
+      context.handle(_authorMeta, author.isAcceptableOrUnknown(data['author']!, _authorMeta));
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    }
+    if (data.containsKey('language')) {
+      context.handle(_languageMeta, language.isAcceptableOrUnknown(data['language']!, _languageMeta));
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('reply')) {
+      context.handle(_replyMeta, reply.isAcceptableOrUnknown(data['reply']!, _replyMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {appId, channel, reviewId};
+  @override
+  ReviewRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReviewRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      appId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}app_id'])!,
+      channel: $ReviewsTable.$converterchannel.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}channel'])!,
+      ),
+      reviewId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}review_id'])!,
+      rating: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rating'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title']),
+      body: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}body']),
+      author: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}author']),
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country']),
+      language: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}language']),
+      version: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}version']),
+      reply: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}reply']),
+    );
+  }
+
+  @override
+  $ReviewsTable createAlias(String alias) {
+    return $ReviewsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Channel, String, String> $converterchannel = const EnumNameConverter<Channel>(
+    Channel.values,
+  );
+}
+
+class ReviewRow extends DataClass implements Insertable<ReviewRow> {
+  final String day;
+  final String appId;
+  final Channel channel;
+
+  /// The store's id of the review.
+  final String reviewId;
+
+  /// 1 to 5 stars.
+  final int rating;
+  final String? title;
+
+  /// Null on Google Play when the customer only gave stars.
+  final String? body;
+
+  /// App Store only.
+  final String? author;
+
+  /// Two letters, lowercase. App Store only.
+  final String? country;
+
+  /// Two letters. Google Play only.
+  final String? language;
+
+  /// The app version reviewed. Google Play only.
+  final String? version;
+
+  /// The developer's answer.
+  final String? reply;
+  const ReviewRow({
+    required this.day,
+    required this.appId,
+    required this.channel,
+    required this.reviewId,
+    required this.rating,
+    this.title,
+    this.body,
+    this.author,
+    this.country,
+    this.language,
+    this.version,
+    this.reply,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['app_id'] = Variable<String>(appId);
+    {
+      map['channel'] = Variable<String>($ReviewsTable.$converterchannel.toSql(channel));
+    }
+    map['review_id'] = Variable<String>(reviewId);
+    map['rating'] = Variable<int>(rating);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    if (!nullToAbsent || author != null) {
+      map['author'] = Variable<String>(author);
+    }
+    if (!nullToAbsent || country != null) {
+      map['country'] = Variable<String>(country);
+    }
+    if (!nullToAbsent || language != null) {
+      map['language'] = Variable<String>(language);
+    }
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<String>(version);
+    }
+    if (!nullToAbsent || reply != null) {
+      map['reply'] = Variable<String>(reply);
+    }
+    return map;
+  }
+
+  ReviewsCompanion toCompanion(bool nullToAbsent) {
+    return ReviewsCompanion(
+      day: Value(day),
+      appId: Value(appId),
+      channel: Value(channel),
+      reviewId: Value(reviewId),
+      rating: Value(rating),
+      title: title == null && nullToAbsent ? const Value.absent() : Value(title),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+      author: author == null && nullToAbsent ? const Value.absent() : Value(author),
+      country: country == null && nullToAbsent ? const Value.absent() : Value(country),
+      language: language == null && nullToAbsent ? const Value.absent() : Value(language),
+      version: version == null && nullToAbsent ? const Value.absent() : Value(version),
+      reply: reply == null && nullToAbsent ? const Value.absent() : Value(reply),
+    );
+  }
+
+  factory ReviewRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReviewRow(
+      day: serializer.fromJson<String>(json['day']),
+      appId: serializer.fromJson<String>(json['appId']),
+      channel: $ReviewsTable.$converterchannel.fromJson(serializer.fromJson<String>(json['channel'])),
+      reviewId: serializer.fromJson<String>(json['reviewId']),
+      rating: serializer.fromJson<int>(json['rating']),
+      title: serializer.fromJson<String?>(json['title']),
+      body: serializer.fromJson<String?>(json['body']),
+      author: serializer.fromJson<String?>(json['author']),
+      country: serializer.fromJson<String?>(json['country']),
+      language: serializer.fromJson<String?>(json['language']),
+      version: serializer.fromJson<String?>(json['version']),
+      reply: serializer.fromJson<String?>(json['reply']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'appId': serializer.toJson<String>(appId),
+      'channel': serializer.toJson<String>($ReviewsTable.$converterchannel.toJson(channel)),
+      'reviewId': serializer.toJson<String>(reviewId),
+      'rating': serializer.toJson<int>(rating),
+      'title': serializer.toJson<String?>(title),
+      'body': serializer.toJson<String?>(body),
+      'author': serializer.toJson<String?>(author),
+      'country': serializer.toJson<String?>(country),
+      'language': serializer.toJson<String?>(language),
+      'version': serializer.toJson<String?>(version),
+      'reply': serializer.toJson<String?>(reply),
+    };
+  }
+
+  ReviewRow copyWith({
+    String? day,
+    String? appId,
+    Channel? channel,
+    String? reviewId,
+    int? rating,
+    Value<String?> title = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+    Value<String?> author = const Value.absent(),
+    Value<String?> country = const Value.absent(),
+    Value<String?> language = const Value.absent(),
+    Value<String?> version = const Value.absent(),
+    Value<String?> reply = const Value.absent(),
+  }) => ReviewRow(
+    day: day ?? this.day,
+    appId: appId ?? this.appId,
+    channel: channel ?? this.channel,
+    reviewId: reviewId ?? this.reviewId,
+    rating: rating ?? this.rating,
+    title: title.present ? title.value : this.title,
+    body: body.present ? body.value : this.body,
+    author: author.present ? author.value : this.author,
+    country: country.present ? country.value : this.country,
+    language: language.present ? language.value : this.language,
+    version: version.present ? version.value : this.version,
+    reply: reply.present ? reply.value : this.reply,
+  );
+  ReviewRow copyWithCompanion(ReviewsCompanion data) {
+    return ReviewRow(
+      day: data.day.present ? data.day.value : this.day,
+      appId: data.appId.present ? data.appId.value : this.appId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      reviewId: data.reviewId.present ? data.reviewId.value : this.reviewId,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      author: data.author.present ? data.author.value : this.author,
+      country: data.country.present ? data.country.value : this.country,
+      language: data.language.present ? data.language.value : this.language,
+      version: data.version.present ? data.version.value : this.version,
+      reply: data.reply.present ? data.reply.value : this.reply,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewRow(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('reviewId: $reviewId, ')
+          ..write('rating: $rating, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('author: $author, ')
+          ..write('country: $country, ')
+          ..write('language: $language, ')
+          ..write('version: $version, ')
+          ..write('reply: $reply')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(day, appId, channel, reviewId, rating, title, body, author, country, language, version, reply);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReviewRow &&
+          other.day == this.day &&
+          other.appId == this.appId &&
+          other.channel == this.channel &&
+          other.reviewId == this.reviewId &&
+          other.rating == this.rating &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.author == this.author &&
+          other.country == this.country &&
+          other.language == this.language &&
+          other.version == this.version &&
+          other.reply == this.reply);
+}
+
+class ReviewsCompanion extends UpdateCompanion<ReviewRow> {
+  final Value<String> day;
+  final Value<String> appId;
+  final Value<Channel> channel;
+  final Value<String> reviewId;
+  final Value<int> rating;
+  final Value<String?> title;
+  final Value<String?> body;
+  final Value<String?> author;
+  final Value<String?> country;
+  final Value<String?> language;
+  final Value<String?> version;
+  final Value<String?> reply;
+  final Value<int> rowid;
+  const ReviewsCompanion({
+    this.day = const Value.absent(),
+    this.appId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.reviewId = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.author = const Value.absent(),
+    this.country = const Value.absent(),
+    this.language = const Value.absent(),
+    this.version = const Value.absent(),
+    this.reply = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReviewsCompanion.insert({
+    required String day,
+    required String appId,
+    required Channel channel,
+    required String reviewId,
+    required int rating,
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.author = const Value.absent(),
+    this.country = const Value.absent(),
+    this.language = const Value.absent(),
+    this.version = const Value.absent(),
+    this.reply = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       appId = Value(appId),
+       channel = Value(channel),
+       reviewId = Value(reviewId),
+       rating = Value(rating);
+  static Insertable<ReviewRow> custom({
+    Expression<String>? day,
+    Expression<String>? appId,
+    Expression<String>? channel,
+    Expression<String>? reviewId,
+    Expression<int>? rating,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? author,
+    Expression<String>? country,
+    Expression<String>? language,
+    Expression<String>? version,
+    Expression<String>? reply,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (appId != null) 'app_id': appId,
+      if (channel != null) 'channel': channel,
+      if (reviewId != null) 'review_id': reviewId,
+      if (rating != null) 'rating': rating,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (author != null) 'author': author,
+      if (country != null) 'country': country,
+      if (language != null) 'language': language,
+      if (version != null) 'version': version,
+      if (reply != null) 'reply': reply,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReviewsCompanion copyWith({
+    Value<String>? day,
+    Value<String>? appId,
+    Value<Channel>? channel,
+    Value<String>? reviewId,
+    Value<int>? rating,
+    Value<String?>? title,
+    Value<String?>? body,
+    Value<String?>? author,
+    Value<String?>? country,
+    Value<String?>? language,
+    Value<String?>? version,
+    Value<String?>? reply,
+    Value<int>? rowid,
+  }) {
+    return ReviewsCompanion(
+      day: day ?? this.day,
+      appId: appId ?? this.appId,
+      channel: channel ?? this.channel,
+      reviewId: reviewId ?? this.reviewId,
+      rating: rating ?? this.rating,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      author: author ?? this.author,
+      country: country ?? this.country,
+      language: language ?? this.language,
+      version: version ?? this.version,
+      reply: reply ?? this.reply,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (appId.present) {
+      map['app_id'] = Variable<String>(appId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>($ReviewsTable.$converterchannel.toSql(channel.value));
+    }
+    if (reviewId.present) {
+      map['review_id'] = Variable<String>(reviewId.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (author.present) {
+      map['author'] = Variable<String>(author.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (reply.present) {
+      map['reply'] = Variable<String>(reply.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewsCompanion(')
+          ..write('day: $day, ')
+          ..write('appId: $appId, ')
+          ..write('channel: $channel, ')
+          ..write('reviewId: $reviewId, ')
+          ..write('rating: $rating, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('author: $author, ')
+          ..write('country: $country, ')
+          ..write('language: $language, ')
+          ..write('version: $version, ')
+          ..write('reply: $reply, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -7957,6 +8564,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $CampaignsTable campaigns = $CampaignsTable(this);
   late final $CampaignResultsTable campaignResults = $CampaignResultsTable(this);
   late final $SearchQueriesTable searchQueries = $SearchQueriesTable(this);
+  late final $ReviewsTable reviews = $ReviewsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -7981,6 +8589,7 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     campaigns,
     campaignResults,
     searchQueries,
+    reviews,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8043,6 +8652,10 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('campaign_results', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('apps', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('reviews', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -8228,6 +8841,19 @@ final class $$AppsTableReferences extends BaseReferences<_$KestrelDatabase, $App
     ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_campaignResultsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ReviewsTable, List<ReviewRow>> _reviewsRefsTable(_$KestrelDatabase db) =>
+      MultiTypedResultKey.fromTable(db.reviews, aliasName: 'apps__id__reviews__app_id');
+
+  $$ReviewsTableProcessedTableManager get reviewsRefs {
+    final manager = $$ReviewsTableTableManager(
+      $_db,
+      $_db.reviews,
+    ).filter((f) => f.appId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_reviewsRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
@@ -8464,6 +9090,24 @@ class $$AppsTableFilterComposer extends Composer<_$KestrelDatabase, $AppsTable> 
           $$CampaignResultsTableFilterComposer(
             $db: $db,
             $table: $db.campaignResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> reviewsRefs(Expression<bool> Function($$ReviewsTableFilterComposer f) f) {
+    final $$ReviewsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviews,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ReviewsTableFilterComposer(
+            $db: $db,
+            $table: $db.reviews,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -8743,6 +9387,24 @@ class $$AppsTableAnnotationComposer extends Composer<_$KestrelDatabase, $AppsTab
     );
     return f(composer);
   }
+
+  Expression<T> reviewsRefs<T extends Object>(Expression<T> Function($$ReviewsTableAnnotationComposer a) f) {
+    final $$ReviewsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviews,
+      getReferencedColumn: (t) => t.appId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ReviewsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reviews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AppsTableTableManager
@@ -8771,6 +9433,7 @@ class $$AppsTableTableManager
             bool acquisitionsRefs,
             bool campaignsRefs,
             bool campaignResultsRefs,
+            bool reviewsRefs,
           })
         > {
   $$AppsTableTableManager(_$KestrelDatabase db, $AppsTable table)
@@ -8833,6 +9496,7 @@ class $$AppsTableTableManager
                 acquisitionsRefs = false,
                 campaignsRefs = false,
                 campaignResultsRefs = false,
+                reviewsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8849,6 +9513,7 @@ class $$AppsTableTableManager
                     if (acquisitionsRefs) db.acquisitions,
                     if (campaignsRefs) db.campaigns,
                     if (campaignResultsRefs) db.campaignResults,
+                    if (reviewsRefs) db.reviews,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -8981,6 +9646,15 @@ class $$AppsTableTableManager
                           referencedColumn: 'app_id',
                           typedResults: items,
                         ),
+                      if (reviewsRefs)
+                        await $_getPrefetchedDataByColumns<AppRow, $AppsTable, ReviewRow, $ReviewsTable>(
+                          currentTable: table,
+                          referencedTable: $$AppsTableReferences._reviewsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$AppsTableReferences(db, table, p0).reviewsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'app_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -9014,6 +9688,7 @@ typedef $$AppsTableProcessedTableManager =
         bool acquisitionsRefs,
         bool campaignsRefs,
         bool campaignResultsRefs,
+        bool reviewsRefs,
       })
     >;
 typedef $$KeywordsTableCreateCompanionBuilder = KeywordsCompanion Function({
@@ -14229,6 +14904,360 @@ typedef $$SearchQueriesTableProcessedTableManager =
       SearchQueryRow,
       PrefetchHooks Function()
     >;
+typedef $$ReviewsTableCreateCompanionBuilder = ReviewsCompanion Function({
+  required String day,
+  required String appId,
+  required Channel channel,
+  required String reviewId,
+  required int rating,
+  Value<String?> title,
+  Value<String?> body,
+  Value<String?> author,
+  Value<String?> country,
+  Value<String?> language,
+  Value<String?> version,
+  Value<String?> reply,
+  Value<int> rowid,
+});
+typedef $$ReviewsTableUpdateCompanionBuilder = ReviewsCompanion Function({
+  Value<String> day,
+  Value<String> appId,
+  Value<Channel> channel,
+  Value<String> reviewId,
+  Value<int> rating,
+  Value<String?> title,
+  Value<String?> body,
+  Value<String?> author,
+  Value<String?> country,
+  Value<String?> language,
+  Value<String?> version,
+  Value<String?> reply,
+  Value<int> rowid,
+});
+
+final class $$ReviewsTableReferences extends BaseReferences<_$KestrelDatabase, $ReviewsTable, ReviewRow> {
+  $$ReviewsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppsTable _appIdTable(_$KestrelDatabase db) => db.apps.createAlias('reviews__app_id__apps__id');
+
+  $$AppsTableProcessedTableManager get appId {
+    final $_column = $_itemColumn<String>('app_id')!;
+
+    final manager = $$AppsTableTableManager($_db, $_db.apps).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_appIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ReviewsTableFilterComposer extends Composer<_$KestrelDatabase, $ReviewsTable> {
+  $$ReviewsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Channel, Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get reviewId =>
+      $composableBuilder(column: $table.reviewId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reply =>
+      $composableBuilder(column: $table.reply, builder: (column) => ColumnFilters(column));
+
+  $$AppsTableFilterComposer get appId {
+    final $$AppsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableFilterComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewsTableOrderingComposer extends Composer<_$KestrelDatabase, $ReviewsTable> {
+  $$ReviewsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reviewId =>
+      $composableBuilder(column: $table.reviewId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reply =>
+      $composableBuilder(column: $table.reply, builder: (column) => ColumnOrderings(column));
+
+  $$AppsTableOrderingComposer get appId {
+    final $$AppsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableOrderingComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewsTableAnnotationComposer extends Composer<_$KestrelDatabase, $ReviewsTable> {
+  $$ReviewsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Channel, String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewId => $composableBuilder(column: $table.reviewId, builder: (column) => column);
+
+  GeneratedColumn<int> get rating => $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body => $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get author => $composableBuilder(column: $table.author, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get language => $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get version => $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get reply => $composableBuilder(column: $table.reply, builder: (column) => column);
+
+  $$AppsTableAnnotationComposer get appId {
+    final $$AppsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.appId,
+      referencedTable: $db.apps,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$AppsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.apps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $ReviewsTable,
+          ReviewRow,
+          $$ReviewsTableFilterComposer,
+          $$ReviewsTableOrderingComposer,
+          $$ReviewsTableAnnotationComposer,
+          $$ReviewsTableCreateCompanionBuilder,
+          $$ReviewsTableUpdateCompanionBuilder,
+          (ReviewRow, $$ReviewsTableReferences),
+          ReviewRow,
+          PrefetchHooks Function({bool appId})
+        > {
+  $$ReviewsTableTableManager(_$KestrelDatabase db, $ReviewsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ReviewsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ReviewsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ReviewsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> appId = const Value.absent(),
+                Value<Channel> channel = const Value.absent(),
+                Value<String> reviewId = const Value.absent(),
+                Value<int> rating = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<String?> author = const Value.absent(),
+                Value<String?> country = const Value.absent(),
+                Value<String?> language = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<String?> reply = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReviewsCompanion(
+                day: day,
+                appId: appId,
+                channel: channel,
+                reviewId: reviewId,
+                rating: rating,
+                title: title,
+                body: body,
+                author: author,
+                country: country,
+                language: language,
+                version: version,
+                reply: reply,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String appId,
+                required Channel channel,
+                required String reviewId,
+                required int rating,
+                Value<String?> title = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<String?> author = const Value.absent(),
+                Value<String?> country = const Value.absent(),
+                Value<String?> language = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<String?> reply = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReviewsCompanion.insert(
+                day: day,
+                appId: appId,
+                channel: channel,
+                reviewId: reviewId,
+                rating: rating,
+                title: title,
+                body: body,
+                author: author,
+                country: country,
+                language: language,
+                version: version,
+                reply: reply,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable<$ReviewsTable, ReviewRow>(table), $$ReviewsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: ({appId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (appId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.appId,
+                        referencedTable: $$ReviewsTableReferences._appIdTable(db),
+                        referencedColumn: $$ReviewsTableReferences._appIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReviewsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $ReviewsTable,
+      ReviewRow,
+      $$ReviewsTableFilterComposer,
+      $$ReviewsTableOrderingComposer,
+      $$ReviewsTableAnnotationComposer,
+      $$ReviewsTableCreateCompanionBuilder,
+      $$ReviewsTableUpdateCompanionBuilder,
+      (ReviewRow, $$ReviewsTableReferences),
+      ReviewRow,
+      PrefetchHooks Function({bool appId})
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -14258,4 +15287,5 @@ class $KestrelDatabaseManager {
   $$CampaignResultsTableTableManager get campaignResults =>
       $$CampaignResultsTableTableManager(_db, _db.campaignResults);
   $$SearchQueriesTableTableManager get searchQueries => $$SearchQueriesTableTableManager(_db, _db.searchQueries);
+  $$ReviewsTableTableManager get reviews => $$ReviewsTableTableManager(_db, _db.reviews);
 }

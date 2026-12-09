@@ -101,6 +101,22 @@ Future<KestrelDatabase> seededPerformance() async {
     ),
     CampaignResultRecord(appId: 'cards', campaign: 'ig', channel: Channel.appStore, day: '2026-12-03', downloads: 2),
   ]);
+  await db.saveReviews([
+    for (var i = 1; i <= 12; i++)
+      ReviewRecord(
+        appId: 'cards',
+        channel: Channel.appStore,
+        id: 'r$i',
+        day: i == 12 ? '2026-12-08' : '2026-12-03',
+        rating: i == 12 ? 1 : 5,
+        title: 'Title $i',
+        body: 'Body $i',
+        author: 'Ana',
+        country: i == 12 ? 'us' : 'br',
+        reply: i == 12 ? 'Sorry' : null,
+      ),
+    const ReviewRecord(appId: 'cards', channel: Channel.googlePlay, id: 'old', day: '2026-01-01', rating: 3),
+  ]);
   // What "kestrel sync" does after downloading: convert to the report
   // currency. BRL to BRL needs no rate.
   await db.customStatement(
@@ -163,6 +179,34 @@ void main() {
     expect(find.textContaining('· US ·'), findsOneWidget);
   });
 
+  testWidgets('reviews follow the period and country', (tester) async {
+    await _open(tester);
+    await _reveal(tester, find.text('Show all 12'));
+    expect(find.text('4.7 stars on average in 12 reviews. 1 review outside this period or country.'), findsOneWidget);
+    expect(find.text('Title 12'), findsOneWidget, reason: 'newest first, and today counts');
+    expect(find.text('Your reply: Sorry'), findsOneWidget);
+    expect(find.text('App Store · US · 2026-12-08 · Ana'), findsOneWidget);
+    expect(find.text('Title 9', skipOffstage: false), findsNothing);
+    await tester.ensureVisible(find.text('Show all 12'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show all 12'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title 9', skipOffstage: false), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('country')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('US').last);
+    await _settle(tester);
+    expect(find.textContaining('1.0 stars on average in 1 review.', skipOffstage: false), findsOneWidget);
+
+    final everything = find.text('Show reviews of any date and country', skipOffstage: false);
+    await tester.ensureVisible(everything);
+    await tester.pumpAndSettle();
+    await tester.tap(everything);
+    await tester.pumpAndSettle();
+    expect(find.text('4.5 stars on average in 13 reviews.', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('campaigns table lists saved and found campaigns', (tester) async {
     await _open(tester);
     await _reveal(tester, find.byType(CampaignTable));
@@ -194,6 +238,57 @@ void main() {
     await _settle(tester);
     await _reveal(tester, find.textContaining('2026-12-01 to 2026-12-07'), delta: -200);
     expect(find.textContaining('2026-12-01 to 2026-12-07'), findsOneWidget);
+  });
+
+  testWidgets('the daily chart keeps days below zero inside', (tester) async {
+    for (final values in [
+      [20.0, -18.0, 12.0],
+      [-5.0, -2.0, -0.5],
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 500,
+              child: DailyChart(
+                series: DailySeries(
+                  'store_revenue',
+                  'Revenue',
+                  [for (final (i, v) in values.indexed) (day: '2026-12-0${i + 1}', value: v)],
+                  type: MetricType.official,
+                  source: 's',
+                  money: true,
+                ),
+                from: '2026-12-01',
+                to: '2026-12-03',
+                format: (v) => '$v',
+              ),
+            ),
+          ),
+        ),
+      );
+      final bars = <RRect>[];
+      final colors = <Color>[];
+      expect(
+        find.descendant(of: find.byType(DailyChart), matching: find.byType(CustomPaint)),
+        paints..everything((method, arguments) {
+          if (method == #drawRRect) {
+            bars.add(arguments.first as RRect);
+            colors.add((arguments[1] as Paint).color);
+          }
+          return true;
+        }),
+      );
+      expect(bars, hasLength(3));
+      final red = Theme.of(tester.element(find.byType(DailyChart))).colorScheme.error;
+      expect([for (final c in colors) c.toARGB32() == red.toARGB32()], [for (final v in values) v < 0]);
+      for (final b in bars) {
+        expect(b.top, greaterThanOrEqualTo(8));
+        expect(b.bottom, lessThanOrEqualTo(180 - 22));
+        expect(b.height, greaterThan(0));
+      }
+      if (values.first > 0) expect(bars[1].top, bars[0].bottom, reason: 'both start at zero');
+    }
   });
 
   testWidgets('the daily chart paints empty and hovered in both themes', (tester) async {

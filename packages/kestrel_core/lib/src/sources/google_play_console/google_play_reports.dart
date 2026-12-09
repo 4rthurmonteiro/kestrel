@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 
 import '../../model.dart';
 import '../../performance/records.dart';
+import '../../performance/reviews.dart';
 
 /// Parsers for the monthly report files Google Play Console exports to the
 /// developer's Cloud Storage bucket. Columns are read by name. See
@@ -188,6 +189,56 @@ abstract final class GooglePlayReports {
       );
     }
     return sumByKey(records, (r) => r.key, (a, b) => a + b);
+  }
+
+  /// Reviews from `reviews_<package>_<month>.csv`.
+  static List<ReviewRecord> parseReviews(String csv, String appId) {
+    const submitted = 'Review Submit Date and Time';
+    const updated = 'Review Last Update Date and Time';
+    final t = ReportTable.parse(
+      csv,
+      source: source,
+      report: 'Reviews',
+      separator: ',',
+      required: const [submitted, 'Star Rating'],
+    );
+    final records = <ReviewRecord>[];
+    for (final row in t.rows) {
+      String? text(String column) {
+        final value = t.cell(row, column);
+        return value.isEmpty ? null : value;
+      }
+
+      final rating = t.intCell(row, 'Star Rating');
+      final day = RegExp(r'^\d{4}-\d{2}-\d{2}')
+          .stringMatch(t.cell(row, updated).isEmpty ? t.cell(row, submitted) : t.cell(row, updated));
+      if (rating < 1 || rating > 5 || day == null) continue;
+      // Reviews with only stars have no link. When and on what device they
+      // were submitted tells them apart.
+      final link = Uri.tryParse(t.cell(row, 'Review Link'));
+      final id = RegExp(r'reviewid=([^&#]+)', caseSensitive: false).firstMatch('$link')?.group(1);
+      records.add(
+        ReviewRecord(
+          appId: appId,
+          channel: Channel.googlePlay,
+          id:
+              id ??
+              [
+                t.cell(row, submitted),
+                t.cell(row, 'Review Submit Millis Since Epoch'),
+                t.cell(row, 'Device'),
+              ].join('|'),
+          day: day,
+          rating: rating,
+          title: text('Review Title'),
+          body: text('Review Text'),
+          language: text('Reviewer Language'),
+          version: text('App Version Name'),
+          reply: text('Developer Reply Text'),
+        ),
+      );
+    }
+    return records;
   }
 
   /// New, cancelled and active subscriptions per day and country, from

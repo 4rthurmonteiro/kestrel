@@ -151,6 +151,26 @@ class AppStoreConnectClient {
     return _text(r.bodyBytes);
   }
 
+  /// The pages of an app's written reviews, newest first, with the
+  /// developer's answers. At most 2,000 reviews.
+  Future<List<Map<String, Object?>>> reviewPages(String appId) async {
+    final pages = <Map<String, Object?>>[];
+    Uri? next = _api('/v1/apps/$appId/customerReviews', {
+      'sort': '-createdDate',
+      'limit': '200',
+      'include': 'response',
+    });
+    while (next != null && pages.length < 10) {
+      final r = await _send('GET', next);
+      if (r.statusCode != 200) _fail(r);
+      final body = jsonDecode(r.body) as Map<String, Object?>;
+      pages.add(body);
+      final link = (body['links'] as Map?)?['next'];
+      next = link is String ? Uri.parse(link) : null;
+    }
+    return pages;
+  }
+
   static String _text(List<int> bytes) {
     final isGzip = bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b;
     return utf8.decode(isGzip ? gzip.decode(bytes) : bytes, allowMalformed: true);

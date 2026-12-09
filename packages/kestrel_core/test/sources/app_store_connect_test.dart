@@ -104,7 +104,7 @@ void main() {
     http.Response json(Object body, [int status = 200]) =>
         http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
-    Future<(AppStoreConnectSync, List<http.Request>)> build({bool hasRequest = true}) async {
+    Future<(AppStoreConnectSync, List<http.Request>)> build({bool hasRequest = true, bool reviews = true}) async {
       final requests = <http.Request>[];
       final client = KestrelHttpClient(
         sleep: (_) async {},
@@ -186,6 +186,48 @@ void main() {
               ],
             });
           }
+          if (path == '/v1/apps/111/customerReviews') {
+            if (!reviews) {
+              return json({
+                'errors': [
+                  {'detail': 'not allowed'},
+                ],
+              }, 403);
+            }
+            final second = r.url.queryParameters.containsKey('cursor');
+            return json({
+              'data': [
+                {
+                  'id': second ? 'r2' : 'r1',
+                  'type': 'customerReviews',
+                  'attributes': {
+                    'rating': second ? 2 : 5,
+                    'title': 'Title',
+                    'body': 'Body',
+                    'reviewerNickname': 'Ana',
+                    'createdDate': '2026-12-01T20:00:00-07:00',
+                    'territory': 'BRA',
+                  },
+                  'relationships': {
+                    'response': second
+                        ? <String, Object?>{}
+                        : {
+                            'data': {'type': 'customerReviewResponses', 'id': 'a1'},
+                          },
+                  },
+                },
+              ],
+              if (!second)
+                'included': [
+                  {
+                    'id': 'a1',
+                    'type': 'customerReviewResponses',
+                    'attributes': {'responseBody': 'Thanks'},
+                  },
+                ],
+              'links': {if (!second) 'next': '${r.url}&cursor=x'},
+            });
+          }
           if (path == '/v1/salesReports') {
             final type = r.url.queryParameters['filter[reportType]'];
             if (r.url.queryParameters['filter[reportDate]'] != '2026-12-01') {
@@ -238,6 +280,21 @@ void main() {
       );
       await sync.run(db, window);
       expect(requests.where((r) => r.url.host == 'segments.example.com').length, segmentDownloads);
+    });
+
+    test('imports reviews with answers, and goes on without access to them', () async {
+      await db.syncApps(const [app]);
+      const window = SyncWindow(apps: [app], from: '2026-12-01', to: '2026-12-01');
+      final (denied, _) = await build(reviews: false);
+      expect((await denied.run(db, window)).notes.single, contains('Reviews of cards skipped: HTTP 403'));
+      expect(await db.select(db.revenues).get(), isNotEmpty);
+
+      final (sync, _) = await build();
+      await sync.run(db, window);
+      await sync.run(db, window);
+      final rows = await db.reviewsOf('cards');
+      expect([for (final r in rows) (r.reviewId, r.rating, r.reply)], [('r1', 5, 'Thanks'), ('r2', 2, null)]);
+      expect((rows.first.day, rows.first.country, rows.first.author), ('2026-12-02', 'br', 'Ana'));
     });
 
     test('apps with campaigns also import campaign results from detailed reports', () async {
