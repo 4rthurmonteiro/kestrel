@@ -51,9 +51,10 @@ extension PerformanceQueries on KestrelDatabase {
       'SELECT country FROM store_metrics WHERE app_id = ?1 '
       'UNION SELECT country FROM revenues WHERE app_id = ?1 '
       'UNION SELECT country FROM ad_revenues WHERE app_id = ?1 '
+      'UNION SELECT country FROM reviews WHERE app_id = ?1 AND country IS NOT NULL '
       'ORDER BY country',
       variables: [Variable.withString(appId)],
-      readsFrom: {storeMetrics, revenues, adRevenues},
+      readsFrom: {storeMetrics, revenues, adRevenues, reviews},
     ).get();
     return [for (final r in rows) r.read<String>('country')];
   }

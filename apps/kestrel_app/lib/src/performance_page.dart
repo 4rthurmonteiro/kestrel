@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_model.dart';
 import 'daily_chart.dart';
+import 'reviews_section.dart';
 import 'sync_button.dart';
 
 /// App performance for one app, period and country, read from data saved by
@@ -39,6 +40,7 @@ class _PerformancePageState extends State<PerformancePage> {
   PerformanceReport? _report;
   CampaignReport? _campaigns;
   List<DailySeries> _series = const [];
+  List<ReviewRow> _reviews = const [];
   bool _loading = true;
   Object? _error;
 
@@ -85,6 +87,7 @@ class _PerformancePageState extends State<PerformancePage> {
       PerformanceReport? report;
       CampaignReport? campaigns;
       var series = const <DailySeries>[];
+      var reviews = const <ReviewRow>[];
       var countries = const <String>[];
       if (appId != null) {
         final app = db.appConfigOf(apps.firstWhere((a) => a.id == appId));
@@ -102,6 +105,7 @@ class _PerformancePageState extends State<PerformancePage> {
           now: widget.now,
         );
         series = await db.dailySeries(app, from: from, to: to, reportCurrency: currency, countries: scope);
+        reviews = await db.reviewsOf(appId);
         campaigns = await CampaignReport.build(db, app, from: from, to: to, reportCurrency: currency, now: widget.now);
       }
       if (!mounted) return;
@@ -114,6 +118,7 @@ class _PerformancePageState extends State<PerformancePage> {
         _report = report;
         _campaigns = campaigns;
         _series = series;
+        _reviews = reviews;
         _error = null;
         _loading = false;
       });
@@ -292,6 +297,16 @@ class _PerformancePageState extends State<PerformancePage> {
           },
         ),
       for (final section in report.sections) ...[const SizedBox(height: 20), _section(context, section, report)],
+      const SizedBox(height: 20),
+      ReviewsSection(
+        // Another app or period starts with the short list again.
+        key: ValueKey((report.app.id, report.from, report.to, _country)),
+        reviews: [
+          for (final r in _reviews)
+            if (_inPeriod(r.day, report) && (_country == null || r.country == _country)) r,
+        ],
+        everything: _reviews,
+      ),
       if (_campaigns case final c? when c.campaigns.isNotEmpty) ...[
         const SizedBox(height: 20),
         CampaignTable(report: c),
@@ -307,9 +322,15 @@ class _PerformancePageState extends State<PerformancePage> {
     ];
   }
 
+  /// Periods end yesterday, the last day with sales, but today's reviews
+  /// count too.
+  bool _inPeriod(String day, PerformanceReport report) =>
+      day.compareTo(report.from) >= 0 && (report.to == dayKey(_yesterday) || day.compareTo(report.to) <= 0);
+
   Widget _chartCard(BuildContext context, DailySeries s) {
     final theme = Theme.of(context);
-    String format(double v) => s.money ? _compact(v, decimals: v < 10 && v != 0 ? 2 : 0) : _compact(v);
+    String format(double v) =>
+        s.money ? _compact(v, decimals: v.abs() < 10 && v != v.roundToDouble() ? 2 : 0) : _compact(v);
     return Card.filled(
       color: theme.colorScheme.surfaceContainerLow,
       child: Padding(

@@ -1,6 +1,8 @@
 import '../../campaigns/campaigns.dart';
 import '../../model.dart';
 import '../../performance/records.dart';
+import '../../performance/reviews.dart';
+import '../google_apis/country_codes.dart';
 
 /// Parsers for App Store Connect report files. Columns are read by name, so
 /// new or reordered columns do not break them; a missing column throws
@@ -208,6 +210,35 @@ abstract final class AppStoreConnectReports {
       );
     }
     return sumByKey(records, (r) => r.key, (a, b) => a + b);
+  }
+
+  /// Reviews from a page of the customer reviews endpoint.
+  static List<ReviewRecord> parseReviews(Map<String, Object?> page, String appId) {
+    final replies = {
+      for (final i in (page['included'] as List? ?? const []).cast<Map<String, Object?>>())
+        if (i['type'] == 'customerReviewResponses') i['id']: (i['attributes'] as Map?)?['responseBody'] as String?,
+    };
+    final records = <ReviewRecord>[];
+    for (final review in (page['data'] as List? ?? const []).cast<Map<String, Object?>>()) {
+      final a = review['attributes']! as Map<String, Object?>;
+      final response = ((review['relationships'] as Map?)?['response'] as Map?)?['data'] as Map?;
+      final created = DateTime.parse(a['createdDate']! as String).toUtc();
+      records.add(
+        ReviewRecord(
+          appId: appId,
+          channel: Channel.appStore,
+          id: review['id']! as String,
+          day: dayKey(created),
+          rating: a['rating']! as int,
+          title: a['title'] as String?,
+          body: a['body'] as String?,
+          author: a['reviewerNickname'] as String?,
+          country: countryAlpha3To2[(a['territory'] as String? ?? '').toLowerCase()],
+          reply: replies[response?['id']],
+        ),
+      );
+    }
+    return records;
   }
 
   /// Active subscriptions on [day] from the Subscription report (1_3).

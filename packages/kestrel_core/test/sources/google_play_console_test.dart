@@ -176,6 +176,30 @@ void main() {
       expect(again.activePaid, 160);
     });
 
+    test('imports reviews, with and without text', () async {
+      bucket['reviews/reviews_com.example.cards_202612.csv'] = (
+        '1',
+        utf8.encode(
+          'Package Name,App Version Name,Reviewer Language,Device,Review Submit Date and Time,'
+          'Review Submit Millis Since Epoch,Review Last Update Date and Time,Star Rating,Review Title,Review Text,'
+          'Developer Reply Text,Review Link\n'
+          'com.example.cards,1.2,pt,pixel,2026-12-01T10:00:00Z,1,2026-12-02T10:00:00Z,4,,"Muito bom, mesmo",Valeu,'
+          'https://play.google.com/console/app/user-feedback/review-details?reviewId=abc&corpus=x\n'
+          'com.example.cards,,en,moto,2026-12-01T11:00:00Z,2,,1,,,,\n',
+        ),
+      );
+      await build().run(db, window);
+      final rows = await db.reviewsOf('cards');
+      expect(rows, hasLength(2));
+      final written = rows.first;
+      expect((written.reviewId, written.day, written.rating), ('abc', '2026-12-02', 4));
+      expect(
+        (written.body, written.reply, written.version, written.language),
+        ('Muito bom, mesmo', 'Valeu', '1.2', 'pt'),
+      );
+      expect((rows.last.rating, rows.last.body), (1, null));
+    });
+
     test('access errors explain what to check', () async {
       final sync = GooglePlayReportsSync(
         bucket: 'pubsite_prod_rev_123',

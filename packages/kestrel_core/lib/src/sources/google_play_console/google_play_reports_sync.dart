@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../auth/access_tokens.dart';
 import '../../http/kestrel_http_client.dart';
 import '../../performance/records.dart';
+import '../../performance/reviews.dart';
 import '../../performance/sync.dart';
 import '../../storage/database.dart';
 import '../source.dart';
@@ -135,6 +136,12 @@ class GooglePlayReportsSync implements PerformanceSync {
     await each('sales/', (o) => inWindow(o) && o.endsWith('.zip'), (o, bytes) async {
       final records = GooglePlayReports.parseSales(GooglePlayReports.unzipFirst(bytes), apps);
       await db.saveRevenue(records);
+      return records.length;
+    });
+
+    await each('reviews/', (o) => inWindow(o) && packageIn(o) != null, (o, bytes) async {
+      final records = GooglePlayReports.parseReviews(GooglePlayReports.decode(bytes), apps[packageIn(o)]!);
+      await db.saveReviews(records);
       return records.length;
     });
 

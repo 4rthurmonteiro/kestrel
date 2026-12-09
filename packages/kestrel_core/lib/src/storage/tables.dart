@@ -349,3 +349,39 @@ class SearchQueries extends Table with _Daily {
   @override
   Set<Column> get primaryKey => {property, day, query, page, country};
 }
+
+/// Customer reviews from the stores, one row per review. Both stores let a
+/// customer edit a review, which replaces its row.
+@DataClassName('ReviewRow')
+class Reviews extends Table with _Daily {
+  TextColumn get appId => text().references(Apps, #id, onDelete: KeyAction.cascade)();
+  TextColumn get channel => textEnum<Channel>()();
+
+  /// The store's id of the review.
+  TextColumn get reviewId => text()();
+
+  /// 1 to 5 stars.
+  IntColumn get rating => integer()();
+  TextColumn get title => text().nullable()();
+
+  /// Null on Google Play when the customer only gave stars.
+  TextColumn get body => text().nullable()();
+
+  /// App Store only.
+  TextColumn get author => text().nullable()();
+
+  /// Two letters, lowercase. App Store only.
+  TextColumn get country => text().nullable()();
+
+  /// Two letters. Google Play only.
+  TextColumn get language => text().nullable()();
+
+  /// The app version reviewed. Google Play only.
+  TextColumn get version => text().nullable()();
+
+  /// The developer's answer.
+  TextColumn get reply => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {appId, channel, reviewId};
+}

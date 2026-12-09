@@ -1,6 +1,7 @@
 import '../../campaigns/campaigns.dart';
 import '../../config/config.dart';
 import '../../performance/records.dart';
+import '../../performance/reviews.dart';
 import '../../performance/sync.dart';
 import '../../storage/database.dart';
 import 'app_store_connect_client.dart';
@@ -40,6 +41,20 @@ class AppStoreConnectSync implements PerformanceSync {
       notes.add('Sales skipped: set app_store_connect.vendor_number in the credentials file.');
     } else {
       rows += await _sales(db, window, vendor, apps, byAppleId, onProgress);
+    }
+
+    for (final app in apps) {
+      onProgress?.call('$name: reviews of ${app.id}');
+      try {
+        for (final page in await api.reviewPages(app.appStoreId!)) {
+          final reviews = AppStoreConnectReports.parseReviews(page, app.id);
+          await db.saveReviews(reviews);
+          rows += reviews.length;
+        }
+      } on AppStoreConnectException catch (e) {
+        // A key may read sales but not reviews.
+        notes.add('Reviews of ${app.id} skipped: HTTP ${e.statusCode} ${e.detail}');
+      }
     }
     return SyncResult(name, rows: rows, notes: notes);
   }
