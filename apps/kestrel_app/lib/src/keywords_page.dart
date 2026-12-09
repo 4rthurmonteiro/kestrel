@@ -405,10 +405,22 @@ class _KeywordsPageState extends State<KeywordsPage> {
                 ? _noHistory(row)
                 : _showTable
                 ? _historyTable()
+                : _history.every((p) => p.position == null)
+                ? _neverRanked(row, appName)
                 : RankingChart(key: ValueKey(row.keywordId), points: _history),
           ),
         ],
       ),
+    );
+  }
+
+  /// Shown in place of a chart that would have no line.
+  Widget _neverRanked(KeywordOverview row, String appName) {
+    final last = _history.last;
+    final results = last.searchedDepth == null ? 'results' : 'top ${last.searchedDepth} results';
+    return _Message(
+      '$appName is not in the $results for "${row.keyword}" yet.\n\n'
+      'Last checked on ${last.day}. The chart appears once it ranks.',
     );
   }
 
