@@ -33,6 +33,7 @@ export 'src/paths.dart';
 export 'src/storage/database.dart';
 export 'src/storage/history.dart';
 export 'src/version.dart';
+export 'src/performance/country_breakdown.dart';
 export 'src/performance/performance_report.dart';
 export 'src/performance/performance_series.dart';
 export 'src/performance/performance_sync_job.dart';

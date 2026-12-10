@@ -2,6 +2,7 @@ import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_model.dart';
+import 'country_section.dart';
 import 'daily_chart.dart';
 import 'reply_dialog.dart';
 import 'reviews_section.dart';
@@ -42,6 +43,7 @@ class _PerformancePageState extends State<PerformancePage> {
   CampaignReport? _campaigns;
   List<DailySeries> _series = const [];
   List<ReviewRow> _reviews = const [];
+  CountryBreakdown? _breakdown;
   bool _loading = true;
   Object? _error;
 
@@ -90,6 +92,7 @@ class _PerformancePageState extends State<PerformancePage> {
       var series = const <DailySeries>[];
       var reviews = const <ReviewRow>[];
       var countries = const <String>[];
+      CountryBreakdown? breakdown;
       if (appId != null) {
         final app = db.appConfigOf(apps.firstWhere((a) => a.id == appId));
         countries = await db.performanceCountries(appId);
@@ -107,6 +110,7 @@ class _PerformancePageState extends State<PerformancePage> {
         );
         series = await db.dailySeries(app, from: from, to: to, reportCurrency: currency, countries: scope);
         reviews = await db.reviewsOf(appId);
+        breakdown = await CountryBreakdown.build(db, appId, from: from, to: to);
         campaigns = await CampaignReport.build(db, app, from: from, to: to, reportCurrency: currency, now: widget.now);
       }
       if (!mounted) return;
@@ -120,6 +124,7 @@ class _PerformancePageState extends State<PerformancePage> {
         _campaigns = campaigns;
         _series = series;
         _reviews = reviews;
+        _breakdown = breakdown;
         _error = null;
         _loading = false;
       });
@@ -298,6 +303,10 @@ class _PerformancePageState extends State<PerformancePage> {
           },
         ),
       for (final section in report.sections) ...[const SizedBox(height: 20), _section(context, section, report)],
+      if (_breakdown case final b?) ...[
+        const SizedBox(height: 20),
+        CountrySection(key: ValueKey((report.app.id, report.from, report.to)), breakdown: b),
+      ],
       const SizedBox(height: 20),
       ReviewsSection(
         // Another app or period starts with the short list again.

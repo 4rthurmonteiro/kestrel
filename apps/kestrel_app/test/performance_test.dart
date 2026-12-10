@@ -201,10 +201,17 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls [finder] onto the screen: the list builds its items lazily.
+Future<void> _show(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _reveal(WidgetTester tester, Finder finder, {double delta = 200}) => tester.scrollUntilVisible(
   finder,
   delta,
-  scrollable: find.descendant(of: find.byKey(const Key('performance-list')), matching: find.byType(Scrollable)),
+  // The page scrolls down; tables inside it scroll sideways.
+  scrollable: find.descendant(of: find.byKey(const Key('performance-list')), matching: find.byType(Scrollable)).first,
 );
 
 String _tileValue(WidgetTester tester, String label) {
@@ -267,9 +274,9 @@ void main() {
     late _ReplyJobs jobs;
     final drafter = _FakeDrafter();
     await _open(tester, jobs: (db) => jobs = _ReplyJobs(db), drafter: drafter);
-    final reply = find.text('Reply', skipOffstage: false).first;
-    await tester.ensureVisible(reply);
-    await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Reviews'));
+    final reply = find.text('Reply').first;
+    await _show(tester, reply);
     await tester.tap(reply);
     await _settle(tester);
 
@@ -290,9 +297,9 @@ void main() {
 
   testWidgets('without Apple Intelligence the reply is written by hand', (tester) async {
     await _open(tester, drafter: _FakeDrafter('Turn on Apple Intelligence in System Settings to get a draft.'));
-    final reply = find.text('Reply', skipOffstage: false).first;
-    await tester.ensureVisible(reply);
-    await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Reviews'));
+    final reply = find.text('Reply').first;
+    await _show(tester, reply);
     await tester.tap(reply);
     await _settle(tester);
     expect(find.text('Turn on Apple Intelligence in System Settings to get a draft.'), findsOneWidget);
@@ -302,18 +309,30 @@ void main() {
 
   testWidgets('star-only Google Play reviews have no reply button', (tester) async {
     await _open(tester);
-    final everything = find.text('Show reviews of any date and country', skipOffstage: false);
-    await tester.ensureVisible(everything);
-    await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Reviews'));
+    final everything = find.text('Show reviews of any date and country');
+    await _show(tester, everything);
     await tester.tap(everything);
     await tester.pumpAndSettle();
-    final all = find.text('Show all 13', skipOffstage: false);
-    await tester.ensureVisible(all);
-    await tester.pumpAndSettle();
+    final all = find.text('Show all 13');
+    await _show(tester, all);
     await tester.tap(all);
     await tester.pumpAndSettle();
     expect(find.text('Edit reply', skipOffstage: false), findsOneWidget, reason: 'the answered App Store review');
     expect(find.text('Reply', skipOffstage: false), findsNWidgets(11), reason: 'none for the Google Play one');
+  });
+
+  testWidgets('visitors by language and country', (tester) async {
+    await _open(tester);
+    final languages = find.byKey(const Key('language-table'));
+    await _reveal(tester, languages);
+    final table = tester.widget<DataTable>(languages);
+    String cell(DataRow row, int i) => ((row.cells[i].child as Text).data)!;
+    expect([for (final r in table.rows) cell(r, 0)], ['Portuguese', 'English'], reason: 'Brazil has more page views');
+    final brazil = tester.widget<DataTable>(find.byKey(const Key('country-table'))).rows.first;
+    expect(cell(brazil, 0), 'Brazil (BR)');
+    expect(cell(brazil, 7), isNot('0'), reason: 'Google Play sales in Brazil');
+    expect(find.textContaining('have no country'), findsNothing, reason: 'every row has a country');
   });
 
   testWidgets('campaigns table lists saved and found campaigns', (tester) async {
