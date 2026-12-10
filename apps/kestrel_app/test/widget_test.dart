@@ -113,6 +113,32 @@ void main() {
     expect(find.text('2026-12-04'), findsOneWidget);
   });
 
+  testWidgets('a keyword the app never ranked for says so instead of a chart', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = await tester.runAsync(() async {
+      final db = await _seeded();
+      await db.saveRanking('cards', await db.keywordId('solitaire', 'br', Channel.googlePlay), '2026-12-04', null, 30);
+      return db;
+    });
+    addTearDown(() => tester.runAsync(db!.close));
+    await tester.pumpWidget(KestrelApp(databasePath: 'memory', database: db));
+    Future<void> settle() async {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pumpAndSettle();
+    }
+
+    await settle();
+    await tester.tap(find.text('solitaire'));
+    await settle();
+    expect(find.textContaining('Cards is not in the top 30 results for "solitaire" yet.'), findsOneWidget);
+    expect(find.byType(RankingChart), findsNothing);
+    await tester.tap(find.byTooltip('Table'));
+    await tester.pumpAndSettle();
+    expect(find.text('2026-12-04'), findsOneWidget);
+  });
+
   test('missing values sort last both ways and relevance filters', () {
     const rows = [
       KeywordOverview(keywordId: 1, keyword: 'a', country: 'us', channel: Channel.appStore, popularity: 10),
