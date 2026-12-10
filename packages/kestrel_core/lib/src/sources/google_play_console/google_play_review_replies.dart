@@ -40,7 +40,10 @@ class GooglePlayReviewReplies {
     } on Object {
       detail = r.reasonPhrase ?? '';
     }
+    // Google names the API to turn on itself; the hint would repeat it.
+    final apiDisabled = detail.contains('androidpublisher.googleapis.com');
     final hint = switch (r.statusCode) {
+      _ when apiDisabled => '',
       401 || 403 =>
         ' Give the service account the "Reply to reviews" permission in Play Console, Users and permissions, '
             'and turn on the Google Play Android Developer API in its Google Cloud project.',

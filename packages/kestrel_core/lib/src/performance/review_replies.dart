@@ -43,12 +43,15 @@ abstract final class ReviewReplies {
           '${review.channel.label}.',
       if (about != null && about.isNotEmpty) 'About the app: $about',
       if (app.model == BusinessModel.paid) 'It is a paid app.',
-      'Write the reply the developer will post under the review. Answer in the language the review is '
-          'written in. Thank the reviewer and respond to what they actually said. When they criticize '
-          'something, acknowledge it honestly and say what they can try, without promising features or dates. '
-          'Never invent facts about the app that are not given here. '
-          'Plain text, no markdown, no emojis, no placeholders and no signature. '
-          'Keep it short, well under $limit characters. Output only the reply.',
+      'Write the reply the developer will post under the review, in the language the review is written in. '
+          'Thank the reviewer and answer what they actually said.',
+      'Never promise anything. Do not say the developer is working on, planning, looking into or improving '
+          'anything, and do not mention updates, fixes or future versions: the developer has not committed to '
+          'them. When the reviewer criticizes something, acknowledge it plainly and, if the description above '
+          'allows, suggest something they can do in the app today. Never invent facts about the app that are '
+          'not given here, and do not explain why the app is the way it is.',
+      'Plain text, no markdown, no emojis, no placeholders and no signature. Two or three sentences, '
+          'well under $limit characters. Output only the reply.',
     ].join('\n\n');
     final title = review.title ?? '';
     final body = review.body ?? '';
