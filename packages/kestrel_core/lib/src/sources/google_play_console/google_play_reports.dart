@@ -141,6 +141,8 @@ abstract final class GooglePlayReports {
 
   /// Orders from `salesreport_<month>.zip`, summed per app, day, country,
   /// kind and currency. Refunded orders count as negative units.
+  /// Current reports name the app's package `Package ID`; older ones
+  /// `Product ID`.
   static List<RevenueRecord> parseSales(String csv, Map<String, String> appIdsByPackage) {
     final t = ReportTable.parse(
       csv,
@@ -150,16 +152,16 @@ abstract final class GooglePlayReports {
       required: const [
         'Order Charged Date',
         'Financial Status',
-        'Product ID',
         'Product Type',
         'Currency of Sale',
         'Item Price',
         'Country of Buyer',
       ],
     );
+    final package = _column(t, const ['Package ID', 'Product ID']);
     final records = <RevenueRecord>[];
     for (final row in t.rows) {
-      final appId = appIdsByPackage[t.cell(row, 'Product ID')];
+      final appId = appIdsByPackage[t.cell(row, package)];
       if (appId == null) continue;
       final status = t.cell(row, 'Financial Status').toLowerCase();
       final sign = status.contains('refund') ? -1 : (status == 'charged' ? 1 : 0);

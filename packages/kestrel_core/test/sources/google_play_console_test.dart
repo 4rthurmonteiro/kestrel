@@ -62,6 +62,24 @@ void main() {
       expect(rows, hasLength(2), reason: 'other apps are ignored');
     });
 
+    test('sales: current reports name the package Package ID', () {
+      const csv =
+          'Order Number,Order Charged Date,Order Charged Timestamp,Financial Status,Device Model,Product Title,'
+          'Package ID,Product Type,SKU ID,Currency of Sale,Item Price,Taxes Collected,Charged Amount,City of Buyer,'
+          'State of Buyer,Postal Code of Buyer,Country of Buyer,Base Plan or Purchase Option ID\n'
+          'GPA.1,2026-12-01,1796093111,Charged,a54x,Cards,com.example.cards,Paid app,,USD,1.99,0.00,1.99,,,,US,\n'
+          'GPA.2,2026-12-01,1796093112,Refund,a54x,Cards,com.example.cards,Paid app,,USD,1.99,0.00,1.99,,,,US,\n'
+          'GPA.3,2026-12-02,1796093113,Charged,a54x,Cards,com.example.cards,Paid app,,BRL,10.99,0.00,10.99,,,,BR,\n';
+      final rows = GooglePlayReports.parseSales(csv, {'com.example.cards': 'cards'});
+      expect(
+        rows.map((r) => (r.day, r.country, r.kind, r.currency, r.units, r.grossMicros)),
+        unorderedEquals([
+          ('2026-12-01', 'us', RevenueKind.app, 'USD', 0, 0),
+          ('2026-12-02', 'br', RevenueKind.app, 'BRL', 1, 10990000),
+        ]),
+      );
+    });
+
     test('subscriptions', () {
       final rows = GooglePlayReports.parseSubscriptions(_text('subscriptions_country.csv'), 'cards');
       expect(rows.first.activePaid, 80);
