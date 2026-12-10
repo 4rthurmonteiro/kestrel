@@ -74,6 +74,7 @@ void main() {
       expect(p.instructions, contains('About the app: A roguelike solitaire with a tarot deck.'));
       expect(p.instructions, contains('Google Play'));
       expect(p.instructions, contains('under 350 characters'));
+      expect(p.instructions, contains('Never promise anything'));
       expect(p.prompt, contains('Rating: 3 of 5 stars'));
       expect(p.prompt, contains('Language: en'));
       expect(p.prompt, contains('Review: The music is very repetitive.'));
