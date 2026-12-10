@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_model.dart';
 import 'daily_chart.dart';
+import 'reply_dialog.dart';
 import 'reviews_section.dart';
 import 'sync_button.dart';
 
@@ -306,6 +307,11 @@ class _PerformancePageState extends State<PerformancePage> {
             if (_inPeriod(r.day, report) && (_country == null || r.country == _country)) r,
         ],
         everything: _reviews,
+        onReply: (r) => showDialog<bool>(
+          context: context,
+          builder: (_) =>
+              ReplyDialog(model: widget.model, app: widget.model.config.appById(r.appId) ?? report.app, review: r),
+        ),
       ),
       if (_campaigns case final c? when c.campaigns.isNotEmpty) ...[
         const SizedBox(height: 20),

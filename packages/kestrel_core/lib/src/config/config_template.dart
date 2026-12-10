@@ -22,6 +22,7 @@ apps:
   # A paid app.
   - id: my-paid-app                 # kebab case, used in commands
     name: My Paid App
+    # about: A roguelike deckbuilder. # optional: what the app is, for drafting replies to reviews
     model: paid                     # paid or free
     app_store_id: "0000000000"      # from the App Store URL: apps.apple.com/app/id<this>
     # app_store_sku: CARDS01        # optional: the SKU in App Store Connect, links in-app sales to the app

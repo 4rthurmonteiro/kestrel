@@ -17,6 +17,7 @@ class AppDialog extends StatefulWidget {
 
 class _AppDialogState extends State<AppDialog> {
   late final _name = TextEditingController(text: widget.app?.name);
+  late final _about = TextEditingController(text: widget.app?.about);
   late final _appStore = TextEditingController(text: widget.app?.appStoreId);
   late final _play = TextEditingController(text: widget.app?.playPackage);
   late final _seeds = TextEditingController(text: widget.app?.seeds.join('\n'));
@@ -31,7 +32,7 @@ class _AppDialogState extends State<AppDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _appStore, _play, _seeds, _track, _sku, _admob, _ga4]) {
+    for (final c in [_name, _about, _appStore, _play, _seeds, _track, _sku, _admob, _ga4]) {
       c.dispose();
     }
     super.dispose();
@@ -58,6 +59,7 @@ class _AppDialogState extends State<AppDialog> {
       appStoreSku: _sku.text.trim().isEmpty ? null : _sku.text.trim(),
       admobAppIds: _hasAds ? splitKeywords(_admob.text) : const [],
       ga4Property: _ga4.text.trim().isEmpty ? null : _ga4.text.trim(),
+      about: _about.text.trim().isEmpty ? null : _about.text.trim(),
     );
     setState(() {
       _saving = true;
@@ -90,6 +92,13 @@ class _AppDialogState extends State<AppDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _field('app-name', _name, 'Name'),
+              _field(
+                'app-about',
+                _about,
+                'About',
+                lines: 3,
+                helper: 'What the app is and how it plays. Apple Intelligence uses it to draft replies to reviews.',
+              ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,

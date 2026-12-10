@@ -28,6 +28,7 @@ class ConfigWriter {
       final fields = <String, Object?>{
         'id': a.id,
         'name': a.name,
+        'about': ?a.about,
         'model': a.model.name,
         if (a.model == BusinessModel.free || a.monetization.isNotEmpty)
           'monetization': [for (final m in a.monetization) m.name],

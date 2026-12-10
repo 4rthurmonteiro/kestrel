@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kestrel_app/main.dart';
 import 'package:kestrel_app/src/daily_chart.dart';
 import 'package:kestrel_app/src/performance_page.dart';
+import 'package:kestrel_app/src/reply_drafter.dart';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -115,7 +116,13 @@ Future<KestrelDatabase> seededPerformance() async {
         country: i == 12 ? 'us' : 'br',
         reply: i == 12 ? 'Sorry' : null,
       ),
-    const ReviewRecord(appId: 'cards', channel: Channel.googlePlay, id: 'old', day: '2026-01-01', rating: 3),
+    const ReviewRecord(
+      appId: 'cards',
+      channel: Channel.googlePlay,
+      id: '2026-01-01|1|pixel',
+      day: '2026-01-01',
+      rating: 3,
+    ),
   ]);
   // What "kestrel sync" does after downloading: convert to the report
   // currency. BRL to BRL needs no rate.
@@ -129,13 +136,62 @@ Future<KestrelDatabase> seededPerformance() async {
   return db;
 }
 
-Future<KestrelDatabase> _open(WidgetTester tester) async {
+class _ReplyJobs implements KestrelJobs {
+  _ReplyJobs(this.db);
+
+  @override
+  final KestrelDatabase db;
+  final sent = <(String, String)>[];
+
+  @override
+  final credentials = MemoryCredentialStore();
+
+  @override
+  Future<void> replyToReview(KestrelConfig config, ReviewRow review, String text) async {
+    sent.add((review.reviewId, text));
+    await db.saveReviewReply(review, text);
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeDrafter implements ReplyDrafter {
+  _FakeDrafter([this.reason]);
+
+  final String? reason;
+  ReplyPrompt? asked;
+
+  @override
+  Future<String?> unavailableReason() async => reason;
+
+  @override
+  Future<String> draft(ReplyPrompt prompt) async {
+    asked = prompt;
+    return 'Thank you, Ana!';
+  }
+}
+
+Future<KestrelDatabase> _open(
+  WidgetTester tester, {
+  KestrelJobs Function(KestrelDatabase)? jobs,
+  ReplyDrafter? drafter,
+}) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final db = (await tester.runAsync(seededPerformance))!;
   addTearDown(() => tester.runAsync(db.close));
-  await tester.pumpWidget(KestrelApp(databasePath: 'memory', database: db, initialPage: 1, now: DateTime(2026, 12, 8)));
+  await tester.pumpWidget(
+    KestrelApp(
+      databasePath: 'memory',
+      database: db,
+      jobs: jobs?.call(db),
+      replyDrafter: drafter,
+      initialPage: 1,
+      now: DateTime(2026, 12, 8),
+    ),
+  );
   await _settle(tester);
   return db;
 }
@@ -205,6 +261,59 @@ void main() {
     await tester.tap(everything);
     await tester.pumpAndSettle();
     expect(find.text('4.5 stars on average in 13 reviews.', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('a reply starts from an Apple Intelligence draft, and is sent after review', (tester) async {
+    late _ReplyJobs jobs;
+    final drafter = _FakeDrafter();
+    await _open(tester, jobs: (db) => jobs = _ReplyJobs(db), drafter: drafter);
+    final reply = find.text('Reply', skipOffstage: false).first;
+    await tester.ensureVisible(reply);
+    await tester.pumpAndSettle();
+    await tester.tap(reply);
+    await _settle(tester);
+
+    expect(find.text('Reply to a review'), findsOneWidget);
+    expect(drafter.asked!.instructions, contains('"Cards"'));
+    expect(drafter.asked!.prompt, endsWith('Review: Body 1'));
+    final field = find.byKey(const Key('reply-text'));
+    expect(tester.widget<TextField>(field).controller!.text, 'Thank you, Ana!');
+    expect(find.textContaining('fill in About'), findsOneWidget, reason: 'the app has no description');
+
+    await tester.enterText(field, 'Thank you, Ana! More levels soon.');
+    await tester.tap(find.byKey(const Key('reply-send')));
+    await _settle(tester);
+    expect(jobs.sent, [('r1', 'Thank you, Ana! More levels soon.')]);
+    expect(find.text('Reply to a review'), findsNothing);
+    expect(find.text('Your reply: Thank you, Ana! More levels soon.', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('without Apple Intelligence the reply is written by hand', (tester) async {
+    await _open(tester, drafter: _FakeDrafter('Turn on Apple Intelligence in System Settings to get a draft.'));
+    final reply = find.text('Reply', skipOffstage: false).first;
+    await tester.ensureVisible(reply);
+    await tester.pumpAndSettle();
+    await tester.tap(reply);
+    await _settle(tester);
+    expect(find.text('Turn on Apple Intelligence in System Settings to get a draft.'), findsOneWidget);
+    expect(find.byKey(const Key('reply-draft')), findsNothing);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('reply-send'))).onPressed, isNull, reason: 'empty');
+  });
+
+  testWidgets('star-only Google Play reviews have no reply button', (tester) async {
+    await _open(tester);
+    final everything = find.text('Show reviews of any date and country', skipOffstage: false);
+    await tester.ensureVisible(everything);
+    await tester.pumpAndSettle();
+    await tester.tap(everything);
+    await tester.pumpAndSettle();
+    final all = find.text('Show all 13', skipOffstage: false);
+    await tester.ensureVisible(all);
+    await tester.pumpAndSettle();
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit reply', skipOffstage: false), findsOneWidget, reason: 'the answered App Store review');
+    expect(find.text('Reply', skipOffstage: false), findsNWidgets(11), reason: 'none for the Google Play one');
   });
 
   testWidgets('campaigns table lists saved and found campaigns', (tester) async {

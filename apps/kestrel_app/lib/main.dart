@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'src/app_model.dart';
 import 'src/home_shell.dart';
+import 'src/reply_drafter.dart';
 
 /// Opens `~/.kestrel/kestrel.yaml` and the database it names, the same the
 /// CLI uses. `--config <path>` and `--database <path>` override them.
@@ -26,6 +27,7 @@ class KestrelApp extends StatelessWidget {
     this.configPath,
     this.database,
     this.jobs,
+    this.replyDrafter,
     this.initialPage,
     this.now,
   });
@@ -41,6 +43,9 @@ class KestrelApp extends StatelessWidget {
 
   /// For tests. Needs [database].
   final KestrelJobs? jobs;
+
+  /// For tests. Apple Intelligence otherwise.
+  final ReplyDrafter? replyDrafter;
 
   /// 0 for keywords, 1 for performance, 2 for the website, 3 for settings.
   /// When null, settings until there is an app.
@@ -114,6 +119,7 @@ class _StartupState extends State<_Startup> {
     db: db,
     configPath: _configPath,
     config: config,
+    replyDrafter: widget.app.replyDrafter ?? const AppleIntelligenceDrafter(),
     jobs:
         widget.app.jobs ??
         KestrelJobs(

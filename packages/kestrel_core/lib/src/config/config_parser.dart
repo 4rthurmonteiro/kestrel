@@ -50,7 +50,7 @@ class ConfigParser {
 
   static const _topKeys = {'report_currency', 'countries', 'apps', 'app_store_provider_token', 'website', 'storage'};
   static const _appKeys = {
-    'id', 'name', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
+    'id', 'name', 'about', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
     'admob_app_ids', 'ga4_property', 'seeds', 'track',
   };
   static const _websiteKeys = {'search_console_property', 'drafts_dir'};
@@ -263,6 +263,7 @@ class ConfigParser {
     }
 
     final sku = ctx.optionalString(node, 'app_store_sku', '$path.app_store_sku');
+    final about = ctx.optionalString(node, 'about', '$path.about');
     final ga4 = ctx.optionalString(node, 'ga4_property', '$path.ga4_property');
     if (ga4 != null && !_ga4Property.hasMatch(ga4)) {
       ctx.add('$path.ga4_property', 'expected the numeric GA4 property id', node.nodes['ga4_property']);
@@ -299,6 +300,7 @@ class ConfigParser {
       ga4Property: ga4,
       seeds: List.unmodifiable(seeds.map((s) => s.trim())),
       track: List.unmodifiable(trackSeen),
+      about: about,
     );
   }
 

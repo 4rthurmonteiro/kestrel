@@ -10,7 +10,14 @@ void main() {
     countries: ['br', 'no'],
     appStoreProviderToken: '12345',
     apps: [
-      AppConfig(id: 'a', name: 'Say "hi": #1', model: BusinessModel.paid, appStoreId: '012', appStoreSku: 'S1'),
+      AppConfig(
+        id: 'a',
+        name: 'Say "hi": #1',
+        model: BusinessModel.paid,
+        appStoreId: '012',
+        appStoreSku: 'S1',
+        about: 'A card game.\nWith "quotes": yes.',
+      ),
       AppConfig(
         id: 'b',
         name: 'Ação',
@@ -35,6 +42,7 @@ void main() {
     expect(back.apps[0].name, 'Say "hi": #1');
     expect(back.apps[0].appStoreId, '012');
     expect(back.apps[0].appStoreSku, 'S1');
+    expect(back.apps[0].about, 'A card game.\nWith "quotes": yes.');
     expect(back.apps[1].seeds, ['yes', '123', '花札']);
     expect(back.apps[1].track, ['null']);
     expect(back.apps[1].admobAppIds, ['ca-app-pub-1~2']);
