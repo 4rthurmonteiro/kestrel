@@ -9,16 +9,29 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Every job runs on the self-hosted Mac mini, like interregnum's CI. The runner
+# must be registered on this repository (Settings → Actions → Runners): the
+# one interregnum uses belongs to the am2-studio organization, and an
+# organization's runners never pick up jobs from a personal repository.
+#
+# This repository is public. A pull request from a fork would run its own code
+# on the Mac mini, so fork pull requests are skipped here; they get CI once a
+# maintainer pushes the branch to this repository.
+
 jobs:
   check:
     name: Analyze, format and test
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
+      # No `cache:` on a self-hosted runner: the SDK and the pub cache stay on
+      # the runner's disk between jobs, so the Actions cache only adds a
+      # network round trip.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
+          cache: false
       - name: Get dependencies
         run: flutter pub get
       - name: Generated code and formatting are up to date
@@ -41,13 +54,13 @@ jobs:
   build-macos:
     name: Build desktop app (macOS)
     needs: check
-    runs-on: macos-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
+          cache: false
       - name: Build
         working-directory: apps/kestrel_app
         run: flutter build macos --release
