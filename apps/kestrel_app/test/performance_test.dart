@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kestrel_app/main.dart';
 import 'package:kestrel_app/src/daily_chart.dart';
 import 'package:kestrel_app/src/performance_page.dart';
+import 'package:kestrel_app/src/reply_drafter.dart';
 import 'package:kestrel_core/kestrel_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -115,7 +116,13 @@ Future<KestrelDatabase> seededPerformance() async {
         country: i == 12 ? 'us' : 'br',
         reply: i == 12 ? 'Sorry' : null,
       ),
-    const ReviewRecord(appId: 'cards', channel: Channel.googlePlay, id: 'old', day: '2026-01-01', rating: 3),
+    const ReviewRecord(
+      appId: 'cards',
+      channel: Channel.googlePlay,
+      id: '2026-01-01|1|pixel',
+      day: '2026-01-01',
+      rating: 3,
+    ),
   ]);
   // What "kestrel sync" does after downloading: convert to the report
   // currency. BRL to BRL needs no rate.
@@ -129,13 +136,64 @@ Future<KestrelDatabase> seededPerformance() async {
   return db;
 }
 
-Future<KestrelDatabase> _open(WidgetTester tester) async {
+class _ReplyJobs implements KestrelJobs {
+  _ReplyJobs(this.db);
+
+  @override
+  final KestrelDatabase db;
+  final sent = <(String, String)>[];
+
+  @override
+  final credentials = MemoryCredentialStore();
+
+  @override
+  Future<void> replyToReview(KestrelConfig config, ReviewRow review, String text) async {
+    sent.add((review.reviewId, text));
+    await db.saveReviewReply(review, text);
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeDrafter implements ReplyDrafter {
+  _FakeDrafter([this.reason]);
+
+  final String? reason;
+  ReplyPrompt? asked;
+
+  @override
+  Future<String?> unavailableReason() async => reason;
+
+  @override
+  Future<String> draft(ReplyPrompt prompt) async {
+    asked = prompt;
+    return 'Thank you, Ana!';
+  }
+}
+
+Future<KestrelDatabase> _open(
+  WidgetTester tester, {
+  KestrelJobs Function(KestrelDatabase)? jobs,
+  ReplyDrafter? drafter,
+  Future<void> Function(Uri url)? openUrl,
+}) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final db = (await tester.runAsync(seededPerformance))!;
   addTearDown(() => tester.runAsync(db.close));
-  await tester.pumpWidget(KestrelApp(databasePath: 'memory', database: db, initialPage: 1, now: DateTime(2026, 12, 8)));
+  await tester.pumpWidget(
+    KestrelApp(
+      databasePath: 'memory',
+      database: db,
+      jobs: jobs?.call(db),
+      replyDrafter: drafter,
+      openUrl: openUrl,
+      initialPage: 1,
+      now: DateTime(2026, 12, 8),
+    ),
+  );
   await _settle(tester);
   return db;
 }
@@ -145,10 +203,17 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls [finder] onto the screen: the list builds its items lazily.
+Future<void> _show(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _reveal(WidgetTester tester, Finder finder, {double delta = 200}) => tester.scrollUntilVisible(
   finder,
   delta,
-  scrollable: find.descendant(of: find.byKey(const Key('performance-list')), matching: find.byType(Scrollable)),
+  // The page scrolls down; tables inside it scroll sideways.
+  scrollable: find.descendant(of: find.byKey(const Key('performance-list')), matching: find.byType(Scrollable)).first,
 );
 
 String _tileValue(WidgetTester tester, String label) {
@@ -205,6 +270,99 @@ void main() {
     await tester.tap(everything);
     await tester.pumpAndSettle();
     expect(find.text('4.5 stars on average in 13 reviews.', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('a reply starts from an Apple Intelligence draft, and is sent after review', (tester) async {
+    late _ReplyJobs jobs;
+    final drafter = _FakeDrafter();
+    await _open(tester, jobs: (db) => jobs = _ReplyJobs(db), drafter: drafter);
+    await _reveal(tester, find.text('Reviews'));
+    final reply = find.text('Reply').first;
+    await _show(tester, reply);
+    await tester.tap(reply);
+    await _settle(tester);
+
+    expect(find.text('Reply to a review'), findsOneWidget);
+    expect(drafter.asked!.instructions, contains('"Cards"'));
+    expect(drafter.asked!.prompt, endsWith('Review: Body 1'));
+    final field = find.byKey(const Key('reply-text'));
+    expect(tester.widget<TextField>(field).controller!.text, 'Thank you, Ana!');
+    expect(find.textContaining('fill in About'), findsOneWidget, reason: 'the app has no description');
+
+    await tester.enterText(field, 'Thank you, Ana! More levels soon.');
+    await tester.tap(find.byKey(const Key('reply-send')));
+    await _settle(tester);
+    expect(jobs.sent, [('r1', 'Thank you, Ana! More levels soon.')]);
+    expect(find.text('Reply to a review'), findsNothing);
+    expect(find.text('Your reply: Thank you, Ana! More levels soon.', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('without Apple Intelligence the reply is written by hand', (tester) async {
+    await _open(tester, drafter: _FakeDrafter('Turn on Apple Intelligence in System Settings to get a draft.'));
+    await _reveal(tester, find.text('Reviews'));
+    final reply = find.text('Reply').first;
+    await _show(tester, reply);
+    await tester.tap(reply);
+    await _settle(tester);
+    expect(find.text('Turn on Apple Intelligence in System Settings to get a draft.'), findsOneWidget);
+    expect(find.byKey(const Key('reply-draft')), findsNothing);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('reply-send'))).onPressed, isNull, reason: 'empty');
+  });
+
+  testWidgets('an issue needs the app\'s GitHub repository', (tester) async {
+    final opened = <Uri>[];
+    await _open(tester, openUrl: (url) async => opened.add(url));
+    await _reveal(tester, find.text('Reviews'));
+    final issue = find.text('Open an issue').first;
+    await _show(tester, issue);
+    await tester.tap(issue);
+    await tester.pumpAndSettle();
+    expect(find.text('Add the GitHub repository of Cards in Settings to open issues.'), findsOneWidget);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('star-only Google Play reviews have no reply button', (tester) async {
+    await _open(tester);
+    await _reveal(tester, find.text('Reviews'));
+    final everything = find.text('Show reviews of any date and country');
+    await _show(tester, everything);
+    await tester.tap(everything);
+    await tester.pumpAndSettle();
+    final all = find.text('Show all 13');
+    await _show(tester, all);
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit reply', skipOffstage: false), findsOneWidget, reason: 'the answered App Store review');
+    expect(find.text('Reply', skipOffstage: false), findsNWidgets(11), reason: 'none for the Google Play one');
+  });
+
+  testWidgets('visitors by language and country, and in which store', (tester) async {
+    await _open(tester);
+    final languages = find.byKey(const Key('language-table'));
+    await _reveal(tester, languages);
+    String cell(DataRow row, int i) => ((row.cells[i].child as Text).data)!;
+    List<String> header(Key key) => [
+      for (final c in tester.widget<DataTable>(find.byKey(key)).columns) ((c.label as Text).data)!,
+    ];
+    DataRow brazil() => tester.widget<DataTable>(find.byKey(const Key('country-table'))).rows.first;
+
+    final table = tester.widget<DataTable>(languages);
+    expect([for (final r in table.rows) cell(r, 0)], ['Portuguese', 'English'], reason: 'Brazil has more page views');
+    expect(header(const Key('country-table')).sublist(2, 4), ['App Store\npage views', 'Google Play\npage views']);
+    expect(cell(brazil(), 0), 'Brazil (BR)');
+    expect(cell(brazil(), 2), endsWith('(100%)'), reason: 'every page view in Brazil is on the App Store');
+    expect(cell(brazil(), 3), '0 (0%)');
+    expect(cell(brazil(), 9), isNot('0'), reason: 'Google Play sales in Brazil');
+    expect(find.textContaining('have no country'), findsNothing, reason: 'every row has a country');
+
+    await _show(tester, find.byKey(const Key('country-store')));
+    await tester.tap(find.text('Google Play').last);
+    await tester.pumpAndSettle();
+    expect(header(const Key('country-table')), isNot(contains('Impressions')), reason: 'App Store only');
+    expect(header(const Key('country-table')), isNot(contains('App Store\npage views')));
+    expect(cell(brazil(), 0), 'Brazil (BR)', reason: 'its Google Play sales');
+    expect(cell(brazil(), 2), '0', reason: 'no Google Play page views');
+    expect(find.textContaining('Google Play only'), findsOneWidget);
   });
 
   testWidgets('campaigns table lists saved and found campaigns', (tester) async {

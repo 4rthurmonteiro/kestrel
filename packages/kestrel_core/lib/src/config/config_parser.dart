@@ -44,14 +44,15 @@ class ConfigParser {
   static final _country = RegExp(r'^[a-z]{2}$');
   static final _appId = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
   static final _appStoreId = RegExp(r'^[0-9]+$');
+  static final _githubRepo = RegExp(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$');
   static final _playPackage = RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$');
   static final _admobAppId = RegExp(r'^ca-app-pub-[0-9]+~[0-9]+$');
   static final _ga4Property = RegExp(r'^[0-9]+$');
 
   static const _topKeys = {'report_currency', 'countries', 'apps', 'app_store_provider_token', 'website', 'storage'};
   static const _appKeys = {
-    'id', 'name', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
-    'admob_app_ids', 'ga4_property', 'seeds', 'track',
+    'id', 'name', 'about', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
+    'admob_app_ids', 'ga4_property', 'seeds', 'track', 'github_repo',
   };
   static const _websiteKeys = {'search_console_property', 'drafts_dir'};
   static const _storageKeys = {'database', 'raw_response_retention_days'};
@@ -263,6 +264,11 @@ class ConfigParser {
     }
 
     final sku = ctx.optionalString(node, 'app_store_sku', '$path.app_store_sku');
+    final about = ctx.optionalString(node, 'about', '$path.about');
+    final githubRepo = ctx.optionalString(node, 'github_repo', '$path.github_repo');
+    if (githubRepo != null && !_githubRepo.hasMatch(githubRepo)) {
+      ctx.add('$path.github_repo', 'expected owner/repo, like am2-studio/my-app', node.nodes['github_repo']);
+    }
     final ga4 = ctx.optionalString(node, 'ga4_property', '$path.ga4_property');
     if (ga4 != null && !_ga4Property.hasMatch(ga4)) {
       ctx.add('$path.ga4_property', 'expected the numeric GA4 property id', node.nodes['ga4_property']);
@@ -299,6 +305,8 @@ class ConfigParser {
       ga4Property: ga4,
       seeds: List.unmodifiable(seeds.map((s) => s.trim())),
       track: List.unmodifiable(trackSeen),
+      about: about,
+      githubRepo: githubRepo,
     );
   }
 

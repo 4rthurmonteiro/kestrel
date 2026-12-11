@@ -17,6 +17,8 @@ class AppDialog extends StatefulWidget {
 
 class _AppDialogState extends State<AppDialog> {
   late final _name = TextEditingController(text: widget.app?.name);
+  late final _about = TextEditingController(text: widget.app?.about);
+  late final _github = TextEditingController(text: widget.app?.githubRepo);
   late final _appStore = TextEditingController(text: widget.app?.appStoreId);
   late final _play = TextEditingController(text: widget.app?.playPackage);
   late final _seeds = TextEditingController(text: widget.app?.seeds.join('\n'));
@@ -31,7 +33,7 @@ class _AppDialogState extends State<AppDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _appStore, _play, _seeds, _track, _sku, _admob, _ga4]) {
+    for (final c in [_name, _about, _github, _appStore, _play, _seeds, _track, _sku, _admob, _ga4]) {
       c.dispose();
     }
     super.dispose();
@@ -46,6 +48,10 @@ class _AppDialogState extends State<AppDialog> {
     final appStoreId = appStoreIdFrom(_appStore.text);
     final playPackage = playPackageFrom(_play.text);
     if (id.isEmpty) return setState(() => _error = 'Give the app a name with letters or digits.');
+    final githubRepo = ReviewIssues.repoFrom(_github.text);
+    if (_github.text.trim().isNotEmpty && githubRepo == null) {
+      return setState(() => _error = 'The GitHub repository should be its URL, like https://github.com/owner/repo.');
+    }
     final app = AppConfig(
       id: id,
       name: name,
@@ -58,6 +64,8 @@ class _AppDialogState extends State<AppDialog> {
       appStoreSku: _sku.text.trim().isEmpty ? null : _sku.text.trim(),
       admobAppIds: _hasAds ? splitKeywords(_admob.text) : const [],
       ga4Property: _ga4.text.trim().isEmpty ? null : _ga4.text.trim(),
+      about: _about.text.trim().isEmpty ? null : _about.text.trim(),
+      githubRepo: githubRepo,
     );
     setState(() {
       _saving = true;
@@ -90,6 +98,13 @@ class _AppDialogState extends State<AppDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _field('app-name', _name, 'Name'),
+              _field(
+                'app-about',
+                _about,
+                'About',
+                lines: 3,
+                helper: 'What the app is and how it plays. Apple Intelligence uses it to draft replies to reviews.',
+              ),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -112,6 +127,12 @@ class _AppDialogState extends State<AppDialog> {
               const SizedBox(height: 8),
               _field('app-store', _appStore, 'App Store link or id', helper: 'Fill in at least one store'),
               _field('app-play', _play, 'Google Play link or package name'),
+              _field(
+                'app-github',
+                _github,
+                'GitHub repository',
+                helper: 'Its URL. "Open an issue" on a review files the feedback there.',
+              ),
               _field('app-seeds', _seeds, 'Starting keywords for research', lines: 3, helper: 'One per line'),
               _field('app-track', _track, 'Keywords to track rankings for', lines: 3, helper: 'One per line'),
               ExpansionTile(
