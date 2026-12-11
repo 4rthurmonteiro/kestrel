@@ -336,17 +336,33 @@ void main() {
     expect(find.text('Reply', skipOffstage: false), findsNWidgets(11), reason: 'none for the Google Play one');
   });
 
-  testWidgets('visitors by language and country', (tester) async {
+  testWidgets('visitors by language and country, and in which store', (tester) async {
     await _open(tester);
     final languages = find.byKey(const Key('language-table'));
     await _reveal(tester, languages);
-    final table = tester.widget<DataTable>(languages);
     String cell(DataRow row, int i) => ((row.cells[i].child as Text).data)!;
+    List<String> header(Key key) => [
+      for (final c in tester.widget<DataTable>(find.byKey(key)).columns) ((c.label as Text).data)!,
+    ];
+    DataRow brazil() => tester.widget<DataTable>(find.byKey(const Key('country-table'))).rows.first;
+
+    final table = tester.widget<DataTable>(languages);
     expect([for (final r in table.rows) cell(r, 0)], ['Portuguese', 'English'], reason: 'Brazil has more page views');
-    final brazil = tester.widget<DataTable>(find.byKey(const Key('country-table'))).rows.first;
-    expect(cell(brazil, 0), 'Brazil (BR)');
-    expect(cell(brazil, 7), isNot('0'), reason: 'Google Play sales in Brazil');
+    expect(header(const Key('country-table')).sublist(2, 4), ['App Store\npage views', 'Google Play\npage views']);
+    expect(cell(brazil(), 0), 'Brazil (BR)');
+    expect(cell(brazil(), 2), endsWith('(100%)'), reason: 'every page view in Brazil is on the App Store');
+    expect(cell(brazil(), 3), '0 (0%)');
+    expect(cell(brazil(), 9), isNot('0'), reason: 'Google Play sales in Brazil');
     expect(find.textContaining('have no country'), findsNothing, reason: 'every row has a country');
+
+    await _show(tester, find.byKey(const Key('country-store')));
+    await tester.tap(find.text('Google Play').last);
+    await tester.pumpAndSettle();
+    expect(header(const Key('country-table')), isNot(contains('Impressions')), reason: 'App Store only');
+    expect(header(const Key('country-table')), isNot(contains('App Store\npage views')));
+    expect(cell(brazil(), 0), 'Brazil (BR)', reason: 'its Google Play sales');
+    expect(cell(brazil(), 2), '0', reason: 'no Google Play page views');
+    expect(find.textContaining('Google Play only'), findsOneWidget);
   });
 
   testWidgets('campaigns table lists saved and found campaigns', (tester) async {

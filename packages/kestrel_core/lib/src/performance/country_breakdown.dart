@@ -1,23 +1,41 @@
 import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 
+import '../model.dart';
 import '../storage/database.dart';
 
-/// Store traffic and sales of one country, both stores together.
+/// Store traffic and sales of one country, in the [stores] it came from.
 @immutable
 class CountryRow {
-  const CountryRow({required this.code, this.impressions = 0, this.pageViews = 0, this.downloads = 0, this.units = 0});
+  const CountryRow({
+    required this.code,
+    this.stores = const {},
+    this.pageViewsByStore = const {},
+    this.impressions = 0,
+    this.pageViews = 0,
+    this.downloads = 0,
+    this.units = 0,
+  });
 
   /// Two letters, lowercase; `zz` for countries a store does not name.
   final String code;
 
+  /// The stores the figures come from.
+  final Set<Channel> stores;
+
+  /// [pageViews] split by store, to see which store matters in a country.
+  final Map<Channel, int> pageViewsByStore;
+
+  /// [store]'s part of [pageViews], or null without page views.
+  double? storeShare(Channel store) => pageViews == 0 ? null : (pageViewsByStore[store] ?? 0) / pageViews;
+
   /// App Store only: Google Play reports no impressions.
   final int impressions;
 
-  /// App Store product page views plus Google Play store listing visitors.
+  /// App Store product page views and Google Play store listing visitors.
   final int pageViews;
 
-  /// App Store first-time downloads plus Google Play store listing
+  /// App Store first-time downloads and Google Play store listing
   /// acquisitions.
   final int downloads;
 
@@ -25,6 +43,7 @@ class CountryRow {
   final int units;
 
   bool get isUnknown => code == 'zz';
+  bool get isEmpty => impressions == 0 && pageViews == 0 && downloads == 0 && units == 0;
   String get name => countryNames[code]?.$1 ?? code.toUpperCase();
 
   /// The language a store listing for this country would use.
@@ -34,6 +53,11 @@ class CountryRow {
 
   CountryRow operator +(CountryRow o) => CountryRow(
     code: code,
+    stores: {...stores, ...o.stores},
+    pageViewsByStore: {
+      for (final s in {...pageViewsByStore.keys, ...o.pageViewsByStore.keys})
+        s: (pageViewsByStore[s] ?? 0) + (o.pageViewsByStore[s] ?? 0),
+    },
     impressions: impressions + o.impressions,
     pageViews: pageViews + o.pageViews,
     downloads: downloads + o.downloads,
@@ -57,10 +81,26 @@ class LanguageRow {
 /// languages deserve a localized store listing.
 @immutable
 class CountryBreakdown {
-  const CountryBreakdown(this.countries);
+  /// [perStore] holds one row per country and store.
+  CountryBreakdown(this.perStore)
+    : countries = _sorted([for (final rows in _groupBy(perStore, (r) => r.code).values) rows.reduce((a, b) => a + b)]);
 
-  /// Most page views first, then downloads and units. Includes `zz`.
+  final List<CountryRow> perStore;
+
+  /// Both stores together, most page views first, then downloads and units.
+  /// Includes `zz`.
   final List<CountryRow> countries;
+
+  /// The stores with any figure.
+  Set<Channel> get stores => {for (final r in perStore) ...r.stores};
+
+  /// The same, for one store; every store when [store] is null.
+  CountryBreakdown forStore(Channel? store) => store == null
+      ? this
+      : CountryBreakdown([
+          for (final r in perStore)
+            if (r.stores.contains(store)) r,
+        ]);
 
   /// Countries a store does not name: Google Play groups countries with few
   /// visitors as "Other".
@@ -71,16 +111,23 @@ class CountryBreakdown {
   /// Known countries grouped by [CountryRow.language], ordered like
   /// [countries].
   List<LanguageRow> get languages {
-    final byLanguage = <String, List<CountryRow>>{};
-    for (final c in countries) {
-      if (!c.isUnknown) (byLanguage[c.language] ??= []).add(c);
-    }
+    final byLanguage = _groupBy(countries.where((c) => !c.isUnknown), (c) => c.language);
     final rows = [
       for (final MapEntry(key: language, value: rows) in byLanguage.entries)
         LanguageRow(language, [for (final r in rows) r.code], rows.reduce((a, b) => a + b)),
     ];
     return rows..sort((a, b) => _order(a.total, b.total));
   }
+
+  static Map<String, List<CountryRow>> _groupBy(Iterable<CountryRow> rows, String Function(CountryRow) key) {
+    final out = <String, List<CountryRow>>{};
+    for (final r in rows) {
+      (out[key(r)] ??= []).add(r);
+    }
+    return out;
+  }
+
+  static List<CountryRow> _sorted(List<CountryRow> rows) => rows..sort(_order);
 
   static int _order(CountryRow a, CountryRow b) {
     for (final (x, y) in [(a.pageViews, b.pageViews), (a.downloads, b.downloads), (a.units, b.units)]) {
@@ -99,32 +146,35 @@ class CountryBreakdown {
   }) async {
     final rows = await db
         .customSelect(
-          'SELECT country, SUM(impressions) AS impressions, SUM(page_views) AS page_views, '
+          'SELECT country, channel, SUM(impressions) AS impressions, SUM(page_views) AS page_views, '
           'SUM(downloads) AS downloads, 0 AS units FROM store_metrics '
-          "WHERE app_id = ?1 AND source = '' AND day BETWEEN ?2 AND ?3 GROUP BY country "
-          'UNION ALL SELECT country, 0, 0, 0, SUM(units) FROM revenues '
-          'WHERE app_id = ?1 AND day BETWEEN ?2 AND ?3 GROUP BY country',
+          "WHERE app_id = ?1 AND source = '' AND day BETWEEN ?2 AND ?3 GROUP BY country, channel "
+          'UNION ALL SELECT country, channel, 0, 0, 0, SUM(units) FROM revenues '
+          'WHERE app_id = ?1 AND day BETWEEN ?2 AND ?3 GROUP BY country, channel',
           variables: [Variable.withString(appId), Variable.withString(from), Variable.withString(to)],
           readsFrom: {db.storeMetrics, db.revenues},
         )
         .get();
-    final byCountry = <String, CountryRow>{};
+    final byKey = <String, CountryRow>{};
     for (final r in rows) {
       final code = r.read<String>('country');
+      final channel = Channel.values.byName(r.read<String>('channel'));
       final row = CountryRow(
         code: code,
+        stores: {channel},
+        pageViewsByStore: {channel: r.read<int?>('page_views') ?? 0},
         impressions: r.read<int?>('impressions') ?? 0,
         pageViews: r.read<int?>('page_views') ?? 0,
         downloads: r.read<int?>('downloads') ?? 0,
         units: r.read<int?>('units') ?? 0,
       );
-      byCountry[code] = byCountry[code] == null ? row : byCountry[code]! + row;
+      final key = '$code|${channel.name}';
+      byKey[key] = byKey[key] == null ? row : byKey[key]! + row;
     }
-    final countries = [
-      for (final c in byCountry.values)
-        if (c.impressions != 0 || c.pageViews != 0 || c.downloads != 0 || c.units != 0) c,
-    ]..sort(_order);
-    return CountryBreakdown(countries);
+    return CountryBreakdown([
+      for (final r in byKey.values)
+        if (!r.isEmpty) r,
+    ]);
   }
 }
 

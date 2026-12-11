@@ -194,6 +194,28 @@ void main() {
       expect(requests, isEmpty);
     });
 
+    test('when the API is off, Google\'s own message is shown once', () async {
+      answer = (_) => http.Response(
+        jsonEncode({
+          'error': {
+            'message':
+                'Google Play Android Developer API has not been used in project 1 before or it is disabled. Enable '
+                'it by visiting https://console.developers.google.com/apis/api/androidpublisher.googleapis.com/overview '
+                'then retry.',
+          },
+        }),
+        403,
+      );
+      await expectLater(
+        jobs().replyToReview(config, await review(Channel.googlePlay), 'Thanks'),
+        throwsA(
+          isA<SourceException>()
+              .having((e) => e.message, 'message', endsWith('then retry.'))
+              .having((e) => e.message, 'message', isNot(contains('permission'))),
+        ),
+      );
+    });
+
     test('a refused Google Play reply says which permission is missing and saves nothing', () async {
       answer = (_) => http.Response(
         jsonEncode({

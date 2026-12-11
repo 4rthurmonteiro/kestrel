@@ -51,6 +51,7 @@ class GooglePlayReviewReplies {
       400 => ' The reply may be too long: Google Play takes about 350 characters.',
       _ => '',
     };
-    throw SourceException(name, 'HTTP ${r.statusCode} $detail.$hint');
+    final sentence = RegExp(r'[.!?]$').hasMatch(detail.trim()) ? detail.trim() : '${detail.trim()}.';
+    throw SourceException(name, 'HTTP ${r.statusCode} $sentence$hint');
   }
 }

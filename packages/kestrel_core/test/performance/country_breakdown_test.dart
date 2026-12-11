@@ -79,6 +79,31 @@ void main() {
     expect((portuguese.total.pageViews, portuguese.total.units), (3, -1));
   });
 
+  test('says which stores each country comes from, and splits by store', () async {
+    final b = await CountryBreakdown.build(db, 'cards', from: '2026-12-01', to: '2026-12-07');
+    expect(b.stores, {Channel.appStore, Channel.googlePlay});
+    Set<Channel> stores(CountryBreakdown b, String code) => b.countries.firstWhere((c) => c.code == code).stores;
+    expect(stores(b, 'us'), {Channel.appStore, Channel.googlePlay});
+    expect(stores(b, 'id'), {Channel.googlePlay});
+    expect(stores(b, 'br'), {Channel.appStore, Channel.googlePlay}, reason: 'page views here, a refund there');
+    final us = b.countries.firstWhere((c) => c.code == 'us');
+    expect(us.pageViewsByStore, {Channel.appStore: 5, Channel.googlePlay: 131});
+    expect(us.storeShare(Channel.googlePlay), closeTo(131 / 136, 1e-9));
+    final english = b.languages.firstWhere((l) => l.language == 'English').total;
+    expect(english.pageViewsByStore[Channel.googlePlay], 131);
+
+    final appStore = b.forStore(Channel.appStore);
+    expect(appStore.countries.map((c) => c.code), ['us', 'br', 'pt']);
+    final usAppStore = appStore.countries.first;
+    expect((usAppStore.impressions, usAppStore.pageViews, usAppStore.downloads, usAppStore.units), (300, 5, 1, 0));
+    expect(appStore.unknown, isNull);
+
+    final play = b.forStore(Channel.googlePlay);
+    expect(play.countries.map((c) => c.code), ['zz', 'id', 'us', 'kr', 'br']);
+    expect(play.languages.map((l) => l.language), ['Indonesian', 'English', 'Korean', 'Portuguese']);
+    expect(b.forStore(null), same(b));
+  });
+
   test('countries without a name show their code', () {
     expect((const CountryRow(code: 'xk').name, const CountryRow(code: 'xk').language), ('XK', 'Other'));
   });
