@@ -26,6 +26,7 @@ class AppModel extends ChangeNotifier {
     required this.jobs,
     this._config,
     this.replyDrafter = const AppleIntelligenceDrafter(),
+    this.openUrl = openInBrowser,
   });
 
   final KestrelDatabase db;
@@ -34,6 +35,9 @@ class AppModel extends ChangeNotifier {
 
   /// Writes the first draft of a reply to a review.
   final ReplyDrafter replyDrafter;
+
+  /// Opens a web page in the default browser.
+  final Future<void> Function(Uri url) openUrl;
 
   static const defaultConfig = KestrelConfig(reportCurrency: 'BRL', countries: ['br', 'us'], apps: []);
 
@@ -194,6 +198,12 @@ class AppModel extends ChangeNotifier {
     _cancelling = true;
     super.dispose();
   }
+}
+
+/// Opens [url] with the system: the app is not sandboxed.
+Future<void> openInBrowser(Uri url) async {
+  final command = Platform.isMacOS ? 'open' : (Platform.isWindows ? 'explorer' : 'xdg-open');
+  await Process.run(command, ['$url']);
 }
 
 /// [e] for people: config problems without file paths and line numbers.

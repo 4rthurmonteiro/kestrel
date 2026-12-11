@@ -38,6 +38,7 @@ export 'src/performance/performance_report.dart';
 export 'src/performance/performance_series.dart';
 export 'src/performance/performance_sync_job.dart';
 export 'src/performance/records.dart';
+export 'src/performance/review_issues.dart';
 export 'src/performance/review_replies.dart';
 export 'src/performance/reviews.dart';
 export 'src/performance/sync.dart';

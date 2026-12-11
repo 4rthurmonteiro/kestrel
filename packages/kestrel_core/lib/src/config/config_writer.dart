@@ -39,6 +39,7 @@ class ConfigWriter {
         'ga4_property': ?a.ga4Property,
         if (a.seeds.isNotEmpty) 'seeds': a.seeds,
         if (a.track.isNotEmpty) 'track': a.track,
+        'github_repo': ?a.githubRepo,
       };
       for (final (i, e) in fields.entries.indexed) {
         out.writeln('  ${i == 0 ? '-' : ' '} ${e.key}: ${jsonEncode(e.value)}');

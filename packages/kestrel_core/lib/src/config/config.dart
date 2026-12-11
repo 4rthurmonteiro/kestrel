@@ -74,6 +74,7 @@ class AppConfig {
     this.seeds = const [],
     this.track = const [],
     this.about,
+    this.githubRepo,
   });
 
   /// Stable identifier in kebab case, used in commands and storage.
@@ -109,6 +110,9 @@ class AppConfig {
   /// replies to reviews.
   final String? about;
 
+  /// Where the app's issues live on GitHub, as `owner/repo`.
+  final String? githubRepo;
+
   AppConfig copyWith({List<String>? track}) => AppConfig(
     id: id,
     name: name,
@@ -122,6 +126,7 @@ class AppConfig {
     seeds: seeds,
     track: track ?? this.track,
     about: about,
+    githubRepo: githubRepo,
   );
 
   bool get onAppStore => appStoreId != null;

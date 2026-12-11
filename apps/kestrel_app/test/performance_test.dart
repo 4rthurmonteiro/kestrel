@@ -176,6 +176,7 @@ Future<KestrelDatabase> _open(
   WidgetTester tester, {
   KestrelJobs Function(KestrelDatabase)? jobs,
   ReplyDrafter? drafter,
+  Future<void> Function(Uri url)? openUrl,
 }) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
@@ -188,6 +189,7 @@ Future<KestrelDatabase> _open(
       database: db,
       jobs: jobs?.call(db),
       replyDrafter: drafter,
+      openUrl: openUrl,
       initialPage: 1,
       now: DateTime(2026, 12, 8),
     ),
@@ -305,6 +307,18 @@ void main() {
     expect(find.text('Turn on Apple Intelligence in System Settings to get a draft.'), findsOneWidget);
     expect(find.byKey(const Key('reply-draft')), findsNothing);
     expect(tester.widget<FilledButton>(find.byKey(const Key('reply-send'))).onPressed, isNull, reason: 'empty');
+  });
+
+  testWidgets('an issue needs the app\'s GitHub repository', (tester) async {
+    final opened = <Uri>[];
+    await _open(tester, openUrl: (url) async => opened.add(url));
+    await _reveal(tester, find.text('Reviews'));
+    final issue = find.text('Open an issue').first;
+    await _show(tester, issue);
+    await tester.tap(issue);
+    await tester.pumpAndSettle();
+    expect(find.text('Add the GitHub repository of Cards in Settings to open issues.'), findsOneWidget);
+    expect(opened, isEmpty);
   });
 
   testWidgets('star-only Google Play reviews have no reply button', (tester) async {

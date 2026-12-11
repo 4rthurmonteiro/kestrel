@@ -28,6 +28,7 @@ class KestrelApp extends StatelessWidget {
     this.database,
     this.jobs,
     this.replyDrafter,
+    this.openUrl,
     this.initialPage,
     this.now,
   });
@@ -46,6 +47,9 @@ class KestrelApp extends StatelessWidget {
 
   /// For tests. Apple Intelligence otherwise.
   final ReplyDrafter? replyDrafter;
+
+  /// For tests. The default browser otherwise.
+  final Future<void> Function(Uri url)? openUrl;
 
   /// 0 for keywords, 1 for performance, 2 for the website, 3 for settings.
   /// When null, settings until there is an app.
@@ -120,6 +124,7 @@ class _StartupState extends State<_Startup> {
     configPath: _configPath,
     config: config,
     replyDrafter: widget.app.replyDrafter ?? const AppleIntelligenceDrafter(),
+    openUrl: widget.app.openUrl ?? openInBrowser,
     jobs:
         widget.app.jobs ??
         KestrelJobs(

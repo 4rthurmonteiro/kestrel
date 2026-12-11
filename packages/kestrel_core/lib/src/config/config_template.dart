@@ -29,6 +29,7 @@ apps:
     play_package: com.example.paid  # from the Google Play URL: details?id=<this>
     seeds: [card game, deckbuilder] # starting keywords for research
     track: [card game]              # keywords to record rankings for every day
+    # github_repo: owner/repo       # optional: where "Open an issue" on a review files it
 
   # A free app with ads and subscriptions.
   # - id: my-free-app
