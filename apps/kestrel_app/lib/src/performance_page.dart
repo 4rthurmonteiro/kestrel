@@ -312,6 +312,16 @@ class _PerformancePageState extends State<PerformancePage> {
           builder: (_) =>
               ReplyDialog(model: widget.model, app: widget.model.config.appById(r.appId) ?? report.app, review: r),
         ),
+        onIssue: (r) {
+          final url = ReviewIssues.newIssueUrl(widget.model.config.appById(r.appId) ?? report.app, r);
+          if (url == null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Add the GitHub repository of ${report.app.name} in Settings to open issues.')),
+            );
+          } else {
+            widget.model.openUrl(url);
+          }
+        },
       ),
       if (_campaigns case final c? when c.campaigns.isNotEmpty) ...[
         const SizedBox(height: 20),
