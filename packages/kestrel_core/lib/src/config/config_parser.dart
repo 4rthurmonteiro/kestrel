@@ -54,7 +54,7 @@ class ConfigParser {
     'id', 'name', 'about', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
     'admob_app_ids', 'ga4_property', 'seeds', 'track', 'github_repo',
   };
-  static const _websiteKeys = {'search_console_property', 'drafts_dir'};
+  static const _websiteKeys = {'search_console_property', 'drafts_dir', 'draft_template', 'posts_dirs'};
   static const _storageKeys = {'database', 'raw_response_retention_days'};
 
   Future<KestrelConfig> parseFile(String path) async {
@@ -154,7 +154,12 @@ class ConfigParser {
           );
         }
         final drafts = ctx.optionalString(websiteNode, 'drafts_dir', 'website.drafts_dir');
-        website = WebsiteConfig(searchConsoleProperty: property, draftsDir: drafts);
+        website = WebsiteConfig(
+          searchConsoleProperty: property,
+          draftsDir: drafts,
+          draftTemplate: ctx.optionalString(websiteNode, 'draft_template', 'website.draft_template'),
+          postsDirs: List.unmodifiable(ctx.stringList(websiteNode, 'posts_dirs', 'website.posts_dirs') ?? const []),
+        );
       }
     }
 

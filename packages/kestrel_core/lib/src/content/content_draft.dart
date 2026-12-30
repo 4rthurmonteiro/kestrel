@@ -11,8 +11,8 @@ const _questionStarts = {
 };
 
 /// A file name for [keyword]: lowercase ASCII letters and digits joined by
-/// dashes, at most 60 characters.
-String slugify(String keyword) {
+/// dashes, at most [maxLength] characters.
+String slugify(String keyword, {int? maxLength = 60}) {
   const accents = {
     'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', //
     'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', //
@@ -20,7 +20,9 @@ String slugify(String keyword) {
   };
   final plain = keyword.toLowerCase().split('').map((c) => accents[c] ?? c).join();
   final slug = plain.replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
-  final cut = slug.length <= 60 ? slug : slug.substring(0, 60).replaceAll(RegExp(r'-+$'), '');
+  final cut = maxLength == null || slug.length <= maxLength
+      ? slug
+      : slug.substring(0, maxLength).replaceAll(RegExp(r'-+$'), '');
   return cut.isEmpty ? 'draft' : cut;
 }
 
@@ -76,6 +78,11 @@ String buildContentDraft(ContentSuggestion suggestion, {List<String> related = c
       )
       ..writeln();
   }
+  if (suggestion.trend case final trend?) {
+    out
+      ..writeln('Google Trends: ${trend.summary} (last 13 weeks against the 13 before).')
+      ..writeln();
+  }
   out
     ..writeln('Source: ${suggestion.source}.')
     ..writeln()
@@ -129,6 +136,63 @@ String buildContentDraft(ContentSuggestion suggestion, {List<String> related = c
   return out.toString();
 }
 
+final _placeholder = RegExp('%([a-z_]+)%');
+
+/// A draft in the website's own format: [template] with its placeholders
+/// filled in. In front matter values, text placeholders become quoted YAML
+/// strings; in its comments and in the body they are plain text.
+///
+/// | Placeholder | Value |
+/// |---|---|
+/// | `%keyword%`, `%title%` | the keyword, as searched and as a sentence |
+/// | `%slug%`, `%country%`, `%date%`, `%score%` | plain values |
+/// | `%reason%`, `%source%`, `%trend%` | the data behind the suggestion |
+/// | `%related%`, `%questions%` | related searches, one per line, as `- ...` and `### ...?` |
+///
+/// Throws a [FormatException] for a placeholder Kestrel does not know.
+String fillDraftTemplate(
+  String template,
+  ContentSuggestion suggestion, {
+  List<String> related = const [],
+  required DateTime now,
+}) {
+  String sentence(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+  final questions = related.where(isQuestion);
+  final text = {
+    'keyword': suggestion.keyword,
+    'title': '${sentence(suggestion.keyword)}${isQuestion(suggestion.keyword) ? '?' : ''}',
+    'reason': suggestion.reason,
+    'source': suggestion.source,
+    'trend': suggestion.trend?.summary ?? 'not checked',
+  };
+  final plain = {
+    'slug': slugify(suggestion.keyword),
+    'country': suggestion.country ?? 'all',
+    'date': now.toIso8601String().substring(0, 10),
+    'score': '${suggestion.score}',
+  };
+  final blocks = {
+    'related': [for (final r in related.where((r) => !isQuestion(r))) '- $r'].join('\n'),
+    'questions': [for (final q in questions) '### ${sentence(q)}?\n'].join('\n'),
+  };
+
+  final lines = template.replaceAll('\r\n', '\n').split('\n');
+  final end = lines.first.trim() == '---' ? lines.indexWhere((l) => l.trim() == '---', 1) : -1;
+  return [
+    for (final (i, line) in lines.indexed)
+      line.replaceAllMapped(_placeholder, (match) {
+        final name = match[1]!;
+        final inFrontMatter = i < end;
+        if (plain[name] case final value?) return value;
+        if (text[name] case final value?) {
+          return inFrontMatter && !line.trimLeft().startsWith('#') ? _yaml(value) : value;
+        }
+        if (blocks[name] case final value? when !inFrontMatter) return value;
+        throw FormatException('unknown placeholder ${match[0]} on line ${i + 1}');
+      }),
+  ].join('\n');
+}
+
 /// The path of the draft for [keyword] in [directory].
 String draftPath(String directory, String keyword, String? country) =>
     p.join(directory, '${slugify(keyword)}${country == null ? '' : '-$country'}.md');
@@ -145,6 +209,8 @@ Map<String, String> readFrontMatter(String markdown) {
     var value = line.substring(i + 1).trim();
     if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
       value = value.substring(1, value.length - 1).replaceAll(r'\"', '"').replaceAll(r'\\', r'\');
+    } else if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
+      value = value.substring(1, value.length - 1).replaceAll("''", "'");
     }
     fields[line.substring(0, i).trim()] = value;
   }

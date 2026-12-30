@@ -135,7 +135,7 @@ class AppConfig {
 
 @immutable
 class WebsiteConfig {
-  const WebsiteConfig({this.searchConsoleProperty, this.draftsDir});
+  const WebsiteConfig({this.searchConsoleProperty, this.draftsDir, this.draftTemplate, this.postsDirs = const []});
 
   /// Like `sc-domain:example.com` or `https://example.com/`.
   final String? searchConsoleProperty;
@@ -143,6 +143,14 @@ class WebsiteConfig {
   /// Where `kestrel content draft` saves drafts, relative to kestrel.yaml.
   /// Defaults to [defaultDraftsDir].
   final String? draftsDir;
+
+  /// A Markdown file `kestrel content draft` fills in instead of Kestrel's
+  /// own outline, relative to kestrel.yaml. See `fillDraftTemplate`.
+  final String? draftTemplate;
+
+  /// Folders with the website's Markdown posts, relative to kestrel.yaml, so
+  /// suggestions skip what is already written.
+  final List<String> postsDirs;
 
   static const defaultDraftsDir = 'content/drafts';
 }

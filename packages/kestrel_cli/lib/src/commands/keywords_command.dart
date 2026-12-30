@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -13,6 +14,7 @@ class KeywordsCommand extends Command<int> {
     addSubcommand(RelevanceCommand());
     addSubcommand(TrackCommand());
     addSubcommand(CalibrationCommand());
+    addSubcommand(TrendsCommand());
   }
 
   @override
@@ -99,11 +101,7 @@ class ResearchCommand extends KestrelCommand {
     final format = ReportFormat.values.byName(args['format'] as String);
     final quiet = args['quiet'] as bool;
 
-    final client = KestrelHttpClient(
-      inner: context.httpClient(),
-      sleep: context.sleep,
-      cache: FileHttpCache(p.join(kestrelHome(environment: context.environment), 'cache', 'http')),
-    );
+    final client = cachedClient();
     final db = openDatabase(config);
     try {
       final report =
@@ -299,5 +297,68 @@ class CalibrationCommand extends KestrelCommand {
     } finally {
       await db.close();
     }
+  }
+}
+
+/// Whether searches for some keywords are rising or falling, from Google
+/// Trends, and which related searches grew the most.
+class TrendsCommand extends KestrelCommand {
+  TrendsCommand() {
+    argParser
+      ..addOption('country', help: 'Country, two letters. Required.')
+      ..addOption('format', abbr: 'f', allowed: ['terminal', 'json'], defaultsTo: 'terminal');
+  }
+
+  @override
+  String get name => 'trends';
+
+  @override
+  String get description =>
+      'Show if Google searches for each keyword are rising or falling, and related searches that are growing. '
+      'Uses Google Trends, which is unofficial and limits requests. Quote keywords with spaces.';
+
+  @override
+  String get invocation => 'kestrel keywords trends <keyword> [...] --country br';
+
+  @override
+  Future<int> run() async {
+    final args = argResults!;
+    if (args.rest.isEmpty) throw UsageException('Give at least one keyword.', usage);
+    final country = (args.option('country') ?? '').trim().toLowerCase();
+    if (!RegExp(r'^[a-z]{2}$').hasMatch(country)) {
+      throw UsageException('Invalid country "$country". Use two letters, like br.', usage);
+    }
+    final client = cachedClient();
+    final trends = <KeywordTrend>[];
+    var failed = false;
+    try {
+      final source = GoogleTrendsSource(client);
+      for (final keyword in args.rest) {
+        try {
+          trends.add(await source.trend(keyword, country));
+        } on Exception catch (e) {
+          // Once Google limits requests, the next ones fail too.
+          failed = true;
+          context.err.writeln('Stopped at "$keyword". $e');
+          break;
+        }
+      }
+    } finally {
+      client.close();
+    }
+    if (args['format'] == 'json') {
+      context.out.writeln(const JsonEncoder.withIndent('  ').convert([for (final t in trends) t.toJson()]));
+    } else {
+      for (final t in trends) {
+        context.out.writeln('${t.keyword} (${country.toUpperCase()}): ${t.summary}');
+        if (t.top.isNotEmpty) context.out.writeln('  Related searches: ${t.top.take(10).join(', ')}');
+        if (t.relatedFailed) context.out.writeln('  Related searches: Google did not answer.');
+        if (t.rising.isNotEmpty) context.out.writeln('  Rising searches: ${t.rising.take(10).join(', ')}');
+      }
+      if (trends.isNotEmpty) {
+        context.out.writeln('\nLast 13 weeks against the 13 before, Google Trends. Seasons move these numbers too.');
+      }
+    }
+    return failed ? ExitCode.failure : ExitCode.ok;
   }
 }

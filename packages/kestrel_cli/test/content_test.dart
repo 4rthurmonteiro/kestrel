@@ -110,4 +110,46 @@ website:
     expect(out, contains('No data behind this keyword yet'));
     expect(await File(p.join(dir.path, 'elsewhere', 'solitaire-tips.md')).exists(), isTrue);
   });
+
+  group("the website's own posts and format", () {
+    late File post;
+    setUp(() async {
+      await File(p.join(dir.path, 'kestrel.yaml')).writeAsString('''
+report_currency: BRL
+countries: [br]
+apps: []
+website:
+  search_console_property: $property
+  drafts_dir: drafts
+  draft_template: template.md
+  posts_dirs: [posts]
+''');
+      await File(p.join(dir.path, 'template.md')).writeAsString('---\nkeyword: %keyword%\n---\n%trend%\n');
+      post = File(p.join(dir.path, 'posts', 'solitaire.md'));
+      await post.create(recursive: true);
+      await post.writeAsString("---\nkeyword: 'solitaire tips'\n---\n");
+    });
+
+    test('draft fills the template, named by its address, and warns about a similar post', () async {
+      final (code, _, err) = await run(['content', 'draft', 'tips for solitaire', '--country', 'br']);
+      expect(code, 0, reason: err);
+      expect(err, contains('${post.path} already covers "solitaire tips"'));
+      final draft = File(p.join(dir.path, 'drafts', 'tips-for-solitaire.md'));
+      expect(await draft.readAsString(), '---\nkeyword: "tips for solitaire"\n---\nnot checked\n');
+    });
+
+    test('a missing posts folder or template is an error, not a repeated post', () async {
+      await File(p.join(dir.path, 'template.md')).delete();
+      expect((await run(['content', 'draft', 'x'])).$3, contains('draft_template does not exist'));
+      await Directory(p.join(dir.path, 'posts')).delete(recursive: true);
+      final (code, _, err) = await run(['content', 'suggest']);
+      expect(code, 1);
+      expect(err, contains('website.posts_dirs does not exist'));
+    });
+  });
+
+  test('--trends needs a country', () async {
+    expect((await run(['content', 'suggest', '--trends'])).$1, 64);
+    expect((await run(['content', 'draft', 'x', '--trends'])).$1, 64);
+  });
 }

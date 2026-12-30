@@ -62,6 +62,7 @@ kestrel init                     create kestrel.yaml
 kestrel keywords research <seed> expand and score keywords
 kestrel keywords relevance ...   mark keywords core, related or irrelevant for an app
 kestrel keywords track           record today's rankings for tracked keywords
+kestrel keywords trends <k>      searches rising or falling, from Google Trends
 kestrel keywords calibration     compare the popularity estimate with official numbers
 kestrel metadata record <app>    record a title, subtitle or keywords change
 kestrel metadata compare <n>     compare rankings before and after a change
@@ -92,7 +93,7 @@ kestrel doctor                   check config, credentials and connectivity
 # <<< kestrel
 ```
 
-`kestrel content suggest` and `kestrel content draft` read the database only and make no network requests. A draft is a Markdown file in `website.drafts_dir` with `status: draft` and `review: required` in its front matter, the data behind it, title ideas, an outline from related searches and a checklist. Kestrel writes no article text and has no way to publish: a person writes the post and publishes it with their own tools. An existing draft is never replaced without `--force`.
+`kestrel content suggest` and `kestrel content draft` read the database and local files only and make no network requests, except to Google Trends with `--trends`. With `website.draft_template`, the draft is that file with its placeholders filled in (`%keyword%`, `%title%`, `%slug%`, `%country%`, `%date%`, `%score%`, `%reason%`, `%source%`, `%trend%`, `%related%`, `%questions%`) and is named by its address, without the country. A draft is a Markdown file in `website.drafts_dir` with `status: draft` and `review: required` in its front matter, the data behind it, title ideas, an outline from related searches and a checklist. Kestrel writes no article text and has no way to publish: a person writes the post and publishes it with their own tools. An existing draft is never replaced without `--force`.
 
 `kestrel report <app>` reads only the database. Every number carries its source and type (Official, Derived or Estimated) in every format, and estimated values are marked with `~` in the terminal.
 
@@ -163,6 +164,8 @@ apps:
 website:
   search_console_property: sc-domain:example.com
   drafts_dir: content/drafts         # optional: where `kestrel content draft` saves drafts
+  draft_template: draft.md           # optional: your site's post format, see examples/draft-template.md
+  posts_dirs: [content/blog]         # optional: posts already written, not suggested again
 ```
 
 ## Credentials
@@ -193,7 +196,8 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | Google Play autocomplete and search | keyword discovery, competitors | internal suggest RPC and data embedded in store pages, fragile | built |
 | Google autocomplete | web keyword discovery | public endpoint | built |
 | Apple Ads Platform API | official App Store search popularity (`search-term-popularity` insights, 1 to 100 across all genres, weekly) | your Apple Ads account, OAuth client credentials with an ES256 client secret | built, tested with responses written from Apple's documentation; not yet run against a real account |
-| Google Ads API Keyword Planner | Google average monthly searches (`generateKeywordHistoricalMetrics`) | your Google Ads account, OAuth refresh token, a Google Cloud project with Basic access or higher | built, tested with responses written from Google's documentation; not yet run against a real account |
+| Google Ads API Keyword Planner | Google average monthly searches (`generateKeywordHistoricalMetrics`) and keyword ideas (`generateKeywordIdeas`) | your Google Ads account, OAuth refresh token, a Google Cloud project with Basic access or higher | built, tested with responses written from Google's documentation; not yet run against a real account |
+| Google Trends | whether searches for a keyword rise or fall, related searches | endpoints of the Trends website, unofficial, fragile and rate limited; the official API is invite-only | built |
 | App Store Connect API | impressions, page views, downloads by source, sales, subscriptions, customer reviews | API key (`.p8`), Analytics Reports API and sales reports | built, tested with fixtures written from Apple's documentation |
 | Google Play Console | installs, store listing visitors and conversion, sales, subscriptions, reviews | reports exported to a Google Cloud Storage bucket, service account | built, tested with fixtures written from Google's documentation |
 | AdMob API | ad revenue, impressions, eCPM | OAuth, installed-app flow on a loopback address | built, tested with fixtures written from Google's documentation |

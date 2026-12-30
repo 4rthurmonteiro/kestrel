@@ -254,8 +254,11 @@ apps:
         'google,app-store',
       ]);
       expect(code, 0, reason: err);
-      expect(googleAds, hasLength(1));
-      expect(googleAds.single.headers['authorization'], 'Bearer ya29.test');
+      expect(googleAds.map((r) => r.url.path.split(':').last), [
+        'generateKeywordIdeas',
+        'generateKeywordHistoricalMetrics',
+      ]);
+      expect(googleAds.map((r) => r.headers['authorization']).toSet(), {'Bearer ya29.test'});
       expect(err, contains('Official popularity, Apple Ads: not set up'));
       expect(out, contains('Searches/mo'));
       expect(out, contains('Pop without * is official: Google Ads Keyword Planner'));
@@ -309,9 +312,28 @@ apps:
       final report = jsonDecode(out) as Map;
       expect((report['results'] as List).every((r) => (r as Map)['popularity']['type'] == 'estimated'), isTrue);
       expect(
-        (report['errors'] as List).single['message'],
-        allOf(contains('unavailable, using estimates'), contains('PERMISSION_DENIED')),
+        [for (final e in report['errors'] as List) (e as Map)['message']],
+        [
+          allOf(contains('keyword ideas unavailable'), contains('PERMISSION_DENIED')),
+          allOf(contains('unavailable, using estimates'), contains('PERMISSION_DENIED')),
+        ],
       );
+    });
+
+    test('trends needs a keyword and a country, and stops when Google limits requests', () async {
+      expect((await runWithAds(['keywords', 'trends', 'card game'])).$1, 64);
+      expect((await runWithAds(['keywords', 'trends', '--country', 'br'])).$1, 64);
+      final (code, _, err) = await runWithAds([
+        'keywords',
+        'trends',
+        'card game',
+        'solitaire',
+        '--country',
+        'br',
+      ], handler: (r) async => http.Response('', r.url.path == '/trends/' ? 200 : 429));
+      expect(code, 1);
+      expect(err, allOf(contains('Stopped at "card game"'), contains('limiting requests')));
+      expect(err, isNot(contains('solitaire')));
     });
   });
 }

@@ -149,6 +149,13 @@ abstract class KestrelCommand extends Command<int> {
     KestrelDatabase.pathFor(config?.storage ?? const StorageConfig(), environment: context.environment),
   );
 
+  /// An HTTP client that keeps answers in the Kestrel home.
+  KestrelHttpClient cachedClient() => KestrelHttpClient(
+    inner: context.httpClient(),
+    sleep: context.sleep,
+    cache: FileHttpCache(p.join(kestrelHome(environment: context.environment), 'cache', 'http')),
+  );
+
   AppConfig requireApp(KestrelConfig config, String id) =>
       config.appById(id) ??
       (throw CommandFailure('No app "$id" in $configPath. Apps: ${config.apps.map((a) => a.id).join(', ')}'));

@@ -36,13 +36,60 @@ abstract class _ContentSubcommand extends KestrelCommand {
 
   /// `website.drafts_dir` from kestrel.yaml, relative to it, or --dir.
   String draftsDir(KestrelConfig? config) {
-    final given = argResults!['dir'] as String?;
-    final base = config == null ? context.workingDirectory : p.dirname(configPath);
-    final dir = expandHome(
-      given ?? config?.website?.draftsDir ?? WebsiteConfig.defaultDraftsDir,
-      environment: context.environment,
-    );
-    return p.normalize(p.isAbsolute(dir) ? dir : p.join(given == null ? base : context.workingDirectory, dir));
+    final given = argResults!.options.contains('dir') ? argResults!['dir'] as String? : null;
+    return given == null
+        ? configRelative(config, config?.website?.draftsDir ?? WebsiteConfig.defaultDraftsDir)
+        : resolve(context.workingDirectory, given);
+  }
+
+  /// A path from kestrel.yaml, which is relative to that file.
+  String configRelative(KestrelConfig? config, String path) =>
+      resolve(config == null ? context.workingDirectory : p.dirname(configPath), path);
+
+  String resolve(String base, String path) {
+    final expanded = expandHome(path, environment: context.environment);
+    return p.normalize(p.isAbsolute(expanded) ? expanded : p.join(base, expanded));
+  }
+
+  /// Posts in `website.posts_dirs` and drafts already saved.
+  Future<List<ExistingPost>> existingPosts(KestrelConfig? config) async {
+    final posts = {for (final d in config?.website?.postsDirs ?? const <String>[]) configRelative(config, d)};
+    for (final d in posts) {
+      if (!await Directory(d).exists()) {
+        throw CommandFailure('The folder $d in website.posts_dirs does not exist. Fix it in $configPath.');
+      }
+    }
+    final drafts = draftsDir(config);
+    return readExistingPosts([...posts, if (!posts.contains(drafts) && await Directory(drafts).exists()) drafts]);
+  }
+
+  void addTrends(String help) => argParser.addFlag('trends', negatable: false, help: help);
+
+  /// Adds Google Trends to [suggestions]. Trends is unofficial and limits
+  /// requests, so the first failure stops asking and is only reported.
+  Future<List<ContentSuggestion>> withTrends(List<ContentSuggestion> suggestions, String country) async {
+    final client = cachedClient();
+    try {
+      final trends = GoogleTrendsSource(client);
+      final out = <ContentSuggestion>[];
+      var failed = false;
+      for (final s in suggestions) {
+        if (failed) {
+          out.add(s);
+          continue;
+        }
+        try {
+          out.add(s.copyWith(trend: await trends.trend(s.keyword, country)));
+        } on Exception catch (e) {
+          failed = true;
+          context.err.writeln('Trends skipped from "${s.keyword}" on. $e');
+          out.add(s);
+        }
+      }
+      return out;
+    } finally {
+      client.close();
+    }
   }
 
   void addDir() => argParser.addOption('dir', help: 'Drafts folder. Defaults to website.drafts_dir in kestrel.yaml.');
@@ -51,6 +98,9 @@ abstract class _ContentSubcommand extends KestrelCommand {
 class _Suggest extends _ContentSubcommand {
   _Suggest() {
     addCountry();
+    addTrends(
+      'Ask Google Trends if searches for each suggestion are rising or falling. Needs --country and makes network requests.',
+    );
     argParser
       ..addOption('limit', help: 'Most suggestions to show.', defaultsTo: '20')
       ..addOption('format', abbr: 'f', allowed: ReportFormat.values.map((f) => f.name), defaultsTo: 'terminal')
@@ -63,18 +113,25 @@ class _Suggest extends _ContentSubcommand {
   @override
   String get description =>
       'Pages to improve and posts to write, from Search Console content opportunities and Google keywords '
-      'your website gets no impressions for. Reads saved data only.';
+      'your website gets no impressions for. Keywords one page would answer are joined, and posts in '
+      'website.posts_dirs are not suggested again. Reads saved data only, except with --trends.';
 
   @override
   Future<int> run() async {
     final args = argResults!;
     final limit = int.tryParse(args['limit'] as String);
     if (limit == null || limit < 1) throw UsageException('--limit must be a whole number, 1 or more.', usage);
+    if ((args['trends'] as bool) && country() == null) throw UsageException('--trends needs --country.', usage);
     final config = await loadConfigIfPresent();
     final db = openDatabase(config);
     try {
-      final suggestions = await ContentPlanner(db)
-          .suggest(property: config?.website?.searchConsoleProperty, country: country(), limit: limit);
+      var suggestions = await ContentPlanner(db).suggest(
+        property: config?.website?.searchConsoleProperty,
+        country: country(),
+        limit: limit,
+        existing: await existingPosts(config),
+      );
+      if (args['trends'] as bool) suggestions = await withTrends(suggestions, country()!);
       final rendered = renderContentSuggestions(suggestions, ReportFormat.values.byName(args['format'] as String));
       final output = args['output'] as String?;
       if (output == null) {
@@ -96,6 +153,7 @@ class _Draft extends _ContentSubcommand {
   _Draft() {
     addCountry();
     addDir();
+    addTrends('Add what Google Trends says about the keyword. Needs --country and makes network requests.');
     argParser.addFlag('force', negatable: false, help: 'Replace a draft that already exists.');
   }
 
@@ -105,7 +163,8 @@ class _Draft extends _ContentSubcommand {
   @override
   String get description =>
       'Save a Markdown draft for a keyword: the data behind it, title ideas, an outline from related searches '
-      'and a checklist. You write, check and publish it; Kestrel never publishes.';
+      'and a checklist. With website.draft_template in kestrel.yaml, the draft uses your website\'s own format. '
+      'You write, check and publish it; Kestrel never publishes.';
 
   @override
   String get invocation => 'kestrel content draft <keyword> [--country br]';
@@ -116,14 +175,32 @@ class _Draft extends _ContentSubcommand {
     if (args.rest.isEmpty) throw UsageException('Give the keyword to write about.', usage);
     final keyword = args.rest.join(' ').trim();
     final countryCode = country();
+    if ((args['trends'] as bool) && countryCode == null) throw UsageException('--trends needs --country.', usage);
     final config = await loadConfigIfPresent();
     final property = config?.website?.searchConsoleProperty;
+    final templatePath = config?.website?.draftTemplate;
+    final template = templatePath == null ? null : File(configRelative(config, templatePath));
+    if (template != null && !await template.exists()) {
+      throw CommandFailure('The file ${template.path} in website.draft_template does not exist.');
+    }
+    // A website's own format is one file per address, so no country in the name.
+    final directory = draftsDir(config);
+    final file = File(draftPath(directory, keyword, template == null ? countryCode : null));
+    if (await file.exists() && !(args['force'] as bool)) {
+      throw CommandFailure('${file.path} already exists. It may hold your edits; use --force to replace it.');
+    }
+    final covered = (await existingPosts(config))
+        .where((e) => !p.equals(e.path, file.path) && sameTopic(e.keyword, keyword))
+        .firstOrNull;
+    if (covered != null) {
+      context.err.writeln('Note: ${covered.path} already covers "${covered.keyword}". Consider improving it instead.');
+    }
     final db = openDatabase(config);
     final String markdown;
-    final ContentSuggestion suggestion;
+    ContentSuggestion suggestion;
     try {
       final planner = ContentPlanner(db);
-      final all = await planner.suggest(property: property, country: countryCode, limit: 1000);
+      final all = await planner.suggest(property: property, country: countryCode, limit: 1000, group: false);
       suggestion =
           all.where((s) => s.keyword.toLowerCase() == keyword.toLowerCase()).firstOrNull ??
           ContentSuggestion(
@@ -135,15 +212,25 @@ class _Draft extends _ContentSubcommand {
             source: 'none',
           );
       final related = await planner.related(keyword, property: property, country: countryCode);
-      markdown = buildContentDraft(suggestion, related: related, now: context.clock());
+      if (args['trends'] as bool) suggestion = (await withTrends([suggestion], countryCode!)).single;
+      if (template == null) {
+        markdown = buildContentDraft(suggestion, related: related, now: context.clock());
+      } else {
+        try {
+          markdown = fillDraftTemplate(
+            await template.readAsString(),
+            suggestion,
+            related: related,
+            now: context.clock(),
+          );
+        } on FormatException catch (e) {
+          throw CommandFailure('${template.path}: ${e.message}');
+        }
+      }
     } finally {
       await db.close();
     }
 
-    final file = File(draftPath(draftsDir(config), keyword, countryCode));
-    if (await file.exists() && !(args['force'] as bool)) {
-      throw CommandFailure('${file.path} already exists. It may hold your edits; use --force to replace it.');
-    }
     await file.parent.create(recursive: true);
     await file.writeAsString(markdown);
     context.out

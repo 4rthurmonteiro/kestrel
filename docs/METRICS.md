@@ -204,7 +204,18 @@ Research on the Google channel uses Google autocomplete for popularity (section 
 - Search Console queries that contain every word of a seed join the keywords, up to `--limit` of them, most impressions first.
 - Every Google keyword shows the website's impressions, CTR and position for that exact query, with the content opportunity mark.
 
-Keyword Planner volumes (section 1) are not used yet: that access path is still to validate.
+- With Google Ads set up, Keyword Planner ideas for the seeds join too, up to `--limit` of them, most searched first. They may share no word with a seed. Popularity then comes from Keyword Planner (section 1). This path is still to validate with a real account.
+
+### Search trend
+
+`kestrel keywords trends` and `--trends` on the content commands ask Google Trends for the last 12 months, one keyword at a time. Type: Derived, from an unofficial source.
+
+```
+change = average of the last 13 complete weeks / average of the 13 before − 1
+rising: change ≥ 20%    falling: change ≤ −20%    otherwise steady
+```
+
+A week without enough searches counts as 0. When fewer than half of the weeks in either period have data, the trend is "too few searches", which is common for long keywords. Google scales each keyword to its own best week, so the numbers do not compare two keywords, and seasons move them too. The trend is shown to help choose and does not change any score.
 
 ## 7. Content suggestions
 
@@ -218,7 +229,11 @@ Keyword Planner volumes (section 1) are not used yet: that access path is still 
 
 Search Console data is the last 28 stored days. Keywords marked `irrelevant` for any app are left out. A keyword appears once per country, with its best suggestion.
 
-A draft (`kestrel content draft <keyword>`) lists the related searches Kestrel knows: Search Console queries and researched keywords that contain every word of the keyword, most impressions first. Those that start with a question word (how, what, why, como, qual...) become FAQ headings, the others outline sections.
+Keywords one page would answer become one suggestion: the best score leads and the others are listed as "also answers". To compare two keywords, Kestrel drops accents and filler words (how, many, quantos, de...) and folds simple plurals. They are the same topic when the remaining words are equal, when one keyword has all the words of the other and they share two or more, or when they share at least 60% of all their words.
+
+Posts in `website.posts_dirs` and saved drafts count as written, by the `keyword` in their front matter (else the title, else the file name). A new post on the same topic is not suggested; if Search Console already shows impressions for it, it becomes "Improve page" for that post.
+
+A draft (`kestrel content draft <keyword>`) lists the related searches Kestrel knows: Search Console queries and researched keywords that contain every word of the keyword or are the same topic, most impressions first. Those that start with a question word (how, what, why, como, qual...) become FAQ headings, the others outline sections.
 
 ## Open questions
 

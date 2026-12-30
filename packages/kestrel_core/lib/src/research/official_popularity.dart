@@ -16,6 +16,17 @@ class OfficialPopularity {
   final String? period;
 }
 
+/// A service that suggests keywords related to seeds, beyond the ones that
+/// contain them.
+abstract interface class KeywordIdeaSource {
+  /// Shown in progress messages, like `Google Ads Keyword Planner`.
+  String get label;
+
+  /// Up to [limit] normalized ideas for [seeds] in [country], most searched
+  /// first.
+  Future<List<String>> ideas(List<String> seeds, String country, {int limit = 20});
+}
+
 /// A service that gives official popularity for many keywords at once.
 abstract interface class PopularitySource {
   /// Shown as the metric's source, like `Apple Ads search popularity`.

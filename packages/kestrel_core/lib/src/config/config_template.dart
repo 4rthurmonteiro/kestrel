@@ -45,6 +45,8 @@ apps:
 # website:
 #   search_console_property: sc-domain:example.com
 #   drafts_dir: content/drafts      # where `kestrel content draft` saves drafts
+#   draft_template: draft.md        # your site's post format, with placeholders like %keyword%
+#   posts_dirs: [content/blog]      # posts already written, so they are not suggested again
 
 # Storage (optional).
 # storage:

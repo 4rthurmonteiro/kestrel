@@ -247,8 +247,19 @@ class KeywordResearch {
           keywords.addAll(fromSearch);
         }
 
-        var officialValues = const <String, OfficialPopularity>{};
         final officialSource = official[channel];
+        if (officialSource case final KeywordIdeaSource ideaSource) {
+          try {
+            onProgress?.call('${channel.label} ${country.toUpperCase()}: ideas from ${ideaSource.label}');
+            final known = keywords.map(normalizeKeyword).toSet();
+            final ideas = await ideaSource.ideas(request.seeds, country, limit: request.expander.maxKeywords);
+            keywords.addAll(ideas.where(known.add));
+          } on Object catch (e) {
+            errors.add(ResearchError(country: country, channel: channel, message: 'keyword ideas unavailable: $e'));
+          }
+        }
+
+        var officialValues = const <String, OfficialPopularity>{};
         final wanted = keywords.where((k) => relevances[k] != Relevance.irrelevant).toList();
         if (officialSource != null && wanted.isNotEmpty) {
           try {
