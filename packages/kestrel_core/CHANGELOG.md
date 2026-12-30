@@ -1,3 +1,10 @@
+## Unreleased
+
+- `GoogleTrendsSource`: trend and related searches per keyword, from the endpoints of the Trends website.
+- `KeywordPlannerSource.ideas` (`generateKeywordIdeas`), behind `KeywordIdeaSource`. `KeywordResearch` adds the ideas on Google.
+- `ContentPlanner` joins keywords one page would answer and skips posts that exist (`sameTopic`, `readExistingPosts`).
+- `fillDraftTemplate` and config `website.draft_template` and `website.posts_dirs`.
+
 ## 0.8.0
 
 - Official popularity: `AppleAdsPopularitySource` (Apple Ads Platform API search term popularity, 1 to 100) and `KeywordPlannerSource` (Google Ads API average monthly searches, on a log scale), behind `PopularitySource`. `KeywordResearch` uses them when given, keeps the estimate next to each official number, and falls back to estimates when a service fails. Responses in tests are synthetic, written from Apple's and Google's documentation.

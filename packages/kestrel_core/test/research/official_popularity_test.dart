@@ -49,6 +49,17 @@ class _Official implements PopularitySource {
   }
 }
 
+class _Planner extends _Official implements KeywordIdeaSource {
+  _Planner(this.found) : super(const {});
+
+  /// Null fails.
+  final List<String>? found;
+
+  @override
+  Future<List<String>> ideas(List<String> seeds, String country, {int limit = 20}) async =>
+      found ?? (throw SourceException('Planner', 'no access'));
+}
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -257,6 +268,38 @@ void main() {
       expect(sent.headers.containsKey('developer-token'), isFalse);
     });
 
+    test('ideas are the most searched first, without the seeds or ideas with no volume', () async {
+      late http.Request sent;
+      final source = KeywordPlannerSource(
+        tokens: _Tokens(),
+        customerId: '1234567890',
+        client: _client((r) async {
+          sent = r;
+          return http.Response(
+            jsonEncode({
+              'results': [
+                for (final (text, searches) in [('card game', '900'), ('solitaire', '50'), ('Deck  Builder', '700')])
+                  {
+                    'text': text,
+                    'keywordIdeaMetrics': {'avgMonthlySearches': searches},
+                  },
+                {'text': 'no volume'},
+              ],
+            }),
+            200,
+          );
+        }),
+      );
+      expect(await source.ideas(['Card Game'], 'br'), ['deck builder', 'solitaire']);
+      expect(await source.ideas(['Card Game'], 'br', limit: 1), ['deck builder']);
+      expect(sent.url.path, endsWith('/customers/1234567890:generateKeywordIdeas'));
+      final body = jsonDecode(sent.body) as Map;
+      expect(body['keywordSeed'], {
+        'keywords': ['card game'],
+      });
+      expect(body['geoTargetConstants'], ['geoTargetConstants/2076']);
+    });
+
     test('errors keep the Google Ads detail and the access hint', () async {
       final source = KeywordPlannerSource(
         tokens: _Tokens(),
@@ -372,6 +415,16 @@ void main() {
       expect(terminal, contains('Pop without * is official: Fake official popularity.'));
       final csv = renderKeywordReport(report, ReportFormat.csv);
       expect(csv.split('\r\n').first, contains('estimated_popularity,monthly_searches'));
+    });
+
+    test('ideas join the keywords and are scored; without them research goes on', () async {
+      final report = await research(_Planner(['card game duel', 'deck builder'])).run(request);
+      expect(report.results.map((r) => r.keyword), unorderedEquals(['card game', 'card game duel', 'deck builder']));
+      expect(report.errors, isEmpty);
+
+      final without = await research(_Planner(null)).run(request);
+      expect(without.results, hasLength(2));
+      expect(without.errors.single.message, contains('keyword ideas unavailable'));
     });
 
     test('a failing service falls back to estimates and says so', () async {

@@ -32,7 +32,12 @@ void main() {
       ),
       AppConfig(id: 'c', name: 'No ads', model: BusinessModel.free, playPackage: 'com.a.c'),
     ],
-    website: WebsiteConfig(searchConsoleProperty: 'sc-domain:example.com', draftsDir: 'x'),
+    website: WebsiteConfig(
+      searchConsoleProperty: 'sc-domain:example.com',
+      draftsDir: 'x',
+      draftTemplate: 'draft.md',
+      postsDirs: ['blog', 'en/blog'],
+    ),
     storage: StorageConfig(databasePath: '~/k.db', rawResponseRetentionDays: 0),
   );
 
@@ -52,6 +57,8 @@ void main() {
     expect(back.countries, ['br', 'no']);
     expect(back.appStoreProviderToken, '12345');
     expect(back.website!.draftsDir, 'x');
+    expect(back.website!.draftTemplate, 'draft.md');
+    expect(back.website!.postsDirs, ['blog', 'en/blog']);
     expect(back.storage.databasePath, '~/k.db');
     expect(back.storage.rawResponseRetentionDays, 0);
   });

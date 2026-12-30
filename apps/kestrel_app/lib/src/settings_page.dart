@@ -57,6 +57,8 @@ class _SettingsPageState extends State<SettingsPage> {
         website: WebsiteConfig(
           searchConsoleProperty: website.isEmpty ? null : website,
           draftsDir: c.website?.draftsDir,
+          draftTemplate: c.website?.draftTemplate,
+          postsDirs: c.website?.postsDirs ?? const [],
         ),
       ),
     );

@@ -12,6 +12,7 @@ kestrel keywords relevance set my-app irrelevant "card game free"
 kestrel keywords relevance list my-app
 kestrel keywords track                     # rankings for every app's `track` keywords
 kestrel keywords track --app my-app --json
+kestrel keywords trends "card game" --country br   # rising or falling, from Google Trends
 kestrel keywords calibration               # estimate vs Apple Ads and Keyword Planner
 
 kestrel metadata record my-app --note "New subtitle" --store app-store --date 2026-12-01
@@ -35,6 +36,7 @@ kestrel website report --opportunities --country br
 kestrel keywords research "card game" --channel google --country br
 
 kestrel content suggest                    # pages to improve and posts to write
+kestrel content suggest --country br --trends   # with Google Trends for each one
 kestrel content draft "card game rules" --country br
 kestrel content list
 
@@ -49,7 +51,7 @@ kestrel daily                              # what the schedule runs: sync, then 
 `daily`, `sync` and `keywords track` went. Nothing stays running between
 runs, and `--dry-run` prints the schedule to set it up by hand.
 
-`content suggest` reads only saved data: Search Console content opportunities
+`content suggest` reads only saved data, unless `--trends` is given: Search Console content opportunities
 and Google keywords the website gets no impressions for. `content draft`
 saves a Markdown outline marked `status: draft` for you to write and publish
 yourself. Kestrel never publishes.

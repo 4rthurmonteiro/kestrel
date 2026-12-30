@@ -22,7 +22,7 @@ int searchVolumePopularity(int searches) => (20 * log(max(searches, 0) + 1) / ln
 /// (`generateKeywordHistoricalMetrics`). Optional: it needs a Google Ads
 /// account and a Google Cloud project with Google Ads API access at Basic
 /// level or higher. Without it, Google keywords keep Kestrel's estimate.
-class KeywordPlannerSource implements PopularitySource {
+class KeywordPlannerSource implements PopularitySource, KeywordIdeaSource {
   KeywordPlannerSource({
     required this.client,
     required this.tokens,
@@ -43,6 +43,9 @@ class KeywordPlannerSource implements PopularitySource {
   static const apiVersion = 'v26';
   static const name = 'Google Ads Keyword Planner';
   static const keywordsPerRequest = 1000;
+
+  /// The most seeds Google takes in one request for ideas.
+  static const seedsPerRequest = 20;
 
   final KestrelHttpClient client;
   final AccessTokenProvider tokens;
@@ -107,27 +110,66 @@ class KeywordPlannerSource implements PopularitySource {
     final found = <String, OfficialPopularity>{};
     for (var i = 0; i < terms.length; i += keywordsPerRequest) {
       final chunk = terms.sublist(i, min(i + keywordsPerRequest, terms.length));
-      final json = await postGoogleJson(
-        client,
-        tokens,
-        Uri.https(host, '/$apiVersion/customers/$customerId:generateKeywordHistoricalMetrics'),
-        requestBody(chunk, country),
-        source: name,
-        hint:
-            'Check google_ads.customer_id, that the signed-in user can open that account (add '
-            'google_ads.login_customer_id for a manager account), and that your Google Cloud project has Google Ads '
-            'API access at Basic level or higher.',
-        headers: {
-          'login-customer-id': ?loginCustomerId,
-          if (developerToken case final token? when !token.isEmpty) 'developer-token': token.reveal(),
-        },
-        cacheFor: const Duration(days: 7),
-      );
-      found.addAll(parseResults(json));
+      found.addAll(parseResults(await _post('generateKeywordHistoricalMetrics', requestBody(chunk, country))));
     }
     return {
       for (final t in terms)
         if (found[t] != null) t: found[t]!,
     };
   }
+
+  /// Keywords Google relates to [seeds] (`generateKeywordIdeas`), including
+  /// ones that share no word with them. Ideas without a volume are left out.
+  @override
+  Future<List<String>> ideas(List<String> seeds, String country, {int limit = 20}) async {
+    final terms = {for (final s in seeds) normalizeKeyword(s)}.where((s) => s.isNotEmpty).toList();
+    final volumes = <String, int>{};
+    for (var i = 0; i < terms.length; i += seedsPerRequest) {
+      final json = await _post('generateKeywordIdeas', {
+        'keywordSeed': {'keywords': terms.sublist(i, min(i + seedsPerRequest, terms.length))},
+        'geoTargetConstants': [geoTarget(country)],
+        'keywordPlanNetwork': 'GOOGLE_SEARCH',
+        'includeAdultKeywords': false,
+        'pageSize': 1000,
+      });
+      volumes.addAll(parseIdeas(json));
+    }
+    final ranked = volumes.entries.where((e) => !terms.contains(e.key)).toList()
+      ..sort((a, b) {
+        final byVolume = b.value.compareTo(a.value);
+        return byVolume != 0 ? byVolume : a.key.compareTo(b.key);
+      });
+    return [for (final e in ranked.take(limit)) e.key];
+  }
+
+  /// Monthly searches per idea.
+  static Map<String, int> parseIdeas(Object? json) {
+    if (json is! Map) throw SourceFormatException(name, 'the answer is not an object');
+    final results = json['results'];
+    final out = <String, int>{};
+    for (final r in results is List ? results : const []) {
+      if (r is! Map || r['text'] is! String) continue;
+      final metrics = r['keywordIdeaMetrics'];
+      final searches = int.tryParse('${metrics is Map ? metrics['avgMonthlySearches'] : null}');
+      if (searches != null && searches > 0) out[normalizeKeyword(r['text'] as String)] = searches;
+    }
+    return out;
+  }
+
+  Future<Object?> _post(String method, Map<String, Object?> body) => postGoogleJson(
+    client,
+    tokens,
+    Uri.https(host, '/$apiVersion/customers/$customerId:$method'),
+    body,
+    source: name,
+    hint:
+        'Check google_ads.customer_id, that the signed-in user can open that account (add '
+        'google_ads.login_customer_id for a manager account), and that your Google Cloud project has Google Ads '
+        'API access at Basic level or higher.',
+    headers: {
+      'login-customer-id': ?loginCustomerId,
+      if (developerToken case final token? when !token.isEmpty) 'developer-token': token.reveal(),
+    },
+    cacheFor: const Duration(days: 7),
+  );
 }

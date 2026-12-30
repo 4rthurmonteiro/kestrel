@@ -8,7 +8,9 @@ import '../reports/keyword_report.dart' show ReportFormat, csvCell;
 import '../research/keyword_research.dart' show matchesAnySeed;
 import '../storage/database.dart';
 import '../storage/history.dart';
+import '../sources/google_trends/google_trends_source.dart';
 import '../website/search_console_report.dart';
+import 'content_topics.dart';
 
 /// What a suggestion asks for.
 enum ContentKind {
@@ -45,6 +47,8 @@ class ContentSuggestion {
     this.page,
     this.search,
     this.popularity,
+    this.variants = const [],
+    this.trend,
   });
 
   final ContentKind kind;
@@ -69,6 +73,33 @@ class ContentSuggestion {
   /// Kestrel's estimated Google popularity, for keyword gaps.
   final int? popularity;
 
+  /// Other keywords the same page would answer, best score first.
+  final List<String> variants;
+
+  /// Where searches are heading, when Google Trends was asked. Shown to help
+  /// choose; it does not change [score].
+  final KeywordTrend? trend;
+
+  ContentSuggestion copyWith({
+    ContentKind? kind,
+    String? reason,
+    String? page,
+    List<String>? variants,
+    KeywordTrend? trend,
+  }) => ContentSuggestion(
+    kind: kind ?? this.kind,
+    keyword: keyword,
+    country: country,
+    score: score,
+    reason: reason ?? this.reason,
+    source: source,
+    page: page ?? this.page,
+    search: search,
+    popularity: popularity,
+    variants: variants ?? this.variants,
+    trend: trend ?? this.trend,
+  );
+
   Map<String, Object?> toJson() => {
     'kind': kind.key,
     'keyword': keyword,
@@ -79,6 +110,8 @@ class ContentSuggestion {
     'page': page,
     'search_console': search?.toJson(),
     'popularity': popularity,
+    'variants': variants,
+    if (trend != null) 'trend': trend!.toJson(),
   };
 }
 
@@ -99,7 +132,18 @@ class ContentPlanner {
 
   /// Suggestions for [country] (every country when null), best first.
   /// [property] is the website's Search Console property, if any.
-  Future<List<ContentSuggestion>> suggest({String? property, String? country, int limit = 20}) async {
+  ///
+  /// Keywords that [existing] posts already answer are not suggested as new
+  /// posts: with Search Console data they become a page to improve, without
+  /// it they are left out. With [group], keywords one page would answer
+  /// become one suggestion, with the others as its variants.
+  Future<List<ContentSuggestion>> suggest({
+    String? property,
+    String? country,
+    int limit = 20,
+    List<ExistingPost> existing = const [],
+    bool group = true,
+  }) async {
     final suggestions = <ContentSuggestion>[];
     final website = property == null ? null : await SearchConsoleReport.recent(db, property, country: country);
     final searched = <String>{};
@@ -159,12 +203,49 @@ class ContentPlanner {
       final key = (s.keyword.toLowerCase(), s.country);
       if ((best[key]?.score ?? -1) < s.score) best[key] = s;
     }
-    return (best.values.toList()..sort((a, b) {
-          final byScore = b.score.compareTo(a.score);
-          return byScore != 0 ? byScore : a.keyword.compareTo(b.keyword);
-        }))
-        .take(limit)
-        .toList();
+    final ranked = <ContentSuggestion>[];
+    for (final s in best.values) {
+      final post = s.kind == ContentKind.improvePage
+          ? null
+          : existing.where((e) => sameTopic(e.keyword, s.keyword)).firstOrNull;
+      if (post == null) {
+        ranked.add(s);
+      } else if (s.search case final search?) {
+        ranked.add(
+          s.copyWith(
+            kind: ContentKind.improvePage,
+            reason:
+                '${search.impressions} impressions at position ${search.position.toStringAsFixed(1)} with '
+                '${search.clicks} clicks, and ${post.path} is already about it: improve that post.',
+          ),
+        );
+      }
+    }
+    ranked.sort((a, b) {
+      final byScore = b.score.compareTo(a.score);
+      return byScore != 0 ? byScore : a.keyword.compareTo(b.keyword);
+    });
+    return (group ? _group(ranked) : ranked).take(limit).toList();
+  }
+
+  /// Joins each new post to the best one on the same topic and country.
+  /// Pages to improve stay apart, since each is about its own page.
+  static List<ContentSuggestion> _group(List<ContentSuggestion> ranked) {
+    final groups = <(ContentSuggestion, List<String>)>[];
+    for (final s in ranked) {
+      final home = s.kind == ContentKind.improvePage
+          ? null
+          : groups
+                .where(
+                  (g) =>
+                      g.$1.kind == ContentKind.newPost &&
+                      g.$1.country == s.country &&
+                      sameTopic(g.$1.keyword, s.keyword),
+                )
+                .firstOrNull;
+      home == null ? groups.add((s, [])) : home.$2.add(s.keyword);
+    }
+    return [for (final (s, variants) in groups) variants.isEmpty ? s : s.copyWith(variants: variants)];
   }
 
   /// Keywords some app marked irrelevant, lowercase.
@@ -175,8 +256,8 @@ class ContentPlanner {
     return {for (final r in rows) r.keyword.toLowerCase()};
   }
 
-  /// Keywords and website queries that contain every word of [keyword],
-  /// most impressions first, then by name. [keyword] itself is left out.
+  /// Keywords and website queries that contain every word of [keyword], or
+  /// that the same page would answer, most impressions first, then by name. [keyword] itself is left out.
   Future<List<String>> related(String keyword, {String? property, String? country, int limit = 8}) async {
     final found = <String, int>{};
     final website = property == null ? null : await SearchConsoleReport.recent(db, property, country: country);
@@ -188,11 +269,16 @@ class ContentPlanner {
       found.putIfAbsent(k.keyword, () => 0);
     }
     final self = keyword.toLowerCase().trim();
-    final matches = found.entries.where((e) => e.key.toLowerCase() != self && matchesAnySeed(e.key, [keyword])).toList()
-      ..sort((a, b) {
-        final byImpressions = b.value.compareTo(a.value);
-        return byImpressions != 0 ? byImpressions : a.key.compareTo(b.key);
-      });
+    final matches =
+        found.entries
+            .where(
+              (e) => e.key.toLowerCase() != self && (matchesAnySeed(e.key, [keyword]) || sameTopic(e.key, keyword)),
+            )
+            .toList()
+          ..sort((a, b) {
+            final byImpressions = b.value.compareTo(a.value);
+            return byImpressions != 0 ? byImpressions : a.key.compareTo(b.key);
+          });
     return matches.take(limit).map((e) => e.key).toList();
   }
 }
@@ -228,6 +314,11 @@ String _terminal(List<ContentSuggestion> suggestions) {
       )
       ..writeln('    ${s.reason}');
     if (s.page != null) out.writeln('    Page: ${s.page}');
+    if (s.variants.isNotEmpty) out.writeln('    Also answers: ${s.variants.join(', ')}');
+    if (s.trend case final trend?) {
+      out.writeln('    Trend: ${trend.summary} (last 13 weeks against the 13 before, Google Trends)');
+      if (trend.rising.isNotEmpty) out.writeln('    Rising searches: ${trend.rising.take(5).join(', ')}');
+    }
     out.writeln('    Source: ${s.source}');
   }
   out
@@ -237,10 +328,10 @@ String _terminal(List<ContentSuggestion> suggestions) {
 }
 
 String _csv(List<ContentSuggestion> suggestions) {
-  final out = StringBuffer('score,kind,keyword,country,page,reason,source\r\n');
+  final out = StringBuffer('score,kind,keyword,country,page,reason,source,variants,trend\r\n');
   for (final s in suggestions) {
     out.write(
-      '${['${s.score}', s.kind.key, s.keyword, s.country ?? '', s.page ?? '', s.reason, s.source].map(csvCell).join(',')}\r\n',
+      '${['${s.score}', s.kind.key, s.keyword, s.country ?? '', s.page ?? '', s.reason, s.source, s.variants.join('; '), s.trend?.summary ?? ''].map(csvCell).join(',')}\r\n',
     );
   }
   return out.toString();
@@ -253,7 +344,9 @@ String _html(List<ContentSuggestion> suggestions) {
     rows.writeln(
       '<tr><td class="num">${s.score}</td><td>${e.convert(s.kind.label)}</td>'
       '<td>${e.convert(s.keyword)}</td><td>${e.convert(s.country?.toUpperCase() ?? '')}</td>'
-      '<td>${e.convert(s.reason)}<br><small>${e.convert(s.source)}</small></td>'
+      '<td>${e.convert(s.reason)}<br><small>${e.convert(s.source)}</small>'
+      '${s.variants.isEmpty ? '' : '<br><small>Also answers: ${e.convert(s.variants.join(', '))}</small>'}'
+      '${s.trend == null ? '' : '<br><small>Google Trends: ${e.convert(s.trend!.summary)}</small>'}</td>'
       '<td>${s.page == null ? '' : '<a href="${e.convert(s.page!)}">${e.convert(s.page!)}</a>'}</td></tr>',
     );
   }

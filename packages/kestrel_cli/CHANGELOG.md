@@ -1,3 +1,9 @@
+## Unreleased
+
+- `kestrel keywords trends`, and `--trends` on `content suggest` and `content draft`.
+- `content suggest` joins similar keywords and skips posts in `website.posts_dirs`.
+- `content draft` uses `website.draft_template` when set, and warns when a similar post exists.
+
 ## 0.8.0
 
 - `keywords research` uses official popularity when set up: Apple Ads on the App Store, Keyword Planner on Google. `--no-official` uses estimates only.

@@ -106,6 +106,76 @@ void main() {
     expect(draft, contains('- [ ] Written and checked by a person'));
   });
 
+  test('one page per topic: accents, plurals and filler words do not make a new one', () {
+    expect(topicWords('Quantos decibéis tem um raio?'), {'decibel', 'raio'});
+    expect(sameTopic('medir decibéis celular', 'medir decibeis pelo celular'), isTrue);
+    expect(sameTopic('medir decibéis', 'medir decibéis online grátis'), isTrue, reason: 'one narrows the other');
+    expect(sameTopic('quantos decibéis tem um raio', 'quantos decibéis tem um trovão'), isFalse);
+    expect(sameTopic('quantos decibéis', 'quantos decibéis tem um raio'), isFalse, reason: 'one shared word');
+    expect(sameTopic('how many', 'how many'), isTrue, reason: 'only filler words');
+    expect(sameTopic('how many', 'how much'), isFalse);
+  });
+
+  test('keywords one page answers become one suggestion', () async {
+    final id = await db.keywordId('strategy for card games', 'br', Channel.google);
+    await db.saveSnapshot(
+      keywordId: id,
+      day: '2026-12-05',
+      popularity: 40,
+      popularityType: MetricType.estimated,
+      opportunity: 40,
+    );
+    final grouped = await ContentPlanner(db).suggest(property: _property, country: 'br');
+    expect(grouped, hasLength(3));
+    expect(grouped.firstWhere((s) => s.keyword == 'card game strategy').variants, ['strategy for card games']);
+    final all = await ContentPlanner(db).suggest(property: _property, country: 'br', group: false);
+    expect(all.map((s) => s.keyword), contains('strategy for card games'));
+  });
+
+  test('existing posts are not suggested again, and improved when Google shows them', () async {
+    final suggestions = await ContentPlanner(db).suggest(
+      property: _property,
+      country: 'br',
+      existing: const [
+        ExistingPost(path: 'strategy.md', keyword: 'card game strategy'),
+        ExistingPost(path: 'kids.md', keyword: 'play card game with kids'),
+      ],
+    );
+    expect(suggestions.map((s) => (s.kind, s.keyword)), [
+      (ContentKind.improvePage, 'card game rules'),
+      (ContentKind.improvePage, 'how to play card game with kids'),
+    ]);
+    expect(suggestions.last.reason, contains('kids.md is already about it'));
+  });
+
+  test('a template is filled with YAML-safe values, and unknown placeholders are refused', () {
+    const suggestion = ContentSuggestion(
+      kind: ContentKind.newPost,
+      keyword: 'what is "uno": rules',
+      country: 'br',
+      score: 62,
+      reason: 'Because.',
+      source: 'Tests',
+    );
+    final now = DateTime(2026, 12, 6);
+    final draft = fillDraftTemplate(
+      '---\n# %reason%\ntitle: %title%\nday: %date%\n---\n## %keyword%\n%related%\n%questions%\n100% sure\n',
+      suggestion,
+      related: ['uno cards', 'how to play uno'],
+      now: now,
+    );
+    expect(
+      draft,
+      '---\n# Because.\ntitle: "What is \\"uno\\": rules?"\nday: 2026-12-06\n---\n'
+      '## what is "uno": rules\n- uno cards\n### How to play uno?\n\n100% sure\n',
+    );
+    expect(readFrontMatter(draft)['title'], 'What is "uno": rules?');
+    expect(
+      () => fillDraftTemplate('a\n%nope%', suggestion, now: now),
+      throwsA(isA<FormatException>().having((e) => e.message, 'message', contains('%nope% on line 2'))),
+    );
+  });
+
   test('slugs and paths', () {
     expect(slugify('Como jogar Paciência?'), 'como-jogar-paciencia');
     expect(slugify('!!!'), 'draft');
