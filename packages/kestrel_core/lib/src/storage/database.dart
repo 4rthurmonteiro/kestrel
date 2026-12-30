@@ -41,6 +41,9 @@ part 'database.g.dart';
     CampaignResults,
     SearchQueries,
     Reviews,
+    AiSearchPages,
+    PageIndexStatuses,
+    SitemapSubmissions,
   ],
 )
 class KestrelDatabase extends _$KestrelDatabase {
@@ -66,7 +69,7 @@ class KestrelDatabase extends _$KestrelDatabase {
   static const fileName = 'kestrel.db';
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -111,6 +114,11 @@ class KestrelDatabase extends _$KestrelDatabase {
       },
       from7To8: (m, schema) async {
         await m.createTable(schema.reviews);
+      },
+      from8To9: (m, schema) async {
+        await m.createTable(schema.aiSearchPages);
+        await m.createTable(schema.pageIndexStatuses);
+        await m.createTable(schema.sitemapSubmissions);
       },
     ),
     beforeOpen: (details) async {

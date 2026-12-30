@@ -11,6 +11,7 @@ import '../paths.dart';
 import '../sources/app_store_connect/app_store_connect_client.dart';
 import '../sources/app_store_connect/app_store_connect_sync.dart';
 import '../sources/google_apis/admob_sync.dart';
+import '../sources/google_apis/ai_search_sync.dart';
 import '../sources/google_apis/ga4_sync.dart';
 import '../sources/google_apis/search_console_sync.dart';
 import '../sources/google_play_console/google_play_reports_sync.dart';
@@ -197,17 +198,14 @@ class ConfiguredSyncs {
         );
         if (json != null) {
           await attempt(service, () async {
-            syncs.add(
-              SearchConsoleSync(
-                client: client,
-                property: property,
-                tokens: ServiceAccountTokens(
-                  keyFileJson: json,
-                  scopes: const [SearchConsoleSync.scope],
-                  client: client,
-                ),
-              ),
+            final tokens = ServiceAccountTokens(
+              keyFileJson: json,
+              scopes: const [SearchConsoleSync.scope],
+              client: client,
             );
+            syncs
+              ..add(SearchConsoleSync(client: client, property: property, tokens: tokens))
+              ..add(AiSearchSync(client: client, property: property, tokens: tokens));
           });
         }
       }

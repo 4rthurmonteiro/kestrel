@@ -8541,6 +8541,1033 @@ class ReviewsCompanion extends UpdateCompanion<ReviewRow> {
   }
 }
 
+class $AiSearchPagesTable extends AiSearchPages with TableInfo<$AiSearchPagesTable, AiSearchPageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AiSearchPagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 10, maxTextLength: 10),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _propertyMeta = const VerificationMeta('property');
+  @override
+  late final GeneratedColumn<String> property = GeneratedColumn<String>(
+    'property',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<String> page = GeneratedColumn<String>(
+    'page',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta('country');
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _impressionsMeta = const VerificationMeta('impressions');
+  @override
+  late final GeneratedColumn<int> impressions = GeneratedColumn<int>(
+    'impressions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clicksMeta = const VerificationMeta('clicks');
+  @override
+  late final GeneratedColumn<int> clicks = GeneratedColumn<int>(
+    'clicks',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, property, page, country, impressions, clicks];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ai_search_pages';
+  @override
+  VerificationContext validateIntegrity(Insertable<AiSearchPageRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('property')) {
+      context.handle(_propertyMeta, property.isAcceptableOrUnknown(data['property']!, _propertyMeta));
+    } else if (isInserting) {
+      context.missing(_propertyMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(_pageMeta, page.isAcceptableOrUnknown(data['page']!, _pageMeta));
+    } else if (isInserting) {
+      context.missing(_pageMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(_countryMeta, country.isAcceptableOrUnknown(data['country']!, _countryMeta));
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('impressions')) {
+      context.handle(_impressionsMeta, impressions.isAcceptableOrUnknown(data['impressions']!, _impressionsMeta));
+    } else if (isInserting) {
+      context.missing(_impressionsMeta);
+    }
+    if (data.containsKey('clicks')) {
+      context.handle(_clicksMeta, clicks.isAcceptableOrUnknown(data['clicks']!, _clicksMeta));
+    } else if (isInserting) {
+      context.missing(_clicksMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {property, day, page, country};
+  @override
+  AiSearchPageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AiSearchPageRow(
+      day: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}day'])!,
+      property: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}property'])!,
+      page: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}page'])!,
+      country: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}country'])!,
+      impressions: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}impressions'])!,
+      clicks: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}clicks'])!,
+    );
+  }
+
+  @override
+  $AiSearchPagesTable createAlias(String alias) {
+    return $AiSearchPagesTable(attachedDatabase, alias);
+  }
+}
+
+class AiSearchPageRow extends DataClass implements Insertable<AiSearchPageRow> {
+  final String day;
+
+  /// The Search Console property, like `sc-domain:example.com`.
+  final String property;
+  final String page;
+
+  /// Two letters, lowercase. Empty when Search Console does not know it.
+  final String country;
+  final int impressions;
+  final int clicks;
+  const AiSearchPageRow({
+    required this.day,
+    required this.property,
+    required this.page,
+    required this.country,
+    required this.impressions,
+    required this.clicks,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['property'] = Variable<String>(property);
+    map['page'] = Variable<String>(page);
+    map['country'] = Variable<String>(country);
+    map['impressions'] = Variable<int>(impressions);
+    map['clicks'] = Variable<int>(clicks);
+    return map;
+  }
+
+  AiSearchPagesCompanion toCompanion(bool nullToAbsent) {
+    return AiSearchPagesCompanion(
+      day: Value(day),
+      property: Value(property),
+      page: Value(page),
+      country: Value(country),
+      impressions: Value(impressions),
+      clicks: Value(clicks),
+    );
+  }
+
+  factory AiSearchPageRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AiSearchPageRow(
+      day: serializer.fromJson<String>(json['day']),
+      property: serializer.fromJson<String>(json['property']),
+      page: serializer.fromJson<String>(json['page']),
+      country: serializer.fromJson<String>(json['country']),
+      impressions: serializer.fromJson<int>(json['impressions']),
+      clicks: serializer.fromJson<int>(json['clicks']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'property': serializer.toJson<String>(property),
+      'page': serializer.toJson<String>(page),
+      'country': serializer.toJson<String>(country),
+      'impressions': serializer.toJson<int>(impressions),
+      'clicks': serializer.toJson<int>(clicks),
+    };
+  }
+
+  AiSearchPageRow copyWith({
+    String? day,
+    String? property,
+    String? page,
+    String? country,
+    int? impressions,
+    int? clicks,
+  }) => AiSearchPageRow(
+    day: day ?? this.day,
+    property: property ?? this.property,
+    page: page ?? this.page,
+    country: country ?? this.country,
+    impressions: impressions ?? this.impressions,
+    clicks: clicks ?? this.clicks,
+  );
+  AiSearchPageRow copyWithCompanion(AiSearchPagesCompanion data) {
+    return AiSearchPageRow(
+      day: data.day.present ? data.day.value : this.day,
+      property: data.property.present ? data.property.value : this.property,
+      page: data.page.present ? data.page.value : this.page,
+      country: data.country.present ? data.country.value : this.country,
+      impressions: data.impressions.present ? data.impressions.value : this.impressions,
+      clicks: data.clicks.present ? data.clicks.value : this.clicks,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AiSearchPageRow(')
+          ..write('day: $day, ')
+          ..write('property: $property, ')
+          ..write('page: $page, ')
+          ..write('country: $country, ')
+          ..write('impressions: $impressions, ')
+          ..write('clicks: $clicks')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, property, page, country, impressions, clicks);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AiSearchPageRow &&
+          other.day == this.day &&
+          other.property == this.property &&
+          other.page == this.page &&
+          other.country == this.country &&
+          other.impressions == this.impressions &&
+          other.clicks == this.clicks);
+}
+
+class AiSearchPagesCompanion extends UpdateCompanion<AiSearchPageRow> {
+  final Value<String> day;
+  final Value<String> property;
+  final Value<String> page;
+  final Value<String> country;
+  final Value<int> impressions;
+  final Value<int> clicks;
+  final Value<int> rowid;
+  const AiSearchPagesCompanion({
+    this.day = const Value.absent(),
+    this.property = const Value.absent(),
+    this.page = const Value.absent(),
+    this.country = const Value.absent(),
+    this.impressions = const Value.absent(),
+    this.clicks = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AiSearchPagesCompanion.insert({
+    required String day,
+    required String property,
+    required String page,
+    required String country,
+    required int impressions,
+    required int clicks,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       property = Value(property),
+       page = Value(page),
+       country = Value(country),
+       impressions = Value(impressions),
+       clicks = Value(clicks);
+  static Insertable<AiSearchPageRow> custom({
+    Expression<String>? day,
+    Expression<String>? property,
+    Expression<String>? page,
+    Expression<String>? country,
+    Expression<int>? impressions,
+    Expression<int>? clicks,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (property != null) 'property': property,
+      if (page != null) 'page': page,
+      if (country != null) 'country': country,
+      if (impressions != null) 'impressions': impressions,
+      if (clicks != null) 'clicks': clicks,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AiSearchPagesCompanion copyWith({
+    Value<String>? day,
+    Value<String>? property,
+    Value<String>? page,
+    Value<String>? country,
+    Value<int>? impressions,
+    Value<int>? clicks,
+    Value<int>? rowid,
+  }) {
+    return AiSearchPagesCompanion(
+      day: day ?? this.day,
+      property: property ?? this.property,
+      page: page ?? this.page,
+      country: country ?? this.country,
+      impressions: impressions ?? this.impressions,
+      clicks: clicks ?? this.clicks,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (property.present) {
+      map['property'] = Variable<String>(property.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<String>(page.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (impressions.present) {
+      map['impressions'] = Variable<int>(impressions.value);
+    }
+    if (clicks.present) {
+      map['clicks'] = Variable<int>(clicks.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AiSearchPagesCompanion(')
+          ..write('day: $day, ')
+          ..write('property: $property, ')
+          ..write('page: $page, ')
+          ..write('country: $country, ')
+          ..write('impressions: $impressions, ')
+          ..write('clicks: $clicks, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PageIndexStatusesTable extends PageIndexStatuses with TableInfo<$PageIndexStatusesTable, PageIndexRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PageIndexStatusesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _propertyMeta = const VerificationMeta('property');
+  @override
+  late final GeneratedColumn<String> property = GeneratedColumn<String>(
+    'property',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _knownSinceMeta = const VerificationMeta('knownSince');
+  @override
+  late final GeneratedColumn<DateTime> knownSince = GeneratedColumn<DateTime>(
+    'known_since',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _checkedAtMeta = const VerificationMeta('checkedAt');
+  @override
+  late final GeneratedColumn<DateTime> checkedAt = GeneratedColumn<DateTime>(
+    'checked_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _verdictMeta = const VerificationMeta('verdict');
+  @override
+  late final GeneratedColumn<String> verdict = GeneratedColumn<String>(
+    'verdict',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coverageMeta = const VerificationMeta('coverage');
+  @override
+  late final GeneratedColumn<String> coverage = GeneratedColumn<String>(
+    'coverage',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastCrawlAtMeta = const VerificationMeta('lastCrawlAt');
+  @override
+  late final GeneratedColumn<DateTime> lastCrawlAt = GeneratedColumn<DateTime>(
+    'last_crawl_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [property, url, knownSince, checkedAt, verdict, coverage, lastCrawlAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'page_index_statuses';
+  @override
+  VerificationContext validateIntegrity(Insertable<PageIndexRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('property')) {
+      context.handle(_propertyMeta, property.isAcceptableOrUnknown(data['property']!, _propertyMeta));
+    } else if (isInserting) {
+      context.missing(_propertyMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(_urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('known_since')) {
+      context.handle(_knownSinceMeta, knownSince.isAcceptableOrUnknown(data['known_since']!, _knownSinceMeta));
+    } else if (isInserting) {
+      context.missing(_knownSinceMeta);
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(_checkedAtMeta, checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta));
+    }
+    if (data.containsKey('verdict')) {
+      context.handle(_verdictMeta, verdict.isAcceptableOrUnknown(data['verdict']!, _verdictMeta));
+    }
+    if (data.containsKey('coverage')) {
+      context.handle(_coverageMeta, coverage.isAcceptableOrUnknown(data['coverage']!, _coverageMeta));
+    }
+    if (data.containsKey('last_crawl_at')) {
+      context.handle(_lastCrawlAtMeta, lastCrawlAt.isAcceptableOrUnknown(data['last_crawl_at']!, _lastCrawlAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {property, url};
+  @override
+  PageIndexRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PageIndexRow(
+      property: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}property'])!,
+      url: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}url'])!,
+      knownSince: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}known_since'])!,
+      checkedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}checked_at']),
+      verdict: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}verdict']),
+      coverage: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}coverage']),
+      lastCrawlAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_crawl_at']),
+    );
+  }
+
+  @override
+  $PageIndexStatusesTable createAlias(String alias) {
+    return $PageIndexStatusesTable(attachedDatabase, alias);
+  }
+}
+
+class PageIndexRow extends DataClass implements Insertable<PageIndexRow> {
+  final String property;
+  final String url;
+
+  /// When the page appeared: the earliest of its sitemap dates and the
+  /// first time Kestrel saw it.
+  final DateTime knownSince;
+
+  /// Null until Google was asked about the page.
+  final DateTime? checkedAt;
+
+  /// Google's verdict, like `PASS` or `NEUTRAL`.
+  final String? verdict;
+
+  /// Google's explanation, like "Crawled - currently not indexed".
+  final String? coverage;
+  final DateTime? lastCrawlAt;
+  const PageIndexRow({
+    required this.property,
+    required this.url,
+    required this.knownSince,
+    this.checkedAt,
+    this.verdict,
+    this.coverage,
+    this.lastCrawlAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['property'] = Variable<String>(property);
+    map['url'] = Variable<String>(url);
+    map['known_since'] = Variable<DateTime>(knownSince);
+    if (!nullToAbsent || checkedAt != null) {
+      map['checked_at'] = Variable<DateTime>(checkedAt);
+    }
+    if (!nullToAbsent || verdict != null) {
+      map['verdict'] = Variable<String>(verdict);
+    }
+    if (!nullToAbsent || coverage != null) {
+      map['coverage'] = Variable<String>(coverage);
+    }
+    if (!nullToAbsent || lastCrawlAt != null) {
+      map['last_crawl_at'] = Variable<DateTime>(lastCrawlAt);
+    }
+    return map;
+  }
+
+  PageIndexStatusesCompanion toCompanion(bool nullToAbsent) {
+    return PageIndexStatusesCompanion(
+      property: Value(property),
+      url: Value(url),
+      knownSince: Value(knownSince),
+      checkedAt: checkedAt == null && nullToAbsent ? const Value.absent() : Value(checkedAt),
+      verdict: verdict == null && nullToAbsent ? const Value.absent() : Value(verdict),
+      coverage: coverage == null && nullToAbsent ? const Value.absent() : Value(coverage),
+      lastCrawlAt: lastCrawlAt == null && nullToAbsent ? const Value.absent() : Value(lastCrawlAt),
+    );
+  }
+
+  factory PageIndexRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PageIndexRow(
+      property: serializer.fromJson<String>(json['property']),
+      url: serializer.fromJson<String>(json['url']),
+      knownSince: serializer.fromJson<DateTime>(json['knownSince']),
+      checkedAt: serializer.fromJson<DateTime?>(json['checkedAt']),
+      verdict: serializer.fromJson<String?>(json['verdict']),
+      coverage: serializer.fromJson<String?>(json['coverage']),
+      lastCrawlAt: serializer.fromJson<DateTime?>(json['lastCrawlAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'property': serializer.toJson<String>(property),
+      'url': serializer.toJson<String>(url),
+      'knownSince': serializer.toJson<DateTime>(knownSince),
+      'checkedAt': serializer.toJson<DateTime?>(checkedAt),
+      'verdict': serializer.toJson<String?>(verdict),
+      'coverage': serializer.toJson<String?>(coverage),
+      'lastCrawlAt': serializer.toJson<DateTime?>(lastCrawlAt),
+    };
+  }
+
+  PageIndexRow copyWith({
+    String? property,
+    String? url,
+    DateTime? knownSince,
+    Value<DateTime?> checkedAt = const Value.absent(),
+    Value<String?> verdict = const Value.absent(),
+    Value<String?> coverage = const Value.absent(),
+    Value<DateTime?> lastCrawlAt = const Value.absent(),
+  }) => PageIndexRow(
+    property: property ?? this.property,
+    url: url ?? this.url,
+    knownSince: knownSince ?? this.knownSince,
+    checkedAt: checkedAt.present ? checkedAt.value : this.checkedAt,
+    verdict: verdict.present ? verdict.value : this.verdict,
+    coverage: coverage.present ? coverage.value : this.coverage,
+    lastCrawlAt: lastCrawlAt.present ? lastCrawlAt.value : this.lastCrawlAt,
+  );
+  PageIndexRow copyWithCompanion(PageIndexStatusesCompanion data) {
+    return PageIndexRow(
+      property: data.property.present ? data.property.value : this.property,
+      url: data.url.present ? data.url.value : this.url,
+      knownSince: data.knownSince.present ? data.knownSince.value : this.knownSince,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+      verdict: data.verdict.present ? data.verdict.value : this.verdict,
+      coverage: data.coverage.present ? data.coverage.value : this.coverage,
+      lastCrawlAt: data.lastCrawlAt.present ? data.lastCrawlAt.value : this.lastCrawlAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PageIndexRow(')
+          ..write('property: $property, ')
+          ..write('url: $url, ')
+          ..write('knownSince: $knownSince, ')
+          ..write('checkedAt: $checkedAt, ')
+          ..write('verdict: $verdict, ')
+          ..write('coverage: $coverage, ')
+          ..write('lastCrawlAt: $lastCrawlAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(property, url, knownSince, checkedAt, verdict, coverage, lastCrawlAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PageIndexRow &&
+          other.property == this.property &&
+          other.url == this.url &&
+          other.knownSince == this.knownSince &&
+          other.checkedAt == this.checkedAt &&
+          other.verdict == this.verdict &&
+          other.coverage == this.coverage &&
+          other.lastCrawlAt == this.lastCrawlAt);
+}
+
+class PageIndexStatusesCompanion extends UpdateCompanion<PageIndexRow> {
+  final Value<String> property;
+  final Value<String> url;
+  final Value<DateTime> knownSince;
+  final Value<DateTime?> checkedAt;
+  final Value<String?> verdict;
+  final Value<String?> coverage;
+  final Value<DateTime?> lastCrawlAt;
+  final Value<int> rowid;
+  const PageIndexStatusesCompanion({
+    this.property = const Value.absent(),
+    this.url = const Value.absent(),
+    this.knownSince = const Value.absent(),
+    this.checkedAt = const Value.absent(),
+    this.verdict = const Value.absent(),
+    this.coverage = const Value.absent(),
+    this.lastCrawlAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PageIndexStatusesCompanion.insert({
+    required String property,
+    required String url,
+    required DateTime knownSince,
+    this.checkedAt = const Value.absent(),
+    this.verdict = const Value.absent(),
+    this.coverage = const Value.absent(),
+    this.lastCrawlAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : property = Value(property),
+       url = Value(url),
+       knownSince = Value(knownSince);
+  static Insertable<PageIndexRow> custom({
+    Expression<String>? property,
+    Expression<String>? url,
+    Expression<DateTime>? knownSince,
+    Expression<DateTime>? checkedAt,
+    Expression<String>? verdict,
+    Expression<String>? coverage,
+    Expression<DateTime>? lastCrawlAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (property != null) 'property': property,
+      if (url != null) 'url': url,
+      if (knownSince != null) 'known_since': knownSince,
+      if (checkedAt != null) 'checked_at': checkedAt,
+      if (verdict != null) 'verdict': verdict,
+      if (coverage != null) 'coverage': coverage,
+      if (lastCrawlAt != null) 'last_crawl_at': lastCrawlAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PageIndexStatusesCompanion copyWith({
+    Value<String>? property,
+    Value<String>? url,
+    Value<DateTime>? knownSince,
+    Value<DateTime?>? checkedAt,
+    Value<String?>? verdict,
+    Value<String?>? coverage,
+    Value<DateTime?>? lastCrawlAt,
+    Value<int>? rowid,
+  }) {
+    return PageIndexStatusesCompanion(
+      property: property ?? this.property,
+      url: url ?? this.url,
+      knownSince: knownSince ?? this.knownSince,
+      checkedAt: checkedAt ?? this.checkedAt,
+      verdict: verdict ?? this.verdict,
+      coverage: coverage ?? this.coverage,
+      lastCrawlAt: lastCrawlAt ?? this.lastCrawlAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (property.present) {
+      map['property'] = Variable<String>(property.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (knownSince.present) {
+      map['known_since'] = Variable<DateTime>(knownSince.value);
+    }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<DateTime>(checkedAt.value);
+    }
+    if (verdict.present) {
+      map['verdict'] = Variable<String>(verdict.value);
+    }
+    if (coverage.present) {
+      map['coverage'] = Variable<String>(coverage.value);
+    }
+    if (lastCrawlAt.present) {
+      map['last_crawl_at'] = Variable<DateTime>(lastCrawlAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PageIndexStatusesCompanion(')
+          ..write('property: $property, ')
+          ..write('url: $url, ')
+          ..write('knownSince: $knownSince, ')
+          ..write('checkedAt: $checkedAt, ')
+          ..write('verdict: $verdict, ')
+          ..write('coverage: $coverage, ')
+          ..write('lastCrawlAt: $lastCrawlAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SitemapSubmissionsTable extends SitemapSubmissions
+    with TableInfo<$SitemapSubmissionsTable, SitemapSubmissionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SitemapSubmissionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _propertyMeta = const VerificationMeta('property');
+  @override
+  late final GeneratedColumn<String> property = GeneratedColumn<String>(
+    'property',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sitemapMeta = const VerificationMeta('sitemap');
+  @override
+  late final GeneratedColumn<String> sitemap = GeneratedColumn<String>(
+    'sitemap',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta('contentHash');
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _submittedAtMeta = const VerificationMeta('submittedAt');
+  @override
+  late final GeneratedColumn<DateTime> submittedAt = GeneratedColumn<DateTime>(
+    'submitted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [property, sitemap, contentHash, submittedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sitemap_submissions';
+  @override
+  VerificationContext validateIntegrity(Insertable<SitemapSubmissionRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('property')) {
+      context.handle(_propertyMeta, property.isAcceptableOrUnknown(data['property']!, _propertyMeta));
+    } else if (isInserting) {
+      context.missing(_propertyMeta);
+    }
+    if (data.containsKey('sitemap')) {
+      context.handle(_sitemapMeta, sitemap.isAcceptableOrUnknown(data['sitemap']!, _sitemapMeta));
+    } else if (isInserting) {
+      context.missing(_sitemapMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(_contentHashMeta, contentHash.isAcceptableOrUnknown(data['content_hash']!, _contentHashMeta));
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('submitted_at')) {
+      context.handle(_submittedAtMeta, submittedAt.isAcceptableOrUnknown(data['submitted_at']!, _submittedAtMeta));
+    } else if (isInserting) {
+      context.missing(_submittedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {property, sitemap};
+  @override
+  SitemapSubmissionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SitemapSubmissionRow(
+      property: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}property'])!,
+      sitemap: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sitemap'])!,
+      contentHash: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}content_hash'])!,
+      submittedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}submitted_at'])!,
+    );
+  }
+
+  @override
+  $SitemapSubmissionsTable createAlias(String alias) {
+    return $SitemapSubmissionsTable(attachedDatabase, alias);
+  }
+}
+
+class SitemapSubmissionRow extends DataClass implements Insertable<SitemapSubmissionRow> {
+  final String property;
+  final String sitemap;
+
+  /// A hash of the sitemap's pages and dates, to notice changes.
+  final String contentHash;
+  final DateTime submittedAt;
+  const SitemapSubmissionRow({
+    required this.property,
+    required this.sitemap,
+    required this.contentHash,
+    required this.submittedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['property'] = Variable<String>(property);
+    map['sitemap'] = Variable<String>(sitemap);
+    map['content_hash'] = Variable<String>(contentHash);
+    map['submitted_at'] = Variable<DateTime>(submittedAt);
+    return map;
+  }
+
+  SitemapSubmissionsCompanion toCompanion(bool nullToAbsent) {
+    return SitemapSubmissionsCompanion(
+      property: Value(property),
+      sitemap: Value(sitemap),
+      contentHash: Value(contentHash),
+      submittedAt: Value(submittedAt),
+    );
+  }
+
+  factory SitemapSubmissionRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SitemapSubmissionRow(
+      property: serializer.fromJson<String>(json['property']),
+      sitemap: serializer.fromJson<String>(json['sitemap']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      submittedAt: serializer.fromJson<DateTime>(json['submittedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'property': serializer.toJson<String>(property),
+      'sitemap': serializer.toJson<String>(sitemap),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'submittedAt': serializer.toJson<DateTime>(submittedAt),
+    };
+  }
+
+  SitemapSubmissionRow copyWith({String? property, String? sitemap, String? contentHash, DateTime? submittedAt}) =>
+      SitemapSubmissionRow(
+        property: property ?? this.property,
+        sitemap: sitemap ?? this.sitemap,
+        contentHash: contentHash ?? this.contentHash,
+        submittedAt: submittedAt ?? this.submittedAt,
+      );
+  SitemapSubmissionRow copyWithCompanion(SitemapSubmissionsCompanion data) {
+    return SitemapSubmissionRow(
+      property: data.property.present ? data.property.value : this.property,
+      sitemap: data.sitemap.present ? data.sitemap.value : this.sitemap,
+      contentHash: data.contentHash.present ? data.contentHash.value : this.contentHash,
+      submittedAt: data.submittedAt.present ? data.submittedAt.value : this.submittedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SitemapSubmissionRow(')
+          ..write('property: $property, ')
+          ..write('sitemap: $sitemap, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('submittedAt: $submittedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(property, sitemap, contentHash, submittedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SitemapSubmissionRow &&
+          other.property == this.property &&
+          other.sitemap == this.sitemap &&
+          other.contentHash == this.contentHash &&
+          other.submittedAt == this.submittedAt);
+}
+
+class SitemapSubmissionsCompanion extends UpdateCompanion<SitemapSubmissionRow> {
+  final Value<String> property;
+  final Value<String> sitemap;
+  final Value<String> contentHash;
+  final Value<DateTime> submittedAt;
+  final Value<int> rowid;
+  const SitemapSubmissionsCompanion({
+    this.property = const Value.absent(),
+    this.sitemap = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.submittedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SitemapSubmissionsCompanion.insert({
+    required String property,
+    required String sitemap,
+    required String contentHash,
+    required DateTime submittedAt,
+    this.rowid = const Value.absent(),
+  }) : property = Value(property),
+       sitemap = Value(sitemap),
+       contentHash = Value(contentHash),
+       submittedAt = Value(submittedAt);
+  static Insertable<SitemapSubmissionRow> custom({
+    Expression<String>? property,
+    Expression<String>? sitemap,
+    Expression<String>? contentHash,
+    Expression<DateTime>? submittedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (property != null) 'property': property,
+      if (sitemap != null) 'sitemap': sitemap,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (submittedAt != null) 'submitted_at': submittedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SitemapSubmissionsCompanion copyWith({
+    Value<String>? property,
+    Value<String>? sitemap,
+    Value<String>? contentHash,
+    Value<DateTime>? submittedAt,
+    Value<int>? rowid,
+  }) {
+    return SitemapSubmissionsCompanion(
+      property: property ?? this.property,
+      sitemap: sitemap ?? this.sitemap,
+      contentHash: contentHash ?? this.contentHash,
+      submittedAt: submittedAt ?? this.submittedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (property.present) {
+      map['property'] = Variable<String>(property.value);
+    }
+    if (sitemap.present) {
+      map['sitemap'] = Variable<String>(sitemap.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (submittedAt.present) {
+      map['submitted_at'] = Variable<DateTime>(submittedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SitemapSubmissionsCompanion(')
+          ..write('property: $property, ')
+          ..write('sitemap: $sitemap, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KestrelDatabase extends GeneratedDatabase {
   _$KestrelDatabase(QueryExecutor e) : super(e);
   $KestrelDatabaseManager get managers => $KestrelDatabaseManager(this);
@@ -8565,6 +9592,9 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
   late final $CampaignResultsTable campaignResults = $CampaignResultsTable(this);
   late final $SearchQueriesTable searchQueries = $SearchQueriesTable(this);
   late final $ReviewsTable reviews = $ReviewsTable(this);
+  late final $AiSearchPagesTable aiSearchPages = $AiSearchPagesTable(this);
+  late final $PageIndexStatusesTable pageIndexStatuses = $PageIndexStatusesTable(this);
+  late final $SitemapSubmissionsTable sitemapSubmissions = $SitemapSubmissionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -8590,6 +9620,9 @@ abstract class _$KestrelDatabase extends GeneratedDatabase {
     campaignResults,
     searchQueries,
     reviews,
+    aiSearchPages,
+    pageIndexStatuses,
+    sitemapSubmissions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -15258,6 +16291,533 @@ typedef $$ReviewsTableProcessedTableManager =
       ReviewRow,
       PrefetchHooks Function({bool appId})
     >;
+typedef $$AiSearchPagesTableCreateCompanionBuilder = AiSearchPagesCompanion Function({
+  required String day,
+  required String property,
+  required String page,
+  required String country,
+  required int impressions,
+  required int clicks,
+  Value<int> rowid,
+});
+typedef $$AiSearchPagesTableUpdateCompanionBuilder = AiSearchPagesCompanion Function({
+  Value<String> day,
+  Value<String> property,
+  Value<String> page,
+  Value<String> country,
+  Value<int> impressions,
+  Value<int> clicks,
+  Value<int> rowid,
+});
+
+class $$AiSearchPagesTableFilterComposer extends Composer<_$KestrelDatabase, $AiSearchPagesTable> {
+  $$AiSearchPagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get page => $composableBuilder(column: $table.page, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get clicks =>
+      $composableBuilder(column: $table.clicks, builder: (column) => ColumnFilters(column));
+}
+
+class $$AiSearchPagesTableOrderingComposer extends Composer<_$KestrelDatabase, $AiSearchPagesTable> {
+  $$AiSearchPagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get impressions =>
+      $composableBuilder(column: $table.impressions, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get clicks =>
+      $composableBuilder(column: $table.clicks, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AiSearchPagesTableAnnotationComposer extends Composer<_$KestrelDatabase, $AiSearchPagesTable> {
+  $$AiSearchPagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day => $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get property => $composableBuilder(column: $table.property, builder: (column) => column);
+
+  GeneratedColumn<String> get page => $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get country => $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<int> get impressions => $composableBuilder(column: $table.impressions, builder: (column) => column);
+
+  GeneratedColumn<int> get clicks => $composableBuilder(column: $table.clicks, builder: (column) => column);
+}
+
+class $$AiSearchPagesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $AiSearchPagesTable,
+          AiSearchPageRow,
+          $$AiSearchPagesTableFilterComposer,
+          $$AiSearchPagesTableOrderingComposer,
+          $$AiSearchPagesTableAnnotationComposer,
+          $$AiSearchPagesTableCreateCompanionBuilder,
+          $$AiSearchPagesTableUpdateCompanionBuilder,
+          (AiSearchPageRow, BaseReferences<_$KestrelDatabase, $AiSearchPagesTable, AiSearchPageRow>),
+          AiSearchPageRow,
+          PrefetchHooks Function()
+        > {
+  $$AiSearchPagesTableTableManager(_$KestrelDatabase db, $AiSearchPagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$AiSearchPagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$AiSearchPagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$AiSearchPagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<String> property = const Value.absent(),
+                Value<String> page = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<int> impressions = const Value.absent(),
+                Value<int> clicks = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AiSearchPagesCompanion(
+                day: day,
+                property: property,
+                page: page,
+                country: country,
+                impressions: impressions,
+                clicks: clicks,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String property,
+                required String page,
+                required String country,
+                required int impressions,
+                required int clicks,
+                Value<int> rowid = const Value.absent(),
+              }) => AiSearchPagesCompanion.insert(
+                day: day,
+                property: property,
+                page: page,
+                country: country,
+                impressions: impressions,
+                clicks: clicks,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AiSearchPagesTable, AiSearchPageRow>(table),
+                  BaseReferences<_$KestrelDatabase, $AiSearchPagesTable, AiSearchPageRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AiSearchPagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $AiSearchPagesTable,
+      AiSearchPageRow,
+      $$AiSearchPagesTableFilterComposer,
+      $$AiSearchPagesTableOrderingComposer,
+      $$AiSearchPagesTableAnnotationComposer,
+      $$AiSearchPagesTableCreateCompanionBuilder,
+      $$AiSearchPagesTableUpdateCompanionBuilder,
+      (AiSearchPageRow, BaseReferences<_$KestrelDatabase, $AiSearchPagesTable, AiSearchPageRow>),
+      AiSearchPageRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PageIndexStatusesTableCreateCompanionBuilder = PageIndexStatusesCompanion Function({
+  required String property,
+  required String url,
+  required DateTime knownSince,
+  Value<DateTime?> checkedAt,
+  Value<String?> verdict,
+  Value<String?> coverage,
+  Value<DateTime?> lastCrawlAt,
+  Value<int> rowid,
+});
+typedef $$PageIndexStatusesTableUpdateCompanionBuilder = PageIndexStatusesCompanion Function({
+  Value<String> property,
+  Value<String> url,
+  Value<DateTime> knownSince,
+  Value<DateTime?> checkedAt,
+  Value<String?> verdict,
+  Value<String?> coverage,
+  Value<DateTime?> lastCrawlAt,
+  Value<int> rowid,
+});
+
+class $$PageIndexStatusesTableFilterComposer extends Composer<_$KestrelDatabase, $PageIndexStatusesTable> {
+  $$PageIndexStatusesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get url => $composableBuilder(column: $table.url, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get knownSince =>
+      $composableBuilder(column: $table.knownSince, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get verdict =>
+      $composableBuilder(column: $table.verdict, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get coverage =>
+      $composableBuilder(column: $table.coverage, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastCrawlAt =>
+      $composableBuilder(column: $table.lastCrawlAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$PageIndexStatusesTableOrderingComposer extends Composer<_$KestrelDatabase, $PageIndexStatusesTable> {
+  $$PageIndexStatusesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get knownSince =>
+      $composableBuilder(column: $table.knownSince, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get verdict =>
+      $composableBuilder(column: $table.verdict, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get coverage =>
+      $composableBuilder(column: $table.coverage, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastCrawlAt =>
+      $composableBuilder(column: $table.lastCrawlAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PageIndexStatusesTableAnnotationComposer extends Composer<_$KestrelDatabase, $PageIndexStatusesTable> {
+  $$PageIndexStatusesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get property => $composableBuilder(column: $table.property, builder: (column) => column);
+
+  GeneratedColumn<String> get url => $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get knownSince =>
+      $composableBuilder(column: $table.knownSince, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get checkedAt => $composableBuilder(column: $table.checkedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get verdict => $composableBuilder(column: $table.verdict, builder: (column) => column);
+
+  GeneratedColumn<String> get coverage => $composableBuilder(column: $table.coverage, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastCrawlAt =>
+      $composableBuilder(column: $table.lastCrawlAt, builder: (column) => column);
+}
+
+class $$PageIndexStatusesTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $PageIndexStatusesTable,
+          PageIndexRow,
+          $$PageIndexStatusesTableFilterComposer,
+          $$PageIndexStatusesTableOrderingComposer,
+          $$PageIndexStatusesTableAnnotationComposer,
+          $$PageIndexStatusesTableCreateCompanionBuilder,
+          $$PageIndexStatusesTableUpdateCompanionBuilder,
+          (PageIndexRow, BaseReferences<_$KestrelDatabase, $PageIndexStatusesTable, PageIndexRow>),
+          PageIndexRow,
+          PrefetchHooks Function()
+        > {
+  $$PageIndexStatusesTableTableManager(_$KestrelDatabase db, $PageIndexStatusesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$PageIndexStatusesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$PageIndexStatusesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$PageIndexStatusesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> property = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<DateTime> knownSince = const Value.absent(),
+                Value<DateTime?> checkedAt = const Value.absent(),
+                Value<String?> verdict = const Value.absent(),
+                Value<String?> coverage = const Value.absent(),
+                Value<DateTime?> lastCrawlAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PageIndexStatusesCompanion(
+                property: property,
+                url: url,
+                knownSince: knownSince,
+                checkedAt: checkedAt,
+                verdict: verdict,
+                coverage: coverage,
+                lastCrawlAt: lastCrawlAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String property,
+                required String url,
+                required DateTime knownSince,
+                Value<DateTime?> checkedAt = const Value.absent(),
+                Value<String?> verdict = const Value.absent(),
+                Value<String?> coverage = const Value.absent(),
+                Value<DateTime?> lastCrawlAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PageIndexStatusesCompanion.insert(
+                property: property,
+                url: url,
+                knownSince: knownSince,
+                checkedAt: checkedAt,
+                verdict: verdict,
+                coverage: coverage,
+                lastCrawlAt: lastCrawlAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PageIndexStatusesTable, PageIndexRow>(table),
+                  BaseReferences<_$KestrelDatabase, $PageIndexStatusesTable, PageIndexRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PageIndexStatusesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $PageIndexStatusesTable,
+      PageIndexRow,
+      $$PageIndexStatusesTableFilterComposer,
+      $$PageIndexStatusesTableOrderingComposer,
+      $$PageIndexStatusesTableAnnotationComposer,
+      $$PageIndexStatusesTableCreateCompanionBuilder,
+      $$PageIndexStatusesTableUpdateCompanionBuilder,
+      (PageIndexRow, BaseReferences<_$KestrelDatabase, $PageIndexStatusesTable, PageIndexRow>),
+      PageIndexRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SitemapSubmissionsTableCreateCompanionBuilder = SitemapSubmissionsCompanion Function({
+  required String property,
+  required String sitemap,
+  required String contentHash,
+  required DateTime submittedAt,
+  Value<int> rowid,
+});
+typedef $$SitemapSubmissionsTableUpdateCompanionBuilder = SitemapSubmissionsCompanion Function({
+  Value<String> property,
+  Value<String> sitemap,
+  Value<String> contentHash,
+  Value<DateTime> submittedAt,
+  Value<int> rowid,
+});
+
+class $$SitemapSubmissionsTableFilterComposer extends Composer<_$KestrelDatabase, $SitemapSubmissionsTable> {
+  $$SitemapSubmissionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sitemap =>
+      $composableBuilder(column: $table.sitemap, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get submittedAt =>
+      $composableBuilder(column: $table.submittedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$SitemapSubmissionsTableOrderingComposer extends Composer<_$KestrelDatabase, $SitemapSubmissionsTable> {
+  $$SitemapSubmissionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get property =>
+      $composableBuilder(column: $table.property, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sitemap =>
+      $composableBuilder(column: $table.sitemap, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get submittedAt =>
+      $composableBuilder(column: $table.submittedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SitemapSubmissionsTableAnnotationComposer extends Composer<_$KestrelDatabase, $SitemapSubmissionsTable> {
+  $$SitemapSubmissionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get property => $composableBuilder(column: $table.property, builder: (column) => column);
+
+  GeneratedColumn<String> get sitemap => $composableBuilder(column: $table.sitemap, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get submittedAt =>
+      $composableBuilder(column: $table.submittedAt, builder: (column) => column);
+}
+
+class $$SitemapSubmissionsTableTableManager
+    extends
+        RootTableManager<
+          _$KestrelDatabase,
+          $SitemapSubmissionsTable,
+          SitemapSubmissionRow,
+          $$SitemapSubmissionsTableFilterComposer,
+          $$SitemapSubmissionsTableOrderingComposer,
+          $$SitemapSubmissionsTableAnnotationComposer,
+          $$SitemapSubmissionsTableCreateCompanionBuilder,
+          $$SitemapSubmissionsTableUpdateCompanionBuilder,
+          (SitemapSubmissionRow, BaseReferences<_$KestrelDatabase, $SitemapSubmissionsTable, SitemapSubmissionRow>),
+          SitemapSubmissionRow,
+          PrefetchHooks Function()
+        > {
+  $$SitemapSubmissionsTableTableManager(_$KestrelDatabase db, $SitemapSubmissionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SitemapSubmissionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SitemapSubmissionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SitemapSubmissionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> property = const Value.absent(),
+                Value<String> sitemap = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<DateTime> submittedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SitemapSubmissionsCompanion(
+                property: property,
+                sitemap: sitemap,
+                contentHash: contentHash,
+                submittedAt: submittedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String property,
+                required String sitemap,
+                required String contentHash,
+                required DateTime submittedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SitemapSubmissionsCompanion.insert(
+                property: property,
+                sitemap: sitemap,
+                contentHash: contentHash,
+                submittedAt: submittedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SitemapSubmissionsTable, SitemapSubmissionRow>(table),
+                  BaseReferences<_$KestrelDatabase, $SitemapSubmissionsTable, SitemapSubmissionRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SitemapSubmissionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KestrelDatabase,
+      $SitemapSubmissionsTable,
+      SitemapSubmissionRow,
+      $$SitemapSubmissionsTableFilterComposer,
+      $$SitemapSubmissionsTableOrderingComposer,
+      $$SitemapSubmissionsTableAnnotationComposer,
+      $$SitemapSubmissionsTableCreateCompanionBuilder,
+      $$SitemapSubmissionsTableUpdateCompanionBuilder,
+      (SitemapSubmissionRow, BaseReferences<_$KestrelDatabase, $SitemapSubmissionsTable, SitemapSubmissionRow>),
+      SitemapSubmissionRow,
+      PrefetchHooks Function()
+    >;
 
 class $KestrelDatabaseManager {
   final _$KestrelDatabase _db;
@@ -15288,4 +16848,9 @@ class $KestrelDatabaseManager {
       $$CampaignResultsTableTableManager(_db, _db.campaignResults);
   $$SearchQueriesTableTableManager get searchQueries => $$SearchQueriesTableTableManager(_db, _db.searchQueries);
   $$ReviewsTableTableManager get reviews => $$ReviewsTableTableManager(_db, _db.reviews);
+  $$AiSearchPagesTableTableManager get aiSearchPages => $$AiSearchPagesTableTableManager(_db, _db.aiSearchPages);
+  $$PageIndexStatusesTableTableManager get pageIndexStatuses =>
+      $$PageIndexStatusesTableTableManager(_db, _db.pageIndexStatuses);
+  $$SitemapSubmissionsTableTableManager get sitemapSubmissions =>
+      $$SitemapSubmissionsTableTableManager(_db, _db.sitemapSubmissions);
 }

@@ -135,10 +135,21 @@ class AppConfig {
 
 @immutable
 class WebsiteConfig {
-  const WebsiteConfig({this.searchConsoleProperty, this.draftsDir, this.draftTemplate, this.postsDirs = const []});
+  const WebsiteConfig({
+    this.searchConsoleProperty,
+    this.sitemap,
+    this.draftsDir,
+    this.draftTemplate,
+    this.postsDirs = const [],
+  });
 
   /// Like `sc-domain:example.com` or `https://example.com/`.
   final String? searchConsoleProperty;
+
+  /// The address of the website's sitemap, like
+  /// `https://example.com/sitemap.xml`. With it, `kestrel daily` submits the
+  /// sitemap to Google when it changes and checks which pages are indexed.
+  final String? sitemap;
 
   /// Where `kestrel content draft` saves drafts, relative to kestrel.yaml.
   /// Defaults to [defaultDraftsDir].

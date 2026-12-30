@@ -73,9 +73,12 @@ kestrel auth google-ads          sign in to Google Ads (Keyword Planner) in a br
 kestrel campaign link <app> <n>  generate and save tracked store links
 kestrel campaign report <app>    page views, downloads and revenue per campaign
 kestrel website report           website queries, clicks and content opportunities
+kestrel website submit           send the sitemap to Google after publishing
+kestrel website index            pages Google has not indexed, with a warning after 5 days
+kestrel website ai               pages shown in Google's AI answers
 kestrel content suggest          pages to improve and posts to write, from your data
 kestrel content draft <keyword>  save a Markdown draft for a person to write and publish
-kestrel daily                    sync, then rank tracking, logged, for the schedule
+kestrel daily                    sync, rank tracking and website checks, logged, for the schedule
 kestrel schedule install         run `kestrel daily` every day (cron or Task Scheduler)
 kestrel doctor                   check config, credentials and connectivity
 ```
@@ -92,6 +95,8 @@ kestrel doctor                   check config, credentials and connectivity
 17 7 * * * cd '/home/me/kestrel-config' && '/home/me/.pub-cache/bin/kestrel' '--config' '/home/me/kestrel-config/kestrel.yaml' 'daily' '--quiet' >/dev/null 2>&1
 # <<< kestrel
 ```
+
+With `website.sitemap` and the Search Console credentials set, `kestrel daily` also runs `kestrel website submit --if-changed`, which sends the sitemap only when a page was added, removed or got a new date, and `kestrel website index`. Without `website.sitemap` neither runs, so nothing is sent to Google unless you ask. `website index` asks about pages not indexed yet on every run and about indexed ones once a week, up to 500 per run (Google allows 2,000 a day). Missing pages show in the daily log and the run summary; they do not make the run fail.
 
 `kestrel content suggest` and `kestrel content draft` read the database and local files only and make no network requests, except to Google Trends with `--trends`. With `website.draft_template`, the draft is that file with its placeholders filled in (`%keyword%`, `%title%`, `%slug%`, `%country%`, `%date%`, `%score%`, `%reason%`, `%source%`, `%trend%`, `%related%`, `%questions%`) and is named by its address, without the country. A draft is a Markdown file in `website.drafts_dir` with `status: draft` and `review: required` in its front matter, the data behind it, title ideas, an outline from related searches and a checklist. Kestrel writes no article text and has no way to publish: a person writes the post and publishes it with their own tools. An existing draft is never replaced without `--force`.
 
@@ -132,6 +137,9 @@ Main tables:
 | `campaign_results` | page views, downloads and revenue per campaign, store and day, original and converted |
 | `reviews` | customer reviews per app and store: stars, text, the developer's answer |
 | `search_queries` | Search Console impressions, clicks and position per property, query, page, country and day |
+| `ai_search_pages` | impressions and clicks in Google's AI answers per property, page, country and day |
+| `page_index_statuses` | what Google last said about each page of the sitemap |
+| `sitemap_submissions` | when each sitemap was last sent to Google, and a hash of its pages |
 
 ## Configuration
 
@@ -163,6 +171,7 @@ apps:
 
 website:
   search_console_property: sc-domain:example.com
+  sitemap: https://example.com/sitemap.xml  # optional: `kestrel daily` sends it when it changes and checks its pages
   drafts_dir: content/drafts         # optional: where `kestrel content draft` saves drafts
   draft_template: draft.md           # optional: your site's post format, see examples/draft-template.md
   posts_dirs: [content/blog]         # optional: posts already written, not suggested again
@@ -185,7 +194,7 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | Apple Ads (optional) | `apple_ads.client_id`, `team_id`, `key_id` (shown when you upload a public key in Apple Ads, Account Settings, API), `private_key_path` (the matching private key, as `openssl ecparam -genkey -name prime256v1 -noout` writes it, or PKCS#8), `ad_account_id` |
 | Google Ads Keyword Planner (optional) | `google_ads.customer_id` (the Google Ads account, dashes allowed), `oauth_client_id`, `oauth_client_secret` (a "Desktop app" OAuth client in a Google Cloud project with Google Ads API access), and `refresh_token`, stored by `kestrel auth google-ads`. `login_customer_id` when access comes through a manager account. `developer_token` is no longer required by Google and is sent only if set. |
 | Google Analytics | `google_analytics.service_account_path`, a service account added to the GA4 property as a Viewer |
-| Google Search Console | `search_console.service_account_path`, a service account added as a user of the Search Console property |
+| Google Search Console | `search_console.service_account_path`, a service account added as a user of the Search Console property. "Restricted" is enough to read; `kestrel website submit` needs "Full" |
 
 ## Integrations
 
@@ -203,7 +212,7 @@ Keys per service (each is needed only when an app in `kestrel.yaml` uses the ser
 | AdMob API | ad revenue, impressions, eCPM | OAuth, installed-app flow on a loopback address | built, tested with fixtures written from Google's documentation |
 | Google Analytics Data API | active users, retention, acquisition source (Firebase Analytics is a GA4 property) | service account | built, tested with fixtures written from Google's documentation |
 | European Central Bank | exchange rates | public data API | built, tested with a recorded response |
-| Google Search Console API | website queries, clicks, positions | service account | built, tested with fixtures written from Google's documentation |
+| Google Search Console API | website queries, clicks, positions, AI answers, index status; receives the sitemap | service account | built, tested with fixtures written from Google's documentation |
 
 "Not yet run against a real account" means the code follows the documentation but nobody has confirmed it with real credentials. Apple's Campaign Management API (v5) is retired on 26 January 2027, so Kestrel uses its replacement, the Apple Ads Platform API.
 

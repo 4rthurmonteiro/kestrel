@@ -197,6 +197,23 @@ content opportunity = impressions ≥ 50 and (clicks = 0 or CTR < site CTR / 2)
 
 `kestrel website report --opportunities` lists them (`--min-impressions` changes the 50).
 
+### Indexed pages
+
+`kestrel website index` reads `website.sitemap` and asks the URL Inspection API about each page. Type: Official. It describes the version in Google's index, not the live page.
+
+| State | Rule |
+|---|---|
+| Indexed | Google's verdict is `PASS` |
+| Missing | any other verdict, 5 days or more after the page appeared (`--grace` changes the 5) |
+| Waiting | any other verdict, on a newer page |
+| Not checked | Google was not asked yet |
+
+A page appeared at the earliest of the dates the sitemap gave it and the first time Kestrel saw it.
+
+### AI answers
+
+`kestrel sync` also stores impressions and clicks per page, country and day with the scope `generativeAi` (search type web): Google's AI Overviews and AI Mode. Type: Official. Data starts on 2026-05-18. Google gives no queries and no position for it, and the normal web numbers already include it, so never add the two. It covers Google only, not ChatGPT, Claude or Perplexity. `kestrel website ai` also lists the indexed pages that no AI answer showed in the period.
+
 ### Keyword research for website content
 
 Research on the Google channel uses Google autocomplete for popularity (section 1) and, when `kestrel.yaml` has a website, the last 28 days of stored Search Console data (ending on the last stored day) in the same country:

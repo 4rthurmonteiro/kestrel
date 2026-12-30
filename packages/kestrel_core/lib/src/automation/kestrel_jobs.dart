@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
 import '../config/config.dart';
@@ -11,7 +12,10 @@ import '../sources/google/google_autocomplete_source.dart';
 import '../sources/google_play/google_play_source.dart';
 import '../storage/database.dart';
 import '../tracking/rank_tracker.dart';
+import '../website/index_monitor.dart';
 import '../website/search_console_report.dart';
+import '../website/sitemap.dart';
+import '../sources/google_apis/search_console_client.dart';
 import '../currency/exchange_rates.dart';
 import '../auth/access_tokens.dart';
 import '../paths.dart';
@@ -141,6 +145,78 @@ class KestrelJobs {
     converter: CurrencyConverter(db: db, source: EcbRateSource(client)),
     reportCurrency: config.reportCurrency,
   ).run(window, onProgress: onProgress, isCancelled: isCancelled);
+
+  /// Sends the website's sitemap to Google. With [onlyIfChanged], does
+  /// nothing when its pages and dates are the ones sent last time.
+  Future<SitemapSubmission> submitSitemap(KestrelConfig config, {bool onlyIfChanged = false, DateTime? now}) async {
+    final (property, sitemap) = _website(config);
+    final pages = await SitemapReader(client).read(sitemap);
+    final hash = sitemapHash(pages);
+    if (onlyIfChanged) {
+      final last = await (db.select(
+        db.sitemapSubmissions,
+      )..where((s) => s.property.equals(property) & s.sitemap.equals('$sitemap'))).getSingleOrNull();
+      if (last?.contentHash == hash) {
+        return SitemapSubmission(sitemap: sitemap, pages: pages.length, submitted: false);
+      }
+    }
+    await (await _searchConsole(property, SearchConsoleClient.writeScope)).submitSitemap(sitemap);
+    await db
+        .into(db.sitemapSubmissions)
+        .insertOnConflictUpdate(
+          SitemapSubmissionsCompanion.insert(
+            property: property,
+            sitemap: '$sitemap',
+            contentHash: hash,
+            submittedAt: now ?? DateTime.now(),
+          ),
+        );
+    return SitemapSubmission(sitemap: sitemap, pages: pages.length, submitted: true);
+  }
+
+  /// Asks Google which pages of the website's sitemap are indexed.
+  Future<IndexReport> checkIndexing(
+    KestrelConfig config, {
+    Duration grace = IndexMonitor.defaultGrace,
+    int limit = IndexMonitor.defaultLimit,
+    bool all = false,
+    DateTime? now,
+    void Function(String message)? onProgress,
+  }) async {
+    final (property, sitemap) = _website(config);
+    return IndexMonitor(
+      db: db,
+      sitemaps: SitemapReader(client),
+      searchConsole: await _searchConsole(property, SearchConsoleClient.readScope),
+    ).run(sitemap, grace: grace, limit: limit, all: all, now: now, onProgress: onProgress);
+  }
+
+  (String, Uri) _website(KestrelConfig config) {
+    final property = config.website?.searchConsoleProperty;
+    final sitemap = config.website?.sitemap;
+    if (property == null || sitemap == null) {
+      throw SourceException(
+        SearchConsoleClient.name,
+        'website needs search_console_property and sitemap in kestrel.yaml, '
+        'like sc-domain:example.com and https://example.com/sitemap.xml.',
+      );
+    }
+    return (property, Uri.parse(sitemap));
+  }
+
+  Future<SearchConsoleClient> _searchConsole(String property, String scope) async {
+    const key = 'search_console.service_account_path';
+    const name = SearchConsoleClient.name;
+    final path = await credentials.read(key);
+    if (path == null || path.isEmpty) throw SourceException(name, 'missing $key in ${credentials.location}.');
+    final file = File(expandHome(path.reveal(), environment: environment));
+    if (!await file.exists()) throw SourceException(name, 'the file in $key does not exist.');
+    return SearchConsoleClient(
+      client: client,
+      property: property,
+      tokens: ServiceAccountTokens(keyFileJson: await file.readAsString(), scopes: [scope], client: client),
+    );
+  }
 
   /// Posts [text] as the developer's reply to [review] in its store and
   /// saves it, replacing the reply the review had.

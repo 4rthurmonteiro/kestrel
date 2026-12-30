@@ -72,6 +72,7 @@ The name comes from the kestrel, a small falcon that hovers in place over a fiel
 - [x] Google Search Console data
 - [x] Keyword research for content and blog posts
 - [x] Google Trends, and drafts in your website's own format
+- [x] Sitemap submission, indexed pages and Google AI answers
 
 ### Phase 6: Automation
 - [x] Scheduled runs

@@ -25,6 +25,12 @@ Future<Object?> postGoogleJson(
     ..body = jsonEncode(body);
   final response = await client.fetch(request, cacheFor: cacheFor);
   if (response.statusCode == 200) return jsonDecode(utf8.decode(response.bodyBytes));
+  throw googleApiError(response, source: source, hint: hint);
+}
+
+/// The exception for a failed Google API [response]: Google's message, and
+/// [hint] for access problems.
+SourceException googleApiError(http.Response response, {required String source, required String hint}) {
   var message = '';
   try {
     final error = (jsonDecode(response.body) as Map)['error'];
@@ -44,7 +50,7 @@ Future<Object?> postGoogleJson(
     message = response.reasonPhrase ?? '';
   }
   final access = response.statusCode == 401 || response.statusCode == 403;
-  throw SourceException(source, 'HTTP ${response.statusCode} $message${access ? '. $hint' : ''}');
+  return SourceException(source, 'HTTP ${response.statusCode} $message${access ? '. $hint' : ''}');
 }
 
 /// "20261201" to "2026-12-01".
