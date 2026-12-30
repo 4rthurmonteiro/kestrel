@@ -34,6 +34,7 @@ void main() {
     ],
     website: WebsiteConfig(
       searchConsoleProperty: 'sc-domain:example.com',
+      sitemap: 'https://example.com/sitemap.xml',
       draftsDir: 'x',
       draftTemplate: 'draft.md',
       postsDirs: ['blog', 'en/blog'],
@@ -56,6 +57,7 @@ void main() {
     expect(back.apps[1].ga4Property, '99');
     expect(back.countries, ['br', 'no']);
     expect(back.appStoreProviderToken, '12345');
+    expect(back.website!.sitemap, 'https://example.com/sitemap.xml');
     expect(back.website!.draftsDir, 'x');
     expect(back.website!.draftTemplate, 'draft.md');
     expect(back.website!.postsDirs, ['blog', 'en/blog']);

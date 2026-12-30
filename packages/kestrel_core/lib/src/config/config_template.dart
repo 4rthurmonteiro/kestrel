@@ -44,6 +44,7 @@ apps:
 # Website data from Google Search Console (optional).
 # website:
 #   search_console_property: sc-domain:example.com
+#   sitemap: https://example.com/sitemap.xml  # sent to Google when it changes, and its pages checked
 #   drafts_dir: content/drafts      # where `kestrel content draft` saves drafts
 #   draft_template: draft.md        # your site's post format, with placeholders like %keyword%
 #   posts_dirs: [content/blog]      # posts already written, so they are not suggested again

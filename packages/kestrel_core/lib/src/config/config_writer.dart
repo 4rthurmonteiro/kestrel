@@ -48,6 +48,7 @@ class ConfigWriter {
 
     _map(out, 'website', {
       'search_console_property': ?config.website?.searchConsoleProperty,
+      'sitemap': ?config.website?.sitemap,
       'drafts_dir': ?config.website?.draftsDir,
       'draft_template': ?config.website?.draftTemplate,
       if (config.website?.postsDirs case final dirs? when dirs.isNotEmpty) 'posts_dirs': dirs,

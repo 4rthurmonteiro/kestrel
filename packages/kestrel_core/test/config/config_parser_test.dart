@@ -69,6 +69,13 @@ void main() {
     expect(config.storage.rawResponseRetentionDays, 30);
   });
 
+  test('the sitemap must be a full address', () {
+    expect(
+      () => parser.parse('report_currency: BRL\ncountries: [br]\napps: []\nwebsite:\n  sitemap: /sitemap.xml\n'),
+      throwsA(isA<ConfigException>().having((e) => '$e', 'message', contains('website.sitemap'))),
+    );
+  });
+
   test('the init template is valid', () {
     final config = parser.parse(kestrelYamlTemplate);
     expect(config.apps.single.id, 'my-paid-app');

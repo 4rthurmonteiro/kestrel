@@ -385,3 +385,58 @@ class Reviews extends Table with _Daily {
   @override
   Set<Column> get primaryKey => {appId, channel, reviewId};
 }
+
+/// Impressions and clicks of the website's pages inside Google's generative
+/// AI features, like AI Overviews and AI Mode, per page, country and day.
+@DataClassName('AiSearchPageRow')
+class AiSearchPages extends Table with _Daily {
+  /// The Search Console property, like `sc-domain:example.com`.
+  TextColumn get property => text()();
+  TextColumn get page => text()();
+
+  /// Two letters, lowercase. Empty when Search Console does not know it.
+  TextColumn get country => text()();
+  IntColumn get impressions => integer()();
+  IntColumn get clicks => integer()();
+
+  @override
+  Set<Column> get primaryKey => {property, day, page, country};
+}
+
+/// What Google last said about each page of the website's sitemap.
+@DataClassName('PageIndexRow')
+class PageIndexStatuses extends Table {
+  TextColumn get property => text()();
+  TextColumn get url => text()();
+
+  /// When the page appeared: the earliest of its sitemap dates and the
+  /// first time Kestrel saw it.
+  DateTimeColumn get knownSince => dateTime()();
+
+  /// Null until Google was asked about the page.
+  DateTimeColumn get checkedAt => dateTime().nullable()();
+
+  /// Google's verdict, like `PASS` or `NEUTRAL`.
+  TextColumn get verdict => text().nullable()();
+
+  /// Google's explanation, like "Crawled - currently not indexed".
+  TextColumn get coverage => text().nullable()();
+  DateTimeColumn get lastCrawlAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {property, url};
+}
+
+/// The last time each sitemap was sent to Google, and what it held.
+@DataClassName('SitemapSubmissionRow')
+class SitemapSubmissions extends Table {
+  TextColumn get property => text()();
+  TextColumn get sitemap => text()();
+
+  /// A hash of the sitemap's pages and dates, to notice changes.
+  TextColumn get contentHash => text()();
+  DateTimeColumn get submittedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {property, sitemap};
+}

@@ -43,9 +43,12 @@ void main() {
         'exchange_rates',
         'imported_files',
         'search_queries',
+        'ai_search_pages',
+        'page_index_statuses',
+        'sitemap_submissions',
       ]),
     );
-    expect(db.schemaVersion, 8);
+    expect(db.schemaVersion, 9);
   });
 
   test('foreign keys are enforced', () async {

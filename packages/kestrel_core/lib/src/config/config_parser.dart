@@ -54,7 +54,7 @@ class ConfigParser {
     'id', 'name', 'about', 'model', 'monetization', 'app_store_id', 'app_store_sku', 'play_package', //
     'admob_app_ids', 'ga4_property', 'seeds', 'track', 'github_repo',
   };
-  static const _websiteKeys = {'search_console_property', 'drafts_dir', 'draft_template', 'posts_dirs'};
+  static const _websiteKeys = {'search_console_property', 'sitemap', 'drafts_dir', 'draft_template', 'posts_dirs'};
   static const _storageKeys = {'database', 'raw_response_retention_days'};
 
   Future<KestrelConfig> parseFile(String path) async {
@@ -153,9 +153,21 @@ class ConfigParser {
             websiteNode.nodes['search_console_property'],
           );
         }
+        final sitemap = ctx.optionalString(websiteNode, 'sitemap', 'website.sitemap');
+        if (sitemap != null) {
+          final uri = Uri.tryParse(sitemap);
+          if (uri == null || !const {'http', 'https'}.contains(uri.scheme) || uri.host.isEmpty) {
+            ctx.add(
+              'website.sitemap',
+              'expected a full address like https://example.com/sitemap.xml',
+              websiteNode.nodes['sitemap'],
+            );
+          }
+        }
         final drafts = ctx.optionalString(websiteNode, 'drafts_dir', 'website.drafts_dir');
         website = WebsiteConfig(
           searchConsoleProperty: property,
+          sitemap: sitemap,
           draftsDir: drafts,
           draftTemplate: ctx.optionalString(websiteNode, 'draft_template', 'website.draft_template'),
           postsDirs: List.unmodifiable(ctx.stringList(websiteNode, 'posts_dirs', 'website.posts_dirs') ?? const []),

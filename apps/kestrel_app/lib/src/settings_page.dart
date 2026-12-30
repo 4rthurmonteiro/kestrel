@@ -56,6 +56,7 @@ class _SettingsPageState extends State<SettingsPage> {
         reportCurrency: currency,
         website: WebsiteConfig(
           searchConsoleProperty: website.isEmpty ? null : website,
+          sitemap: c.website?.sitemap,
           draftsDir: c.website?.draftsDir,
           draftTemplate: c.website?.draftTemplate,
           postsDirs: c.website?.postsDirs ?? const [],
