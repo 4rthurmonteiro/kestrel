@@ -28,6 +28,7 @@ class ConfigWriter {
       final fields = <String, Object?>{
         'id': a.id,
         'name': a.name,
+        'about': ?a.about,
         'model': a.model.name,
         if (a.model == BusinessModel.free || a.monetization.isNotEmpty)
           'monetization': [for (final m in a.monetization) m.name],
@@ -38,6 +39,7 @@ class ConfigWriter {
         'ga4_property': ?a.ga4Property,
         if (a.seeds.isNotEmpty) 'seeds': a.seeds,
         if (a.track.isNotEmpty) 'track': a.track,
+        'github_repo': ?a.githubRepo,
       };
       for (final (i, e) in fields.entries.indexed) {
         out.writeln('  ${i == 0 ? '-' : ' '} ${e.key}: ${jsonEncode(e.value)}');

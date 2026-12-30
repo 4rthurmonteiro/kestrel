@@ -73,6 +73,8 @@ class AppConfig {
     this.ga4Property,
     this.seeds = const [],
     this.track = const [],
+    this.about,
+    this.githubRepo,
   });
 
   /// Stable identifier in kebab case, used in commands and storage.
@@ -104,6 +106,13 @@ class AppConfig {
   /// track`, normalized.
   final List<String> track;
 
+  /// What the app is, in the developer's words: the context for drafting
+  /// replies to reviews.
+  final String? about;
+
+  /// Where the app's issues live on GitHub, as `owner/repo`.
+  final String? githubRepo;
+
   AppConfig copyWith({List<String>? track}) => AppConfig(
     id: id,
     name: name,
@@ -116,6 +125,8 @@ class AppConfig {
     ga4Property: ga4Property,
     seeds: seeds,
     track: track ?? this.track,
+    about: about,
+    githubRepo: githubRepo,
   );
 
   bool get onAppStore => appStoreId != null;

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:kestrel_core/kestrel_core.dart';
 
+import 'reply_drafter.dart';
+
 /// What a finished job has to say.
 @immutable
 class JobOutcome {
@@ -18,11 +20,24 @@ class JobOutcome {
 
 /// The config and the running job, shared by the app's pages.
 class AppModel extends ChangeNotifier {
-  AppModel({required this.db, required this.configPath, required this.jobs, this._config});
+  AppModel({
+    required this.db,
+    required this.configPath,
+    required this.jobs,
+    this._config,
+    this.replyDrafter = const AppleIntelligenceDrafter(),
+    this.openUrl = openInBrowser,
+  });
 
   final KestrelDatabase db;
   final String configPath;
   final KestrelJobs jobs;
+
+  /// Writes the first draft of a reply to a review.
+  final ReplyDrafter replyDrafter;
+
+  /// Opens a web page in the default browser.
+  final Future<void> Function(Uri url) openUrl;
 
   static const defaultConfig = KestrelConfig(reportCurrency: 'BRL', countries: ['br', 'us'], apps: []);
 
@@ -130,6 +145,14 @@ class AppModel extends ChangeNotifier {
     );
   });
 
+  /// Posts [text] as the reply to [review] in its store. Throws when the
+  /// store refuses it; the review keeps its old reply then.
+  Future<void> replyToReview(ReviewRow review, String text) async {
+    await jobs.replyToReview(config, review, text);
+    _revision++;
+    _notify();
+  }
+
   /// Stops the job after the keyword or service it is on.
   void cancelJob() {
     _cancelling = true;
@@ -175,6 +198,12 @@ class AppModel extends ChangeNotifier {
     _cancelling = true;
     super.dispose();
   }
+}
+
+/// Opens [url] with the system: the app is not sandboxed.
+Future<void> openInBrowser(Uri url) async {
+  final command = Platform.isMacOS ? 'open' : (Platform.isWindows ? 'explorer' : 'xdg-open');
+  await Process.run(command, ['$url']);
 }
 
 /// [e] for people: config problems without file paths and line numbers.

@@ -3,13 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 /// Customer reviews of an app for the period, newest first.
 class ReviewsSection extends StatefulWidget {
-  const ReviewsSection({super.key, required this.reviews, required this.everything});
+  const ReviewsSection({super.key, required this.reviews, required this.everything, this.onReply, this.onIssue});
 
   /// The reviews of the period and country chosen.
   final List<ReviewRow> reviews;
 
   /// Every review saved, of any period and country.
   final List<ReviewRow> everything;
+
+  /// Opens the reply to a review. No reply buttons when null.
+  final void Function(ReviewRow review)? onReply;
+
+  /// Opens a GitHub issue with a review's feedback. No issue buttons when
+  /// null.
+  final void Function(ReviewRow review)? onIssue;
 
   @override
   State<ReviewsSection> createState() => _ReviewsSectionState();
@@ -113,6 +120,28 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                 const SizedBox(height: 8),
                 Text('Your reply: $reply', style: theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
               ],
+              if ((widget.onReply != null && ReviewReplies.canReply(r)) ||
+                  (widget.onIssue != null && (title.isNotEmpty || body.isNotEmpty)))
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    spacing: 4,
+                    children: [
+                      if (widget.onIssue case final onIssue? when title.isNotEmpty || body.isNotEmpty)
+                        TextButton.icon(
+                          onPressed: () => onIssue(r),
+                          icon: const Icon(Icons.bug_report_outlined),
+                          label: const Text('Open an issue'),
+                        ),
+                      if (widget.onReply case final onReply? when ReviewReplies.canReply(r))
+                        TextButton.icon(
+                          onPressed: () => onReply(r),
+                          icon: Icon(r.reply == null ? Icons.reply : Icons.edit_outlined),
+                          label: Text(r.reply == null ? 'Reply' : 'Edit reply'),
+                        ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),

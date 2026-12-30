@@ -171,6 +171,28 @@ class AppStoreConnectClient {
     return pages;
   }
 
+  /// Posts [text] as the developer's response to the review [reviewId],
+  /// replacing the response it had. The key needs the Admin, App Manager or
+  /// Customer Support role.
+  Future<void> respondToReview(String reviewId, String text) async {
+    final r = await _send(
+      'POST',
+      _api('/v1/customerReviewResponses'),
+      json: {
+        'data': {
+          'type': 'customerReviewResponses',
+          'attributes': {'responseBody': text},
+          'relationships': {
+            'review': {
+              'data': {'type': 'customerReviews', 'id': reviewId},
+            },
+          },
+        },
+      },
+    );
+    if (r.statusCode != 201 && r.statusCode != 200) _fail(r);
+  }
+
   static String _text(List<int> bytes) {
     final isGzip = bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b;
     return utf8.decode(isGzip ? gzip.decode(bytes) : bytes, allowMalformed: true);

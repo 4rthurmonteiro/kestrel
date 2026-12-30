@@ -173,6 +173,23 @@ void main() {
     expect(File(configPath).existsSync(), isFalse);
   });
 
+  testWidgets('keeps the app description and its GitHub repository', (tester) async {
+    await open(tester);
+    await addApp(tester);
+    await tester.tap(find.text('Jogo de Cartão'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('app-about')), 'A solitaire roguelike.');
+    await tester.enterText(find.byKey(const Key('app-github')), 'not a repository');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save').last);
+    await settle(tester);
+    expect(find.textContaining('should be its URL'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('app-github')), 'https://github.com/am2-studio/cards.git');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save').last);
+    await settle(tester);
+    expect((saved().apps.single.about, saved().apps.single.githubRepo), ('A solitaire roguelike.', 'am2-studio/cards'));
+  });
+
   testWidgets('edits and removes an app, and changes countries', (tester) async {
     await open(tester);
     await addApp(tester);

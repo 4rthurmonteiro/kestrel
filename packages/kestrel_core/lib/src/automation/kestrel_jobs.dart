@@ -13,7 +13,13 @@ import '../storage/database.dart';
 import '../tracking/rank_tracker.dart';
 import '../website/search_console_report.dart';
 import '../currency/exchange_rates.dart';
+import '../auth/access_tokens.dart';
+import '../paths.dart';
 import '../performance/performance_sync_job.dart';
+import '../performance/review_replies.dart';
+import '../sources/app_store_connect/app_store_connect_client.dart';
+import '../sources/google_play_console/google_play_review_replies.dart';
+import '../sources/source.dart';
 import '../performance/sync.dart';
 import '../research/expansion.dart';
 import '../research/keyword_research.dart';
@@ -135,6 +141,63 @@ class KestrelJobs {
     converter: CurrencyConverter(db: db, source: EcbRateSource(client)),
     reportCurrency: config.reportCurrency,
   ).run(window, onProgress: onProgress, isCancelled: isCancelled);
+
+  /// Posts [text] as the developer's reply to [review] in its store and
+  /// saves it, replacing the reply the review had.
+  Future<void> replyToReview(KestrelConfig config, ReviewRow review, String text) async {
+    final reply = text.trim();
+    final store = review.channel.label;
+    if (reply.isEmpty) throw SourceException(store, 'the reply is empty.');
+    if (!ReviewReplies.canReply(review)) {
+      throw SourceException(store, 'reviews with only stars cannot be answered.');
+    }
+    final limit = ReviewReplies.limitFor(review.channel);
+    if (reply.length > limit) {
+      throw SourceException(store, 'the reply has ${reply.length} characters; $store takes $limit.');
+    }
+    final app = config.appById(review.appId);
+    if (app == null) throw SourceException(store, 'the app ${review.appId} is not in the config.');
+
+    Future<String> secret(String key) async {
+      final value = await credentials.read(key);
+      if (value == null || value.isEmpty) {
+        throw SourceException(store, 'missing $key in ${credentials.location}. Connect $store in Settings.');
+      }
+      return value.reveal();
+    }
+
+    Future<String> file(String key) async {
+      final f = File(expandHome(await secret(key), environment: environment));
+      if (!await f.exists()) throw SourceException(store, 'the file in $key does not exist.');
+      return f.readAsString();
+    }
+
+    switch (review.channel) {
+      case Channel.googlePlay:
+        final package = app.playPackage;
+        if (package == null) throw SourceException(store, '${app.name} has no Google Play package.');
+        await GooglePlayReviewReplies(
+          client: client,
+          tokens: ServiceAccountTokens(
+            keyFileJson: await file('google_play.service_account_path'),
+            scopes: const [GooglePlayReviewReplies.scope],
+            client: client,
+          ),
+        ).reply(package, review.reviewId, reply);
+      case Channel.appStore:
+        await AppStoreConnectClient(
+          client,
+          AppStoreConnectTokens(
+            issuerId: await secret('app_store_connect.issuer_id'),
+            keyId: await secret('app_store_connect.key_id'),
+            privateKeyPem: await file('app_store_connect.private_key_path'),
+          ),
+        ).respondToReview(review.reviewId, reply);
+      case Channel.google:
+        throw SourceException(store, 'has no reviews.');
+    }
+    await db.saveReviewReply(review, reply);
+  }
 }
 
 class TrackLockedException implements Exception {
